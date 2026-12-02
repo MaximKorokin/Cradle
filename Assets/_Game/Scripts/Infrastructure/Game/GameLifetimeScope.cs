@@ -229,6 +229,10 @@ namespace Assets._Game.Scripts.Infrastructure
             builder.Register<CreatureModuleFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
             builder.Register<HealthModuleFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+
+            builder.Register<LocationModuleFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+
+            builder.Register<OriginModuleFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
 
         private void RegisterCalculators(IContainerBuilder builder)

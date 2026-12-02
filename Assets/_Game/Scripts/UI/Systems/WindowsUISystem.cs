@@ -103,7 +103,7 @@ namespace Assets._Game.Scripts.UI.Systems
                 }
                 _windowManager.SetWindowPosition(window, position);
             }
-            _windowsSaveService.ResetWindows();
+            _windowsSaveService.ResetWindowSaves();
         }
 
         private void SetWindowPosition(WindowWrapperBase windowWrapper, Vector2? position)

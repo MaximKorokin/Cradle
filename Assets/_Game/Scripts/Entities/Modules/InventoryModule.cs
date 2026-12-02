@@ -54,32 +54,33 @@ namespace Assets._Game.Scripts.Entities.Modules
 
     public class InventoryModuleFactory : IEntityModuleFactory, IEntityModulePersistance
     {
-        private readonly InventoryModelFactory _inventoryModelAssembler;
+        private readonly InventoryModelFactory _inventoryModelFactory;
 
         public InventoryModuleFactory(InventoryModelFactory inventoryModelAssembler)
         {
-            _inventoryModelAssembler = inventoryModelAssembler;
+            _inventoryModelFactory = inventoryModelAssembler;
         }
 
         public EntityModuleBase Create(EntityDefinition entityDefinition)
         {
-            if (!entityDefinition.TryGetModuleDefinition<InventoryModuleDefinition>(out var inventoryDefinitionModule))
-                return null;
+            if (!entityDefinition.TryGetModuleDefinition<InventoryModuleDefinition>(out var inventoryDefinitionModule)) return null;
 
-            var inventoryModel = _inventoryModelAssembler.Create(inventoryDefinitionModule.SlotsAmount);
+            var inventoryModel = _inventoryModelFactory.Create(inventoryDefinitionModule.SlotsAmount);
             return new InventoryModule(inventoryModel);
         }
 
         public void Apply(Entity entity, EntitySave entitySave)
         {
             if (!entity.TryGetModule<InventoryModule>(out var inventoryModule)) return;
-            _inventoryModelAssembler.Apply(inventoryModule.Inventory, entitySave.InventorySave);
+
+            _inventoryModelFactory.Apply(inventoryModule.Inventory, entitySave.InventorySave);
         }
 
         public void Save(Entity entity, EntitySave entitySave)
         {
             if (!entity.TryGetModule<InventoryModule>(out var inventoryModule)) return;
-            entitySave.InventorySave = _inventoryModelAssembler.Save(inventoryModule.Inventory);
+
+            entitySave.InventorySave = _inventoryModelFactory.Save(inventoryModule.Inventory);
         }
     }
 }

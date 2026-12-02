@@ -13,6 +13,11 @@ namespace Assets._Game.Scripts.Items.Inventory
             _itemStackFactory = itemStackFactory;
         }
 
+        public InventoryModel Create(int slotsAmount)
+        {
+            return new InventoryModel(slotsAmount, _itemStackFactory);
+        }
+
         public InventoryModel Apply(InventoryModel model, InventorySave save)
         {
             if (save != null && save.Items != null)
@@ -25,11 +30,6 @@ namespace Assets._Game.Scripts.Items.Inventory
             }
 
             return model;
-        }
-
-        public InventoryModel Create(int slotsAmount)
-        {
-            return new InventoryModel(slotsAmount, _itemStackFactory);
         }
 
         public InventorySave Save(InventoryModel model)

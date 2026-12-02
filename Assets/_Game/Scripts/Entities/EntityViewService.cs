@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using UnityEngine;
 
 namespace Assets._Game.Scripts.Entities
 {
@@ -14,10 +13,9 @@ namespace Assets._Game.Scripts.Entities
             _entityViewProvider = entityViewProvider;
         }
 
-        public void SpawnEntityView(Entity entity, Vector2 position)
+        public void SpawnEntityView(Entity entity)
         {
             var view = _entityViewProvider.Create(entity.Definition);
-            view.transform.position = position;
 
             _entitiesMapping[entity] = view;
             view.Bind(entity);

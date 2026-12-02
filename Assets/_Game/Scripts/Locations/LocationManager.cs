@@ -6,6 +6,8 @@ using UnityEngine.SceneManagement;
 
 namespace Assets._Game.Scripts.Locations
 {
+    // TODO: This is a temporary solution until we implement a proper location system with multiple locations loaded at once.
+    // DELETEME
     public interface ILocationContext
     {
         LocationDefinition CurrentLocation { get; }

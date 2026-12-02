@@ -61,7 +61,7 @@ namespace Assets._Game.Scripts.Entities
             {
                 return module;
             }
-            throw new InvalidOperationException($"Entity does not have a module of type {typeof(T).Name}");
+            throw new InvalidOperationException($"Entity {Definition.DisplayName} does not have a module of type {typeof(T).Name}");
         }
 
         public IEntityModule GetModule(Type moduleType)
@@ -70,7 +70,7 @@ namespace Assets._Game.Scripts.Entities
             {
                 return module;
             }
-            throw new InvalidOperationException($"Entity does not have a module of type {moduleType.Name}");
+            throw new InvalidOperationException($"Entity {Definition.DisplayName} does not have a module of type {moduleType.Name}");
         }
 
         public bool HasModule<T>() where T : class, IEntityModule

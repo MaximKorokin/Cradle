@@ -17,7 +17,10 @@ namespace Assets._Game.Scripts.Entities.Control
             _restrictionStateModule = entity.GetModule<RestrictionStateModule>();
 
             if (_spatialModule != null)
+            {
                 _spatialModule.SetPositionRequested += OnSetPositionRequested;
+                OnSetPositionRequested(_spatialModule.Position);
+            }
 
             SynchronizeSpatial();
         }

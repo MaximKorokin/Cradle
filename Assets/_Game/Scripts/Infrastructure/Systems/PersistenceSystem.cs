@@ -5,7 +5,6 @@ using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Locations;
-using Assets._Game.Scripts.Shared.Extensions;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -13,10 +12,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     public sealed class PersistenceSystem : EntitySystemBase
     {
         private readonly SaveService _saveService;
-        private readonly NewGameConfig _newGameDefinition;
+        private readonly NewGameConfig _newGameConfig;
         private readonly PlayerContext _playerContext;
-        private readonly LocationCatalog _locationCatalog;
-        private readonly ILocationContext _locationContext;
 
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
@@ -27,39 +24,16 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             IGlobalEventBus globalEventBus,
             EntityRepository repository,
             SaveService saveService,
-            NewGameConfig newGameDefinition,
-            PlayerContext playerContext,
-            LocationCatalog locationCatalog,
-            ILocationContext locationContext) : base(globalEventBus, repository)
+            NewGameConfig newGameConfig,
+            PlayerContext playerContext) : base(globalEventBus, repository)
         {
             _saveService = saveService;
-            _newGameDefinition = newGameDefinition;
+            _newGameConfig = newGameConfig;
             _playerContext = playerContext;
-            _locationCatalog = locationCatalog;
-            _locationContext = locationContext;
 
             TrackGlobalEvent<SaveGameRequest>(OnSaveGameRequested);
             TrackGlobalEvent<LoadGameRequest>(OnLoadGameRequested);
             TrackEntityAdded(LoadEntity);
-
-            _playerContext.PlayerChanged += OnPlayerChanged;
-        }
-
-        public override void Dispose()
-        {
-            _playerContext.PlayerChanged -= OnPlayerChanged;
-
-            base.Dispose();
-        }
-
-        private void OnPlayerChanged()
-        {
-            var player = _playerContext.Player;
-
-            if (!EntityQuery.Match(player)) return;
-
-            // Load player save data and transition to the correct location
-            LoadPlayerLocation(player, _saveService.GetEntitySave(player));
         }
 
         private void LoadEntity(Entity entity)
@@ -85,67 +59,23 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 _saveService.SaveEntity(entity);
             });
 
-            SavePlayerLocation();
-
-            _saveService.SaveGame(r.SaveName);
+            _saveService.FlushGameSave(r.SaveName);
 
             GlobalEventBus.Publish(new GameSavedEvent(r.SaveName));
         }
 
         private void OnLoadGameRequested(LoadGameRequest r)
         {
-            _saveService.LoadGame(r.SaveName);
+            _saveService.LoadGameSave(r.SaveName);
 
             GlobalEventBus.Publish(new SpawnEntityRequest(
-                _newGameDefinition.PlayerEntityDefinition,
-                Vector2.zero,
+                _newGameConfig.PlayerEntityDefinition,
+                _newGameConfig.LocationTransitionDefinition.TransitionData.LocationDefinition.Id,
                 null,
+                new IEntityPreInitializer[] { new OriginEntityPreInitializer("", OriginType.Root) },
                 new IEntityPostInitializer[] { new PlayerEntityPostInitializer(_playerContext) }));
 
             GlobalEventBus.Publish(new GameLoadedEvent(r.SaveName));
-        }
-
-        private void SavePlayerLocation()
-        {
-            // Ensure player save exists
-            var playerSave = _saveService.GetEntitySave(_playerContext.Player);
-            if (playerSave == null)
-            {
-                SLog.Warn($"No player save found for player {_playerContext.Player.Id}, cannot save game.");
-                return;
-            }
-
-            // Save player position and location
-            var playerPosition = _playerContext.Player.GetPosition();
-            var playerLocationSave = new LocationSave
-            {
-                LocationId = _locationContext.CurrentLocation != null ? _locationContext.CurrentLocation.Id : "",
-                EntranceId = _locationContext.CurrentEntrance != null ? _locationContext.CurrentEntrance.Id : "",
-                Position = playerPosition
-            };
-
-            // Save player data
-            playerSave.LocationSave = playerLocationSave;
-        }
-
-        private void LoadPlayerLocation(Entity entity, EntitySave playerSave)
-        {
-            if (playerSave?.LocationSave == null || string.IsNullOrWhiteSpace(playerSave?.LocationSave.LocationId))
-            {
-                GlobalEventBus.Publish(new LocationTransitionRequest(entity.Id, _newGameDefinition.LocationTransitionData));
-            }
-            else
-            {
-                // null entrance id means that player will be placed in the location based on coordinates, not on specific entrance
-                var location = _locationCatalog.Get(playerSave?.LocationSave.LocationId);
-                GlobalEventBus.Publish(new LocationTransitionRequest(entity.Id, new LocationTransitionData(location)));
-
-                entity.SubscribeOnce<EntityViewBoundEvent>(_ =>
-                {
-                    var position = playerSave.LocationSave.Position;
-                    entity.Publish(new EntityRepositionRequest(position));
-                });
-            }
         }
     }
 

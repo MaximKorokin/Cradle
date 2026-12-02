@@ -16,7 +16,9 @@ MonoBehaviour:
     <LocationDefinition>k__BackingField: {fileID: 11400000, guid: 121a29130d1cc5548b781e84a3e38098, type: 2}
     <EntranceDefinition>k__BackingField: {fileID: 11400000, guid: ec568c09d05a0294bac28e190c234996, type: 2}
     <RequirementsData>k__BackingField:
-      Level: 5
+      Level: 1
       Items:
       - Definition: {fileID: 11400000, guid: 8def6da0c958e1c41ba548b4b206f9ba, type: 2}
         Amount: 999
+      - Definition: {fileID: 11400000, guid: 6017c12a5c2959f4ca9fa82246381ac7, type: 2}
+        Amount: 1

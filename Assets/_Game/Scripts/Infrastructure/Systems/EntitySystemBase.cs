@@ -37,7 +37,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             {
                 var subscription = entity.Subscribe<T>(evt =>
                 {
-                    var query = customQuery.Equals(default) ? EntityQuery : customQuery;
+                    var query = customQuery.HasData ? customQuery : EntityQuery;
                     if (!query.Match(entity))
                         return;
 

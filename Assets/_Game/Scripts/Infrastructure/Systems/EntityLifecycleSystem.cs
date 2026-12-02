@@ -3,7 +3,9 @@ using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
+using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Locations;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -13,17 +15,25 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly EntityFactory _entityFactory;
         private readonly EntityViewService _entityViewService;
 
+        private readonly NewGameConfig _newGameConfig;
+        private readonly LocationCatalog _locationCatalog;
+        
         protected override EntityQuery EntityQuery { get; } = new(RestrictionState.Disabled, new[] { typeof(DespawnModule) });
 
         public EntityLifecycleSystem(
             IGlobalEventBus globalEventBus,
             EntityRepository repository,
             EntityFactory entityFactory,
-            EntityViewService entityViewService) : base(globalEventBus, repository)
+            EntityViewService entityViewService,
+            NewGameConfig newGameConfig,
+            LocationCatalog locationCatalog) : base(globalEventBus, repository)
         {
             _entityFactory = entityFactory;
             _entityViewService = entityViewService;
 
+            _newGameConfig = newGameConfig;
+            _locationCatalog = locationCatalog;
+            
             TrackGlobalEvent<SpawnEntityRequest>(OnEntitySpawnRequested);
             TrackGlobalEvent<DespawnEntityRequest>(OnEntityDespawnRequested);
 
@@ -102,8 +112,32 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             entity.MarkCreated();
 
             // 6) Spawn view for the entity
-            _entityViewService.SpawnEntityView(entity, request.Position);
+            _entityViewService.SpawnEntityView(entity);
 
+            // 7) Transit entity to location
+            var locationModule = entity.GetModule<LocationModule>();
+            if (!string.IsNullOrWhiteSpace(locationModule.CurrentLocationId))
+            {
+                var location = _locationCatalog.Get(locationModule.CurrentLocationId);
+                GlobalEventBus.Publish(new LocationTransitionRequest(entity.Id, new LocationTransitionData(location)));
+            }
+            else if (!string.IsNullOrWhiteSpace(request.LocationId))
+            {
+                var location = _locationCatalog.Get(request.LocationId);
+                GlobalEventBus.Publish(new LocationTransitionRequest(entity.Id, new LocationTransitionData(location)));
+            }
+            else
+            {
+                GlobalEventBus.Publish(new LocationTransitionRequest(entity.Id, _newGameConfig.LocationTransitionDefinition.TransitionData));
+            }
+
+            // 8) Reposition entity
+            if (request.Position.HasValue)
+            {
+                entity.Publish(new EntityRepositionRequest(request.Position.Value));
+            }
+
+            // 9) Publish entity spawned event
             GlobalEventBus.Publish(new EntitySpawnedEvent(entity));
         }
 
@@ -124,17 +158,20 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     public readonly struct SpawnEntityRequest : IGlobalEvent
     {
         public readonly EntityDefinition EntityDefinition;
-        public readonly Vector2 Position;
+        public readonly string LocationId;
+        public readonly Vector2? Position;
         public readonly IEntityPreInitializer[] PreInitializers;
         public readonly IEntityPostInitializer[] PostInitializers;
 
         public SpawnEntityRequest(
             EntityDefinition entityDefinition,
-            Vector2 position,
+            string locationId,
+            Vector2? position,
             IEntityPreInitializer[] preInitializers = null,
             IEntityPostInitializer[] postInitializers = null)
         {
             EntityDefinition = entityDefinition;
+            LocationId = locationId;
             Position = position;
             PreInitializers = preInitializers;
             PostInitializers = postInitializers;
@@ -182,18 +219,20 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         void PostInitialize(Entity entity);
     }
 
-    public class SpawnSourceEntityPreInitializer : IEntityPreInitializer
+    public class OriginEntityPreInitializer : IEntityPreInitializer
     {
         private readonly string _spawnSourceId;
+        private readonly OriginType _originType;
 
-        public SpawnSourceEntityPreInitializer(string spawnSourceId)
+        public OriginEntityPreInitializer(string spawnSourceId, OriginType originType)
         {
             _spawnSourceId = spawnSourceId;
+            _originType = originType;
         }
 
         public void PreInitialize(Entity entity)
         {
-            entity.AddModule(new SpawnSourceModule(_spawnSourceId));
+            entity.AddModule(new OriginModule(_spawnSourceId, _originType));
         }
     }
 

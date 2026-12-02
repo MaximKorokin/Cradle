@@ -66,7 +66,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 
             if (!MeetsRequirements(entity, request.LocationTransitionData))
             {
-                SLog.Warn($"Entity '{request.EntityId}' does not meet the requirements to transition to location '{locationId}'.");
+                SLog.Warn($"Entity '{request.EntityId}' does not meet the requirements to transition to location '{locationId}'. Doing nothing.");
                 return;
             }
 
@@ -79,13 +79,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                     GlobalEventBus.Publish(new ItemCommandRequest(new DestroyItemCommand(ItemContainerPath.Inventory(entity.Id), requiredItem, requiredAmount)));
                 }
             }
-
             try
             {
                 if (_locationManager.CurrentLocation == null)
                     await _locationManager.LoadInitialLocation(locationId, entranceId);
                 else
                     await _locationManager.TransitToLocation(locationId, entranceId);
+
+                entity.GetModule<LocationModule>().SetCurrentLocation(locationId, entranceId);
             }
             catch (Exception e)
             {
@@ -93,7 +94,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             }
         }
 
-        private bool MeetsRequirements(Entity entity, LocationTransitionData transitionData)
+        private static bool MeetsRequirements(Entity entity, LocationTransitionData transitionData)
         {
             if (entity.TryGetModule<LevelingModule>(out var levelingModule) && levelingModule.Level < transitionData.RequirementsData.Level)
             {
@@ -114,10 +115,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             return true;
         }
 
-        private string GetPromptText(LocationTransitionData transitionData, bool canEnter)
+        private static string GetPromptText(LocationTransitionData transitionData, bool canEnter)
         {
             var statusText = canEnter ? "Entrance to" : "Cannot enter";
-            var requiredItemsText = transitionData.RequirementsData.Items != null
+            var requiredItemsText = transitionData.RequirementsData.Items != null && transitionData.RequirementsData.Items.Length > 0
                 ? "Consumes: " + string.Join(", ", transitionData.RequirementsData.Items.Select(i => $"{i.Definition.Name} ({i.Amount})"))
                 : string.Empty;
             return $"<size=80%><color=#888888>{statusText}</color></size>{Environment.NewLine}" +

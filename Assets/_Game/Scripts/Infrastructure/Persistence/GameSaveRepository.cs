@@ -41,13 +41,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         public Dictionary<WindowId, WindowSave> WindowSaves;
     }
 
-    public sealed class LocationSave
-    {
-        public string LocationId;
-        public string EntranceId;
-        public SerializableVector2 Position;
-    }
-
     public sealed class EntitySave
     {
         public string DefinitionId;
@@ -58,6 +51,22 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         public LevelingSave LevelingSave;
         public QuestStateSave[] QuestSaves;
         public LocationSave LocationSave;
+        public OriginSave OriginSave;
+    }
+
+    public sealed class OriginSave
+    {
+        public string OriginId;
+        public OriginType OriginType;
+    }
+
+    public sealed class LocationSave
+    {
+        public string LocationId;
+        public string EntranceId;
+        public string ReviveLocationId;
+        public string ReviveEntranceId;
+        public SerializableVector2 Position;
     }
 
     public sealed class LevelingSave

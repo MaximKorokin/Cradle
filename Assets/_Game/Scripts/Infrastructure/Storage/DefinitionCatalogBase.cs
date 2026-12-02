@@ -35,6 +35,12 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
 
         public virtual bool TryGet(string id, out T definition)
         {
+            if (id == null)
+            {
+                definition = null;
+                return false;
+            }
+
             return Definitions.TryGetValue(id, out definition);
         }
 

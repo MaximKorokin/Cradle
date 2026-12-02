@@ -24,7 +24,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             if (!e.Victim.TryGetModule(out SpatialModule spatial))
                 return;
 
-            GlobalEventBus.Publish(new LootDropRequestedEvent(spatial.Position, rewardModule.LootTable));
+            GlobalEventBus.Publish(new LootDropRequestedEvent(e.Victim, spatial.Position, rewardModule.LootTable));
         }
     }
 

@@ -8,9 +8,9 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
     public interface ISaveService
     {
         EntitySave GetEntitySave(Entity entity);
-        void SaveGame(string saveName);
-        void LoadGame(string saveName);
-        void ResetSave();
+        void FlushGameSave(string saveName);
+        void LoadGameSave(string saveName);
+        void ResetGameSave();
     }
 
     public interface IEntitySaveService
@@ -23,7 +23,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
     {
         void SaveWindow(WindowId windowId, Vector2 position);
         Vector2? LoadWindow(WindowId windowId);
-        void ResetWindows();
+        void ResetWindowSaves();
     }
 
     public sealed class SaveService : ISaveService, IEntitySaveService, IWindowsSaveService
@@ -71,7 +71,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             }
         }
 
-        public void SaveGame(string saveName)
+        public void FlushGameSave(string saveName)
         {
             if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
 
@@ -81,7 +81,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             _gameSaveRepository.Save(saveName, _currentSave);
         }
 
-        public void LoadGame(string saveName)
+        public void LoadGameSave(string saveName)
         {
             if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
 
@@ -92,13 +92,14 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
                 _currentSave = new GameSave
                 {
                     EntitySaves = new(),
+                    WindowSaves = new(),
                     Version = 1,
                     SavedAtUtc = System.DateTime.UtcNow.Ticks
                 };
             }
         }
 
-        public void ResetSave()
+        public void ResetGameSave()
         {
             _gameSaveRepository.Save(DefaultSaveKey, null);
         }
@@ -122,7 +123,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             return null;
         }
 
-        public void ResetWindows()
+        public void ResetWindowSaves()
         {
             _currentSave.WindowSaves = new();
         }

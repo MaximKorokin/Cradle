@@ -10,6 +10,6 @@ namespace Assets._Game.Scripts.Infrastructure.Game
         [field: SerializeField]
         public EntityDefinition PlayerEntityDefinition { get; private set; }
         [field: SerializeField]
-        public LocationTransitionData LocationTransitionData { get; private set; }
+        public LocationTransitionDefinition LocationTransitionDefinition { get; private set; }
     }
 }

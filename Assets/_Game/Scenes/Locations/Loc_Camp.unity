@@ -584,6 +584,7 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects:
   - {fileID: 186474291}
+  _locationDefinition: {fileID: 11400000, guid: 121a29130d1cc5548b781e84a3e38098, type: 2}
   _markersContext: {fileID: 186474293}
   _bordersContext: {fileID: 1114486022}
 --- !u!4 &973600688

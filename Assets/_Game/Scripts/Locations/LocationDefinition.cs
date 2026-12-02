@@ -14,6 +14,10 @@ namespace Assets._Game.Scripts.Locations
 
         [field: SerializeField]
         public LocationType Type { get; private set; }
+
+        [field: SerializeField]
+        [field: Tooltip("The default transition definition to use when dying in this location.")]
+        public LocationTransitionDefinition ReviveLocationTransitionDefinition { get; private set; }
     }
 
     public enum LocationType

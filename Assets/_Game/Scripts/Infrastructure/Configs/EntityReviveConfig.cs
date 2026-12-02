@@ -10,6 +10,6 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
         [field: Range(0f, 1f)]
         public float HealthRestorePercentage { get; private set; }
         [field: SerializeField]
-        public LocationTransitionData ReviveLocation { get; private set; }
+        public LocationTransitionDefinition DefaultReviveLocationTransitionDefinition { get; private set; }
     }
 }

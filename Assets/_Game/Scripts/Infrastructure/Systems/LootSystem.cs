@@ -69,7 +69,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                     continue;
 
                 var spawnPosition = e.Position + Random.insideUnitCircle * _lootConfig.SpawnRadius;
-                CreateLoot(spawnPosition, entry.ItemDefinition, amount);
+                CreateLoot(e.Source, spawnPosition, entry.ItemDefinition, amount);
             }
         }
 
@@ -77,28 +77,34 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             if (e.ItemDefinition != null && e.Amount > 0)
             {
-                CreateLoot(e.Position, e.ItemDefinition, e.Amount);
+                CreateLoot(e.Source, e.Position, e.ItemDefinition, e.Amount);
             }
         }
 
-        private void CreateLoot(Vector2 position, ItemDefinition itemDefinition, int amount)
+        private void CreateLoot(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount)
         {
+            var locationId = source.GetModule<LocationModule>().CurrentLocationId;
+
             GlobalEventBus.Publish(new SpawnEntityRequest(
                 _defaultEntityDefinitionReferences.LootItem,
+                locationId,
                 position,
                 new IEntityPreInitializer[] {
-                    new LootItemEntityPreInitializer(itemDefinition, amount)
+                    new LootItemEntityPreInitializer(itemDefinition, amount),
+                    new OriginEntityPreInitializer(source.Id, OriginType.Entity)
                 }));
         }
     }
 
     public readonly struct LootDropRequestedEvent : IGlobalEvent
     {
+        public Entity Source { get; }
         public Vector2 Position { get; }
         public LootTable LootTable { get; }
 
-        public LootDropRequestedEvent(Vector2 position, LootTable lootTable)
+        public LootDropRequestedEvent(Entity source, Vector2 position, LootTable lootTable)
         {
+            Source = source;
             Position = position;
             LootTable = lootTable;
         }
@@ -106,12 +112,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
     public readonly struct LootItemDropRequestedEvent : IGlobalEvent
     {
+        public Entity Source { get; }
         public Vector2 Position { get; }
         public ItemDefinition ItemDefinition { get; }
         public int Amount { get; }
 
-        public LootItemDropRequestedEvent(Vector2 position, ItemDefinition itemDefinition, int amount)
+        public LootItemDropRequestedEvent(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount)
         {
+            Source = source;
             Position = position;
             ItemDefinition = itemDefinition;
             Amount = amount;

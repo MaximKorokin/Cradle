@@ -7,6 +7,8 @@ namespace Assets._Game.Scripts.Infrastructure.Querying
 {
     public readonly struct EntityQuery
     {
+        public readonly bool HasData;
+
         private readonly RestrictionState _excludedRestrictions;
         private readonly Type[] _requiredModules;
         private readonly Type[] _excludedModules;
@@ -18,6 +20,8 @@ namespace Assets._Game.Scripts.Infrastructure.Querying
             Type[] excludedModules = null,
             Func<Entity, Entity, bool>[] predicates = null)
         {
+            HasData = true;
+
             _excludedRestrictions = excludedRestrictions;
             _requiredModules = requiredModules;
             _excludedModules = excludedModules;
@@ -26,6 +30,8 @@ namespace Assets._Game.Scripts.Infrastructure.Querying
 
         public EntityQuery(EntityQueryData data)
         {
+            HasData = true;
+
             _excludedRestrictions = data.ExcludedRestrictions;
             _excludedModules = new Type[0];
             _predicates = new();

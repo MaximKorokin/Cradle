@@ -11,15 +11,18 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 {
     public sealed class LocationRuntimeSystem : SystemBase, ILocationSystem, IStartSystem, ITickSystem
     {
+        private readonly LocationDefinition _locationDefinition;
         private readonly EntityRepository _entityRepository;
 
         private readonly IReadOnlyList<EntitySpawnSpotRuntime> _entitySpawnSpots;
 
         public LocationRuntimeSystem(
             IGlobalEventBus globalEventBus,
+            LocationDefinition locationDefinition,
             IReadOnlyList<EntitySpawnSpotRuntime> entitySpawnSpots,
             EntityRepository entityRepository) : base(globalEventBus)
         {
+            _locationDefinition = locationDefinition;
             _entitySpawnSpots = entitySpawnSpots;
             _entityRepository = entityRepository;
 
@@ -29,21 +32,21 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 
         public void Start()
         {
-            IterateSpots(_entitySpawnSpots, GlobalEventBus);
+            IterateSpots(_entitySpawnSpots);
         }
 
         public void Tick(float delta)
         {
-            IterateSpots(_entitySpawnSpots, GlobalEventBus);
+            IterateSpots(_entitySpawnSpots);
         }
 
         private void OnEntityDied(EntityDiedEvent e)
         {
-            if (!e.Victim.TryGetModule<SpawnSourceModule>(out var spawnSourceModule)) return;
+            if (!e.Victim.TryGetModule<OriginModule>(out var originModule) || originModule.OriginType != OriginType.SpawnSpot) return;
 
             for (int i = 0; i < _entitySpawnSpots.Count; i++)
             {
-                if (spawnSourceModule.SourceId != _entitySpawnSpots[i].Id) continue;
+                if (originModule.OriginId != _entitySpawnSpots[i].Id) continue;
 
                 var spot = _entitySpawnSpots[i];
                 spot.MarkDespawned(e.Victim.Definition.Id);
@@ -56,9 +59,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             foreach (var entity in _entityRepository.All.ToArray())
             {
                 // Disable and despawn all entities that are spawned on the current location
-                if (entity.TryGetModule<SpawnSourceModule>(out var spawnSourceModule))
+                if (entity.TryGetModule<OriginModule>(out var spawnSourceModule))
                 {
-                    if (_entitySpawnSpots.Any(s => s.Id == spawnSourceModule.SourceId))
+                    if (_entitySpawnSpots.Any(s => s.Id == spawnSourceModule.OriginId))
                     {
                         RequestEntityDespawn(entity);
                     }
@@ -76,7 +79,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             GlobalEventBus.Publish(new DespawnEntityRequest(entity));
         }
 
-        private static void IterateSpots(IReadOnlyList<EntitySpawnSpotRuntime> spots, IGlobalEventBus globalEventBus)
+        private void IterateSpots(IReadOnlyList<EntitySpawnSpotRuntime> spots)
         {
             for (int i = 0; i < spots.Count; i++)
             {
@@ -87,10 +90,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                     var spawnAmount = spot.GetAvailableSpawnsAmount(entityDefinition.Id);
                     for (int k = 0; k < spawnAmount; k++)
                     {
-                        globalEventBus.Publish(new SpawnEntityRequest(
+                        GlobalEventBus.Publish(new SpawnEntityRequest(
                             entityDefinition,
+                            _locationDefinition.Id,
                             GetSpawnPosition(spot.Center, spot.Radius),
-                            new IEntityPreInitializer[] { new SpawnSourceEntityPreInitializer(spot.Id) }));
+                            new IEntityPreInitializer[] { new OriginEntityPreInitializer(spot.Id, OriginType.SpawnSpot) }));
                         spot.MarkSpawned(entityDefinition.Id);
                     }
                 }

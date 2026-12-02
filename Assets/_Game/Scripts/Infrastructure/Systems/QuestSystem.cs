@@ -141,7 +141,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                         remaining -= inventoryModule.Inventory.Add(snapshot);
 
                     if (remaining > 0 && spatialModule != null)
-                        GlobalEventBus.Publish(new LootItemDropRequestedEvent(spatialModule.Position, itemDefinition, remaining));
+                        GlobalEventBus.Publish(new LootItemDropRequestedEvent(entity, spatialModule.Position, itemDefinition, remaining));
                 }
             }
         }
