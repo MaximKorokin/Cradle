@@ -2,7 +2,6 @@
 using Assets._Game.Scripts.Items.ItemSets;
 using NUnit.Framework;
 using System.Linq;
-using System.Reflection;
 using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Items.ItemSets
@@ -101,14 +100,9 @@ namespace Assets._Game.Tests.EditMode.Items.ItemSets
         private static ItemSetDefinition CreateSet(ItemDefinition[] items, params int[] thresholds)
         {
             var set = ScriptableObject.CreateInstance<ItemSetDefinition>();
-            SetField(set, "_setItems", items);
-            SetField(set, "_bonuses", thresholds.Select(t => new ItemSetBonus(t)).ToArray());
+            ItemTestContext.SetField(set, "_setItems", items);
+            ItemTestContext.SetField(set, "_bonuses", thresholds.Select(t => new ItemSetBonus(t)).ToArray());
             return set;
-        }
-
-        private static void SetField(object target, string fieldName, object value)
-        {
-            target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
         }
     }
 }

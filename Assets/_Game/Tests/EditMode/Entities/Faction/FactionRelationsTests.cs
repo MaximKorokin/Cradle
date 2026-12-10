@@ -1,9 +1,9 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Faction;
 using Assets._Game.Scripts.Entities.Modules;
+using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 using FactionAsset = Assets._Game.Scripts.Entities.Faction.Faction;
 
@@ -146,7 +146,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
             var definition = ScriptableObject.CreateInstance<EntityDefinition>();
             _createdObjects.Add(definition);
             var modules = new EntityModuleDefinition[] { new FactionModuleDefinition { Faction = unlistedFaction } };
-            typeof(EntityDefinition).GetField("_modules", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(definition, modules);
+            ItemTestContext.SetField(definition, "_modules", modules);
             var stranger = new Entity(definition);
             var factionModule = new FactionModuleFactory(_relations).Create(definition);
             if (factionModule != null)
