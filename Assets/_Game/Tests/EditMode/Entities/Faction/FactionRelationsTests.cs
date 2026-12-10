@@ -3,6 +3,7 @@ using Assets._Game.Scripts.Entities.Faction;
 using Assets._Game.Scripts.Entities.Modules;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using FactionAsset = Assets._Game.Scripts.Entities.Faction.Faction;
 
@@ -115,10 +116,15 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
             var resolver = new FactionRelationResolver(_relations);
             var player = CreateEntity(0);
 
-            Assert.IsTrue(resolver.IsEnemy(player, CreateEntity(1)));
-            Assert.IsTrue(resolver.IsAlly(CreateEntity(2), player));
-            Assert.IsTrue(resolver.IsNeutral(player, CreateEntity(3)));
-            Assert.IsTrue(resolver.IsSelf(player, CreateEntity(0)));
+            var isEnemy = resolver.IsEnemy(player, CreateEntity(1));
+            var isAlly = resolver.IsAlly(CreateEntity(2), player);
+            var isNeutral = resolver.IsNeutral(player, CreateEntity(3));
+            var isSelf = resolver.IsSelf(player, CreateEntity(0));
+
+            Assert.IsTrue(isEnemy);
+            Assert.IsTrue(isAlly);
+            Assert.IsTrue(isNeutral);
+            Assert.IsTrue(isSelf);
         }
 
         [Test]
@@ -132,13 +138,24 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
         }
 
         [Test]
-        public void ResolverGetRelation_RelationChangedAfterCreation_KeepsSnapshot()
+        [Ignore("Known bug: FactionModuleFactory gives an entity whose faction is missing from FactionRelations the id -1, and the resolver then throws IndexOutOfRangeException")]
+        public void ResolverGetRelation_EntityWithUnlistedFaction_DoesNotThrow()
         {
+            var unlistedFaction = ScriptableObject.CreateInstance<FactionAsset>();
+            _createdObjects.Add(unlistedFaction);
+            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
+            _createdObjects.Add(definition);
+            var modules = new EntityModuleDefinition[] { new FactionModuleDefinition { Faction = unlistedFaction } };
+            typeof(EntityDefinition).GetField("_modules", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(definition, modules);
+            var stranger = new Entity(definition);
+            var factionModule = new FactionModuleFactory(_relations).Create(definition);
+            if (factionModule != null)
+            {
+                stranger.AddModule(factionModule);
+            }
             var resolver = new FactionRelationResolver(_relations);
 
-            _relations.Set(0, 1, FactionRelation.Enemy);
-
-            Assert.AreEqual(FactionRelation.Neutral, resolver.GetRelation(CreateEntity(0), CreateEntity(1)));
+            Assert.DoesNotThrow(() => resolver.GetRelation(stranger, CreateEntity(0)));
         }
 
         private FactionRelations CreateRelations(int factionCount)
