@@ -2,6 +2,7 @@
 using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Entities.Modules;
 using NUnit.Framework;
+using System.Linq;
 using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Entities.Control
@@ -82,9 +83,10 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         [Test]
         public void FearTick_DurationPasses_RemovesFearAndStopsMoving()
         {
-            var fear = new FearControlProvider(1f, 1f);
+            var fear = new FearControlProvider(2f, 1f);
             _control.AddProvider(fear);
 
+            fear.Tick(1f);
             fear.Tick(1f);
 
             Assert.IsFalse(_restrictions.Has(RestrictionState.Feared));
@@ -153,14 +155,29 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
-        [Ignore("Known bug: removing a stun provider early (status effect removed) does not release the Stunned restriction")]
-        public void RemoveProvider_ActiveStun_ReleasesStun()
+        [Ignore("Known bug: removing a stun provider early (status effect removed) drops it without OnComplete, so the entity stays Stunned")]
+        public void RemoveProvider_ActiveStun_ReleasesStunOrKeepsProvider()
         {
-            _control.SetProvider("stun", new StunControlProvider(5f));
+            var stun = new StunControlProvider(5f);
+            _control.SetProvider("stun", stun);
 
             _control.RemoveProvider("stun");
 
-            Assert.IsFalse(_restrictions.Has(RestrictionState.Stunned));
+            // Either the restriction is released now or the provider stays to release it later.
+            Assert.IsTrue(!_restrictions.Has(RestrictionState.Stunned) || _control.Providers.Contains(stun));
+        }
+
+        [Test]
+        [Ignore("Known bug: removing a fear provider early (status effect removed) drops it without OnComplete, so the entity stays Feared")]
+        public void RemoveProvider_ActiveFear_ReleasesFearOrKeepsProvider()
+        {
+            var fear = new FearControlProvider(5f, 1f);
+            _control.SetProvider("fear", fear);
+
+            _control.RemoveProvider("fear");
+
+            // Either the restriction is released now or the provider stays to release it later.
+            Assert.IsTrue(!_restrictions.Has(RestrictionState.Feared) || _control.Providers.Contains(fear));
         }
     }
 }

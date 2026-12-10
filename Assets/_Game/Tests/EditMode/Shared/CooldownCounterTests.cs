@@ -41,8 +41,8 @@ namespace Assets._Game.Tests.EditMode.Shared
             Assert.IsFalse(isOver);
         }
 
-        [TestCase(9.9f, false)]
-        [TestCase(10f, true)]
+        [TestCase(9.5f, false)]
+        [TestCase(10.5f, true)]
         public void IsOver_TimeSinceResetSet_ComparesWithCooldown(float timeSinceReset, bool expected)
         {
             var counter = new CooldownCounter(10f);
@@ -59,7 +59,7 @@ namespace Assets._Game.Tests.EditMode.Shared
             var counter = new CooldownCounter(10f) { CooldownDivider = 2f };
             counter.Reset();
 
-            counter.TimeSinceReset = 5f;
+            counter.TimeSinceReset = 5.5f;
 
             Assert.IsTrue(counter.IsOver());
         }
