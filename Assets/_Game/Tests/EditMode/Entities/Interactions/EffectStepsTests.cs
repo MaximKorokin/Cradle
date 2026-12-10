@@ -108,7 +108,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
         }
 
         [Test]
-        [Ignore("Known bug: HealStep publishes the requested amount instead of the healed amount, so overheal shows in floating text and analytics")]
         public void HealTick_NearlyFullTarget_PublishesOnlyHealedAmount()
         {
             _targetHealth.ApplyDamage(5f);
