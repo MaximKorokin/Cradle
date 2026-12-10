@@ -20,7 +20,7 @@ namespace Assets._Game.Scripts.UI.Systems
             TrackGlobalEvent<UIViewCreatedEvent>(OnViewCreated);
             TrackGlobalEvent<UIViewDestroyedEvent>(OnViewDestroyed);
 
-            foreach (var view in FindObjectsByType<UIViewBase>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+            foreach (var view in FindObjectsByType<UIViewBase>(UnityEngine.FindObjectsInactive.Include))
             {
                 _views.Add(view);
             }
