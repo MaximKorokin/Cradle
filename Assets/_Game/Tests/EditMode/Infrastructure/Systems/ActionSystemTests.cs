@@ -78,6 +78,16 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void EquipmentChanged_StackToppedUp_KeepsAction()
+        {
+            _equipment.AddToSlot(UtilitySlot, ItemTestContext.CreateSnapshot(_bombs, 3));
+
+            _equipment.AddToSlot(UtilitySlot, ItemTestContext.CreateSnapshot(_bombs, 2));
+
+            Assert.IsTrue(_actions.TryGetSpecialAction(SpecialActionKind.Attack, out _));
+        }
+
+        [Test]
         public void EquipmentChanged_WholeStackSpent_RevokesAction()
         {
             _equipment.AddToSlot(UtilitySlot, ItemTestContext.CreateSnapshot(_bombs, 3));
