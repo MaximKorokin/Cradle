@@ -80,13 +80,19 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Entities.Add(Player);
         }
 
+        public Entity AddMerchant(ShopModel shop)
+        {
+            var merchant = new Entity(null);
+            merchant.AddModule(new ShopModule(shop, null));
+            merchant.MarkCreated();
+            Entities.Add(merchant);
+            return merchant;
+        }
+
         private void CreateMerchant()
         {
             Shop = Items.CreateShop();
-            Merchant = new Entity(null);
-            Merchant.AddModule(new ShopModule(Shop, null));
-            Merchant.MarkCreated();
-            Entities.Add(Merchant);
+            Merchant = AddMerchant(Shop);
         }
     }
 }
