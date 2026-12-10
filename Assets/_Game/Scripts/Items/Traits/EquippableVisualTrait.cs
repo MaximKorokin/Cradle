@@ -1,8 +1,10 @@
 ﻿using Assets._Game.Scripts.Items.Equipment;
+using System;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Items.Traits
 {
+    [Serializable]
     public sealed class EquippableVisualTrait : ItemTraitBase
     {
         [field: SerializeField]

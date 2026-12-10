@@ -23,11 +23,11 @@ public sealed class EntityDefinitionsEditor : EditorWindow
         public EntityDefinition entity;
         public bool selected = true;
 
-        public SerializedObject so;
-        public SerializedProperty idProp;              // "<Id>k__BackingField"
-        public SerializedProperty entityIdProp;        // "<EntityId>k__BackingField"
-        public SerializedProperty prefabProp;          // "<Prefab>k__BackingField" (или "Prefab" если не автопроп)
-        public SerializedProperty equipmentSlotsProp;  // "<EquipmentSlots>k__BackingField"
+        [NonSerialized] public SerializedObject so;
+        [NonSerialized] public SerializedProperty idProp;              // "<Id>k__BackingField"
+        [NonSerialized] public SerializedProperty entityIdProp;        // "<EntityId>k__BackingField"
+        [NonSerialized] public SerializedProperty prefabProp;          // "<Prefab>k__BackingField" (или "Prefab" если не автопроп)
+        [NonSerialized] public SerializedProperty equipmentSlotsProp;  // "<EquipmentSlots>k__BackingField"
 
         public string slotsSummary;
         public double nextSummaryRefresh;

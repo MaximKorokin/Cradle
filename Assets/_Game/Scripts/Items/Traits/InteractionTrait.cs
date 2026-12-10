@@ -1,11 +1,13 @@
 ﻿using Assets._Game.Scripts.Entities.Interactions;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Shared.Extensions;
+using System;
 using UnityEngine;
 using static Assets._Game.Scripts.Entities.Interactions.InteractionDefinition;
 
 namespace Assets._Game.Scripts.Items.Traits
 {
+    [Serializable]
     public sealed class InteractionTrait : FunctionalItemTraitBase
     {
         [field: SerializeField]
