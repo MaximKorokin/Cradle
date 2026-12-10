@@ -87,7 +87,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: CompositeInstanceData.Clone shares child instances with the original")]
         public void Clone_CompositeChildChangedOnClone_OriginalUnchanged()
         {
             IItemInstanceData original = new CompositeInstanceData(new IItemInstanceData[] { new EnchantInstanceData(1) });

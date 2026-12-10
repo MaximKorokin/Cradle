@@ -66,7 +66,11 @@ namespace Assets._Game.Scripts.Items
         }
 
         public string GetStackingKey() => string.Join(",", Children.OrderBy(child => child.GetType().Name).Select(child => child.GetStackingKey()));
-        public IItemInstanceData Clone() => new CompositeInstanceData(Children);
+        public IItemInstanceData Clone()
+        {
+            // Children are mutable (e.g. enchant level), so each copy needs its own
+            return new CompositeInstanceData(Children.Select(child => child?.Clone()).ToList());
+        }
 
         private void OnChildChanged(IItemInstanceData child)
         {
