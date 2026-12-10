@@ -6,7 +6,7 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
 {
     public abstract class RepositoryBase<T> where T : IEntry
     {
-        private static readonly EntryHandle UnboundHandle = new(default);
+        private readonly EntryHandle _unboundHandle = new(default);
 
         readonly Dictionary<string, T> _byId = new();
         readonly Dictionary<string, EntryHandle> _handles = new();
@@ -75,7 +75,7 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
         public IReadOnlyObservableData<EntryRef> Observe(string id)
         {
             if (id == null)
-                return UnboundHandle;
+                return _unboundHandle;
 
             if (!_byId.ContainsKey(id))
                 return new EntryHandle(new EntryRef(id, false));

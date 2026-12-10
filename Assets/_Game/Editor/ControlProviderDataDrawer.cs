@@ -3,12 +3,14 @@
     using Assets._Game.Scripts.Entities.Control;
     using System;
     using System.Linq;
+    using Unity.Scripting.LifecycleManagement;
     using UnityEditor;
     using UnityEngine;
 
     [CustomPropertyDrawer(typeof(ControlProviderData), true)]
     public class ControlProviderDataDrawer : PropertyDrawer
     {
+        [NoAutoStaticsCleanup]
         private static Type[] _types;
 
         static ControlProviderDataDrawer()

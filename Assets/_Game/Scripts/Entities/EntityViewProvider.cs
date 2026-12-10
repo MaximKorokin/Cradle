@@ -7,11 +7,11 @@ namespace Assets._Game.Scripts.Entities
 {
     public sealed class EntityViewProvider
     {
-        private static int _entitiesCounter = 0;
-
         private readonly PoolService _poolService;
         private readonly DefaultPrefabReferences _defaultPrefabReferences;
         private readonly UnitsControllerFactory _unitsControllerFactory;
+
+        private int _entitiesCounter;
 
         public EntityViewProvider(
             PoolService poolService,
