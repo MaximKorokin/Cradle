@@ -13,9 +13,14 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
 
         public DefinitionCatalogBase()
         {
-            var definitions = Resources.LoadAll<T>("").ToList();
+            var definitions = LoadDefinitions().ToList();
             Definitions = definitions.ToDictionary(x => x.Id, x => x);
             OnDefinitionsLoaded(definitions);
+        }
+
+        protected virtual IEnumerable<T> LoadDefinitions()
+        {
+            return Resources.LoadAll<T>("");
         }
 
         protected virtual void OnDefinitionsLoaded(IEnumerable<T> definitions)
