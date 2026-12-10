@@ -110,6 +110,13 @@ namespace Assets._Game.Tests.EditMode.Items
 
             throw new MissingFieldException(target.GetType().Name, fieldName);
         }
+
+        public static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new MissingFieldException(target.GetType().Name, fieldName);
+            field.SetValue(target, value);
+        }
     }
 
     /// <summary>

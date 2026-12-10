@@ -8,7 +8,6 @@ using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.Shop;
 using System;
-using System.Reflection;
 using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Items.Commands
@@ -47,7 +46,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Gold = Items.CreateItem("Gold", 1000);
             _itemsConfig = ScriptableObject.CreateInstance<ItemsConfig>();
             var specialItems = new[] { new SpecialItemDefinition { SpecialItemId = SpecialItemId.Gold, ItemDefinition = Gold } };
-            typeof(ItemsConfig).GetField("_specialItems", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_itemsConfig, specialItems);
+            ItemTestContext.SetField(_itemsConfig, "_specialItems", specialItems);
 
             Handler = new ItemCommandHandler(Bus, Entities, Items.Catalog, new ItemContainerResolver(Entities), _itemsConfig);
             CreatePlayer(inventoryCapacity);

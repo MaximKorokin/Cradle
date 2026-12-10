@@ -4,8 +4,6 @@ using Assets._Game.Scripts.Items.Enchanting;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.Traits;
 using NUnit.Framework;
-using System;
-using System.Reflection;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
@@ -33,7 +31,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             _scroll = _context.Items.CreateItem("Scroll", 10);
             _stone = _context.Items.CreateItem("Stone", 10);
             _enchanting = ScriptableObject.CreateInstance<ItemEnchantingDefinition>();
-            SetField(_enchanting, "_levels", new EnchantLevelDefinition[MaxLevel]);
+            ItemTestContext.SetField(_enchanting, "_levels", new EnchantLevelDefinition[MaxLevel]);
             _sword = _context.Items.CreateItem("Sword", 1, CreateEnchantableTrait(_enchanting));
             _shield = _context.Items.CreateItem("Shield", 1);
         }
@@ -91,9 +89,11 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             SetMethod(successChance: 0f, EnchantFailureType.Destroy);
             PutItems(swordLevel: 1, scrolls: 1);
 
-            _context.Handler.Handle(EnchantCommand());
+            var result = _context.Handler.Handle(EnchantCommand());
 
+            Assert.IsTrue(result);
             Assert.IsNull(_context.Inventory.Get(new InventorySlot(1)));
+            Assert.IsNull(_context.Inventory.Get(new InventorySlot(0)));
         }
 
         [Test]
@@ -185,8 +185,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             var method = new EnchantMethodDefinition();
             ItemTestContext.SetAutoProperty(method, nameof(EnchantMethodDefinition.Item), _scroll);
-            SetField(method, "_rules", rules);
-            SetField(_enchanting, "_methods", new[] { method });
+            ItemTestContext.SetField(method, "_rules", rules);
+            ItemTestContext.SetField(_enchanting, "_methods", new[] { method });
         }
 
         private static EnchantableTrait CreateEnchantableTrait(ItemEnchantingDefinition enchanting)
@@ -194,13 +194,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             var trait = new EnchantableTrait();
             ItemTestContext.SetAutoProperty(trait, nameof(EnchantableTrait.ItemEnchantingDefinition), enchanting);
             return trait;
-        }
-
-        private static void SetField(object target, string fieldName, object value)
-        {
-            var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
-                ?? throw new MissingFieldException(target.GetType().Name, fieldName);
-            field.SetValue(target, value);
         }
     }
 }
