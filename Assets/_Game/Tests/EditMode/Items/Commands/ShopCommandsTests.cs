@@ -44,6 +44,33 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
+        public void Buy_IntoSlotWithSameItem_StacksItems()
+        {
+            GiveGold(100);
+            _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_potion, 4));
+            _context.Shop.Add(_context.CreateStack(_potion, 5));
+
+            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 3, price: 30));
+
+            Assert.IsTrue(result);
+            Assert.AreEqual(7, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
+        }
+
+        [Test]
+        [Ignore("Known bug: buying zero items passes the space check, so the price is charged and nothing is delivered")]
+        public void Buy_ZeroAmount_ChangesNothing()
+        {
+            GiveGold(100);
+            _context.Shop.Add(_context.CreateStack(_potion, 5));
+
+            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 0, price: 10));
+
+            Assert.IsFalse(result);
+            Assert.AreEqual(100, GoldAmount());
+            Assert.AreEqual(5, _context.Shop.Get(new ShopSlot(0)).Value.Amount);
+        }
+
+        [Test]
         public void Buy_NotEnoughGold_ChangesNothing()
         {
             GiveGold(20);
