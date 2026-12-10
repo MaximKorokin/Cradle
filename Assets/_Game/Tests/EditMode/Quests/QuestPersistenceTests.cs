@@ -11,7 +11,7 @@ namespace Assets._Game.Tests.EditMode.Quests
     public sealed class QuestPersistenceTests
     {
         private QuestTestContext _context;
-        private QuestDefinitionCatalog _catalog;
+        private TestQuestDefinitionCatalog _catalog;
         private QuestModuleFactory _factory;
         private EntityDefinition _wolf;
         private EntityDefinition _bear;
@@ -21,14 +21,14 @@ namespace Assets._Game.Tests.EditMode.Quests
         public void SetUp()
         {
             _context = new QuestTestContext();
-            _catalog = new QuestDefinitionCatalog();
+            _catalog = new TestQuestDefinitionCatalog();
             _factory = new QuestModuleFactory(new CodecRegistry(new IDataCodec[] { new QuestObjectiveCodec() }), _catalog);
             _wolf = _context.CreateEntityDefinition("Wolf");
             _bear = _context.CreateEntityDefinition("Bear");
             _hunt = _context.CreateQuest("Hunt", false, null,
                 QuestTestContext.CreateKillObjective(_wolf, 5),
                 QuestTestContext.CreateKillObjective(_bear, 2));
-            QuestTestContext.Register(_catalog, _hunt);
+            _catalog.Register(_hunt);
         }
 
         [TearDown]
@@ -43,7 +43,10 @@ namespace Assets._Game.Tests.EditMode.Quests
             var source = CreateEntityWithQuests(out var sourceQuests);
             sourceQuests.AddQuest(_hunt);
             var state = sourceQuests.GetQuestState(_hunt.Id);
-            for (int i = 0; i < 3; i++) state.Objectives[0].HandleEvent(new EntityDiedEvent(new Entity(_wolf), null));
+            for (int i = 0; i < 3; i++)
+            {
+                state.Objectives[0].HandleEvent(new EntityDiedEvent(new Entity(_wolf), null));
+            }
             state.Objectives[1].HandleEvent(new EntityDiedEvent(new Entity(_bear), null));
             var save = new EntitySave();
 
@@ -158,6 +161,33 @@ namespace Assets._Game.Tests.EditMode.Quests
             _factory.Apply(target, save);
 
             Assert.AreEqual(5, targetQuests.GetQuestState(_hunt.Id).Objectives[0].CurrentAmount);
+        }
+
+        [Test]
+        [Ignore("Known bug: Apply gives each saved kill progress to the first objective that accepts it, so two kill objectives on the same entity load into the first one")]
+        public void SaveAndApply_TwoKillObjectivesOnSameEntity_RestoresEachObjective()
+        {
+            var doubleHunt = _context.CreateQuest("DoubleHunt", false, null,
+                QuestTestContext.CreateKillObjective(_wolf, 5),
+                QuestTestContext.CreateKillObjective(_wolf, 10));
+            _catalog.Register(doubleHunt);
+            var source = CreateEntityWithQuests(out var sourceQuests);
+            sourceQuests.AddQuest(doubleHunt);
+            var state = sourceQuests.GetQuestState(doubleHunt.Id);
+            state.Objectives[0].HandleEvent(new EntityDiedEvent(new Entity(_wolf), null));
+            for (int i = 0; i < 3; i++)
+            {
+                state.Objectives[1].HandleEvent(new EntityDiedEvent(new Entity(_wolf), null));
+            }
+
+            var save = new EntitySave();
+            _factory.Save(source, save);
+            var target = CreateEntityWithQuests(out var targetQuests);
+            _factory.Apply(target, RoundTrip(save));
+
+            var loaded = targetQuests.GetQuestState(doubleHunt.Id);
+            Assert.AreEqual(1, loaded.Objectives[0].CurrentAmount);
+            Assert.AreEqual(3, loaded.Objectives[1].CurrentAmount);
         }
 
         private static Entity CreateEntityWithQuests(out QuestModule questModule)

@@ -5,6 +5,7 @@ using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Quests;
+using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -18,7 +19,7 @@ namespace Assets._Game.Tests.EditMode.Quests
         private QuestTestContext _context;
         private GlobalEventBus _globalBus;
         private EntityRepository _repository;
-        private QuestDefinitionCatalog _catalog;
+        private TestQuestDefinitionCatalog _catalog;
         private QuestSystem _system;
         private EntityDefinition _wolf;
         private ItemDefinition _potion;
@@ -30,7 +31,7 @@ namespace Assets._Game.Tests.EditMode.Quests
             _context = new QuestTestContext();
             _globalBus = new GlobalEventBus();
             _repository = new EntityRepository();
-            _catalog = new QuestDefinitionCatalog();
+            _catalog = new TestQuestDefinitionCatalog();
             _system = new QuestSystem(_globalBus, _repository, _context.Items.ItemStackFactory, _catalog);
             _wolf = _context.CreateEntityDefinition("Wolf");
             _potion = _context.Items.CreateItem("Potion", 1);
@@ -163,7 +164,7 @@ namespace Assets._Game.Tests.EditMode.Quests
             var spatial = new SpatialModule();
             player.AddModule(spatial);
             spatial.SynchronizePosition(new Vector2(2f, 3f));
-            inventory.Add(new ItemStackSnapshot(_potion, new EmptyInstanceData(), 1));
+            inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));
             player.Publish(new QuestAddRequest(quest.Id));
 
             _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
@@ -179,20 +180,55 @@ namespace Assets._Game.Tests.EditMode.Quests
         {
             var herb = _context.Items.CreateItem("Herb", 10);
             var quest = _context.CreateQuest("Gather", false, null, QuestTestContext.CreateItemsObjective(herb, 5));
-            QuestTestContext.Register(_catalog, quest);
+            _catalog.Register(quest);
             var player = CreatePlayer(4, out var quests, out var inventory);
-            inventory.Add(new ItemStackSnapshot(herb, new EmptyInstanceData(), 4));
+            inventory.Add(ItemTestContext.CreateSnapshot(herb, 4));
 
             player.Publish(new QuestAddRequest(quest.Id));
-            inventory.Add(new ItemStackSnapshot(herb, new EmptyInstanceData(), 1));
+            inventory.Add(ItemTestContext.CreateSnapshot(herb, 1));
 
             Assert.IsTrue(quests.GetQuestState(quest.Id).AreObjectivesCompleted);
+        }
+
+        [Test]
+        [Ignore("Known bug (possibly intended): QuestCompleteRequest completes the quest and gives the reward without checking that the objectives are done; only the quest giver UI checks it")]
+        public void CompleteRequest_ObjectivesNotDone_DoesNotComplete()
+        {
+            var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 2);
+            var player = CreatePlayer(4, out var quests, out var inventory);
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            player.Publish(new QuestCompleteRequest(quest.Id));
+
+            Assert.IsFalse(quests.GetQuestState(quest.Id).IsCompleted);
+            Assert.AreEqual(0, inventory.Count(ItemKey.From(_potion, null)));
+        }
+
+        [Test]
+        [Ignore("Known bug: QuestAddRequest with an id missing from the catalog throws NullReferenceException")]
+        public void AddRequest_UnknownQuestId_DoesNotThrow()
+        {
+            var player = CreatePlayer(4, out var quests, out _);
+            LogAssert.ignoreFailingMessages = true;
+
+            Assert.DoesNotThrow(() => player.Publish(new QuestAddRequest("missing")));
+            Assert.AreEqual(0, quests.AllQuestStates.Count);
+        }
+
+        [Test]
+        [Ignore("Known bug: QuestCompleteRequest with an id missing from the catalog throws NullReferenceException while building the error message")]
+        public void CompleteRequest_UnknownQuestId_DoesNotThrow()
+        {
+            var player = CreatePlayer(4, out _, out _);
+            LogAssert.ignoreFailingMessages = true;
+
+            Assert.DoesNotThrow(() => player.Publish(new QuestCompleteRequest("missing")));
         }
 
         private QuestDefinition RegisterQuest(bool isAutoCompletable, QuestReward reward, int requiredKills)
         {
             var quest = _context.CreateQuest("Hunt", isAutoCompletable, reward, QuestTestContext.CreateKillObjective(_wolf, requiredKills));
-            QuestTestContext.Register(_catalog, quest);
+            _catalog.Register(quest);
             return quest;
         }
 

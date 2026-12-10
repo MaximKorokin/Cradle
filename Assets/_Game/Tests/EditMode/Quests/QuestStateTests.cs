@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Quests;
+using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 
 namespace Assets._Game.Tests.EditMode.Quests
@@ -116,22 +117,30 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        public void SetCompleted_RaisesCompletedOnceAndRespectsSilent()
+        public void SetCompleted_CalledTwice_RaisesCompletedOnce()
         {
             var state = new QuestState(_context.CreateQuest("Hunt", false, null, QuestTestContext.CreateKillObjective(_wolf, 1)));
-            var silentState = new QuestState(_context.CreateQuest("Hunt2", false, null, QuestTestContext.CreateKillObjective(_wolf, 1)));
             var completed = 0;
-            var silentCompleted = 0;
             state.Completed += _ => completed++;
-            silentState.Completed += _ => silentCompleted++;
 
             state.SetCompleted(true);
             state.SetCompleted(true);
-            silentState.SetCompleted(true, silent: true);
 
             Assert.AreEqual(1, completed);
-            Assert.AreEqual(0, silentCompleted);
-            Assert.IsTrue(silentState.IsCompleted);
+            Assert.IsTrue(state.IsCompleted);
+        }
+
+        [Test]
+        public void SetCompleted_Silent_CompletesWithoutEvent()
+        {
+            var state = new QuestState(_context.CreateQuest("Hunt", false, null, QuestTestContext.CreateKillObjective(_wolf, 1)));
+            var completed = 0;
+            state.Completed += _ => completed++;
+
+            state.SetCompleted(true, silent: true);
+
+            Assert.AreEqual(0, completed);
+            Assert.IsTrue(state.IsCompleted);
         }
 
         [Test]
@@ -139,7 +148,7 @@ namespace Assets._Game.Tests.EditMode.Quests
         {
             var herb = _context.Items.CreateItem("Herb", 10);
             var entity = CreateEntityWithInventory(4, out var inventory);
-            inventory.Add(Snapshot(herb, 3));
+            inventory.Add(ItemTestContext.CreateSnapshot(herb, 3));
             var state = new QuestState(_context.CreateQuest("Gather", false, null, QuestTestContext.CreateItemsObjective(herb, 5)));
 
             state.Objectives[0].Initialize(entity);
@@ -155,7 +164,7 @@ namespace Assets._Game.Tests.EditMode.Quests
             var state = new QuestState(_context.CreateQuest("Gather", false, null, QuestTestContext.CreateItemsObjective(herb, 5)));
             inventory.InventoryChanged += change => state.Objectives[0].HandleEvent(new InventoryChangedEvent(inventory, change));
 
-            inventory.Add(Snapshot(herb, 7));
+            inventory.Add(ItemTestContext.CreateSnapshot(herb, 7));
             var afterAdd = state.Objectives[0].CurrentAmount;
             var completedAfterAdd = state.AreObjectivesCompleted;
             inventory.Remove(ItemKey.From(herb, null), 4);
@@ -174,7 +183,7 @@ namespace Assets._Game.Tests.EditMode.Quests
             var state = new QuestState(_context.CreateQuest("Gather", false, null, QuestTestContext.CreateItemsObjective(herb, 5)));
             inventory.InventoryChanged += change => state.Objectives[0].HandleEvent(new InventoryChangedEvent(inventory, change));
 
-            inventory.Add(Snapshot(herb, 3));
+            inventory.Add(ItemTestContext.CreateSnapshot(herb, 3));
             inventory.Remove(ItemKey.From(herb, null), 3);
 
             Assert.AreEqual(0, state.Objectives[0].CurrentAmount);
@@ -191,7 +200,7 @@ namespace Assets._Game.Tests.EditMode.Quests
             state.Updated += _ => updates++;
             inventory.InventoryChanged += change => state.Objectives[0].HandleEvent(new InventoryChangedEvent(inventory, change));
 
-            inventory.Add(Snapshot(stone, 3));
+            inventory.Add(ItemTestContext.CreateSnapshot(stone, 3));
 
             Assert.AreEqual(0, updates);
         }
@@ -241,10 +250,6 @@ namespace Assets._Game.Tests.EditMode.Quests
             return entity;
         }
 
-        private static ItemStackSnapshot Snapshot(ItemDefinition item, int amount)
-        {
-            return new ItemStackSnapshot(item, new EmptyInstanceData(), amount);
-        }
 
         private static EntityDiedEvent Died(EntityDefinition victim)
         {

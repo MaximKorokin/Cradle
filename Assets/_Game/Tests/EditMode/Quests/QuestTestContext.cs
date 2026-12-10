@@ -1,12 +1,10 @@
 ﻿using Assets._Game.Scripts.Entities;
-using Assets._Game.Scripts.Infrastructure.Storage;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Quests;
 using Assets._Game.Scripts.Quests.Objectives;
 using Assets._Game.Tests.EditMode.Items;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Quests
@@ -61,16 +59,6 @@ namespace Assets._Game.Tests.EditMode.Quests
             var objective = new LevelObjectiveDefinition();
             ItemTestContext.SetAutoProperty(objective, nameof(ObjectiveDefinition.RequiredAmount), requiredLevel);
             return objective;
-        }
-
-        /// <summary>
-        /// Adds a test quest to a catalog that otherwise holds the project assets.
-        /// </summary>
-        public static void Register(QuestDefinitionCatalog catalog, QuestDefinition quest)
-        {
-            var field = typeof(DefinitionCatalogBase<QuestDefinition>).GetField("Definitions", BindingFlags.Instance | BindingFlags.NonPublic);
-            var definitions = (Dictionary<string, QuestDefinition>)field.GetValue(catalog);
-            definitions[quest.Id] = quest;
         }
 
         public void Dispose()
