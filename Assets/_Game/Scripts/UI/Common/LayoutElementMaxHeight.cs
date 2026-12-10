@@ -14,19 +14,22 @@ namespace Assets._Game.Scripts.UI.Common
         [SerializeField]
         private float _maxHeight = 400f;
 
-        private LayoutElement layoutElement;
+        private LayoutElement _layoutElement;
 
-        void Awake()
+        private void Awake()
         {
-            layoutElement = GetComponent<LayoutElement>();
+            _layoutElement = GetComponent<LayoutElement>();
         }
 
-        void Update()
+        private void Update()
         {
-            if (_content == null || layoutElement == null) return;
+            if (_content == null || _layoutElement == null)
+            {
+                return;
+            }
 
             var desiredHeight = _content.sizeDelta.y;
-            layoutElement.preferredHeight = Mathf.Clamp(desiredHeight, _minHeight, _maxHeight);
+            _layoutElement.preferredHeight = Mathf.Clamp(desiredHeight, _minHeight, _maxHeight);
         }
     }
 

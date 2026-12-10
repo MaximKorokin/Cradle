@@ -1,4 +1,5 @@
-﻿using Assets._Game.Scripts.Shared;
+﻿using Assets._Game.Scripts.Items.Traits;
+using Assets._Game.Scripts.Shared;
 using System;
 using System.Collections.Generic;
 using UnityEngine;

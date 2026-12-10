@@ -24,7 +24,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             EntityRepository = repository;
 
-            EntityRepository.Added += HandleEntityAdded;
+            EntityRepository.Added += OnEntityAdded;
             EntityRepository.Removed += OnEntityRemoved;
 
             IterateAllEntities(RegisterEntity);
@@ -85,7 +85,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private void HandleEntityAdded(Entity entity)
+        private void OnEntityAdded(Entity entity)
         {
             RegisterEntity(entity);
 
@@ -134,7 +134,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public override void Dispose()
         {
-            EntityRepository.Added -= HandleEntityAdded;
+            EntityRepository.Added -= OnEntityAdded;
             EntityRepository.Removed -= OnEntityRemoved;
 
             foreach (var pair in _subscriptionsByEntity)

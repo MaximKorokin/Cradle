@@ -15,29 +15,29 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             View = view;
             Data = data;
 
-            Data.Changed -= HandleDataChanged;
-            Data.Changed += HandleDataChanged;
-            Data.Invalidated -= HandleDataInvalidated;
-            Data.Invalidated += HandleDataInvalidated;
-            HandleDataChanged();
+            Data.Changed -= OnDataChanged;
+            Data.Changed += OnDataChanged;
+            Data.Invalidated -= OnDataInvalidated;
+            Data.Invalidated += OnDataInvalidated;
+            OnDataChanged();
         }
 
         public void Dispose()
         {
             if (Data != null)
             {
-                Data.Changed -= HandleDataChanged;
-                Data.Invalidated -= HandleDataInvalidated;
+                Data.Changed -= OnDataChanged;
+                Data.Invalidated -= OnDataInvalidated;
                 Data.Dispose();
             }
         }
 
-        private void HandleDataInvalidated()
+        private void OnDataInvalidated()
         {
             View.gameObject.SetActive(false);
         }
 
-        private void HandleDataChanged()
+        private void OnDataChanged()
         {
             View.RequestRender(Data);
         }

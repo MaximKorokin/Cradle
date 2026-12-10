@@ -1,8 +1,10 @@
-﻿using Assets._Game.Scripts.Entities.Modules;
+﻿using Assets._Game.Scripts.Entities;
+using Assets._Game.Scripts.Entities.Modules;
+using Assets._Game.Scripts.Entities.Stats;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Shared;
 
-namespace Assets._Game.Scripts.Entities.Stats
+namespace Assets._Game.Scripts.Infrastructure.Systems
 {
     public sealed class StatTickController
     {

@@ -107,7 +107,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         }
     }
 
-    public sealed class QuestModuleFactory : IEntityModuleFactory, IEntityModulePersistance
+    public sealed class QuestModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         private readonly CodecRegistry _codecRegistry;
         private readonly QuestDefinitionCatalog _questDefinitionCatalog;

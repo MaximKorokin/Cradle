@@ -27,10 +27,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _craftingService = craftingService;
             _craftingRecipeCatalogue = craftingRecipeCatalogue;
 
-            TrackGlobalEvent<CraftRequest>(HandleCraftRequest);
+            TrackGlobalEvent<CraftRequest>(OnCraftRequested);
         }
 
-        private void HandleCraftRequest(CraftRequest request)
+        private void OnCraftRequested(CraftRequest request)
         {
             var inventoryModel = _itemContainerResolver.ResolveContainer<InventoryModel>(request.InventoryPath);
 

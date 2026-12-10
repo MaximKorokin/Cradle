@@ -6,40 +6,40 @@ namespace Assets._Game.Scripts.Infrastructure
 {
     public sealed class DispatcherService : IDisposable, ITickable, ILateTickable, IFixedTickable
     {
-        public event Action<float> OnTick;
-        public event Action<float> OnLateTick;
-        public event Action<float> OnFixedTick;
+        public event Action<float> Ticked;
+        public event Action<float> LateTicked;
+        public event Action<float> FixedTicked;
 
-        public event Action<float> OnWillRenderCanvases;
+        public event Action<float> CanvasesWillRender;
 
         public DispatcherService()
         {
-            Canvas.willRenderCanvases += WillRenderCanvases;
+            Canvas.willRenderCanvases += OnWillRenderCanvases;
         }
 
         public void Dispose()
         {
-            Canvas.willRenderCanvases -= WillRenderCanvases;
+            Canvas.willRenderCanvases -= OnWillRenderCanvases;
         }
 
-        private void WillRenderCanvases()
+        private void OnWillRenderCanvases()
         {
-            OnWillRenderCanvases?.Invoke(Time.deltaTime);
+            CanvasesWillRender?.Invoke(Time.deltaTime);
         }
 
         public void FixedTick()
         {
-            OnFixedTick?.Invoke(Time.fixedDeltaTime);
+            FixedTicked?.Invoke(Time.fixedDeltaTime);
         }
 
         public void Tick()
         {
-            OnTick?.Invoke(Time.deltaTime);
+            Ticked?.Invoke(Time.deltaTime);
         }
 
         public void LateTick()
         {
-            OnLateTick?.Invoke(Time.deltaTime);
+            LateTicked?.Invoke(Time.deltaTime);
         }
     }
 }

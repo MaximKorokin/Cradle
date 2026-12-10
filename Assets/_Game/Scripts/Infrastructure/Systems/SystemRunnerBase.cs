@@ -29,11 +29,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void Initialize()
         {
-            _dispatcherService.OnTick += OnTick;
-            _dispatcherService.OnLateTick += OnLateTick;
-            _dispatcherService.OnFixedTick += OnFixedTick;
+            _dispatcherService.Ticked += OnTick;
+            _dispatcherService.LateTicked += OnLateTick;
+            _dispatcherService.FixedTicked += OnFixedTick;
 
-            _dispatcherService.OnWillRenderCanvases += OnWillUIRenderTick;
+            _dispatcherService.CanvasesWillRender += OnWillUIRenderTick;
 
             for (var i = 0; i < _startSystems.Count; i++)
             {
@@ -43,11 +43,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void Dispose()
         {
-            _dispatcherService.OnTick -= OnTick;
-            _dispatcherService.OnLateTick -= OnLateTick;
-            _dispatcherService.OnFixedTick -= OnFixedTick;
+            _dispatcherService.Ticked -= OnTick;
+            _dispatcherService.LateTicked -= OnLateTick;
+            _dispatcherService.FixedTicked -= OnFixedTick;
 
-            _dispatcherService.OnWillRenderCanvases -= OnWillUIRenderTick;
+            _dispatcherService.CanvasesWillRender -= OnWillUIRenderTick;
         }
 
         private void OnTick(float delta)

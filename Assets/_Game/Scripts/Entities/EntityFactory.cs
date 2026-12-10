@@ -7,14 +7,14 @@ namespace Assets._Game.Scripts.Entities
     public class EntityFactory
     {
         private readonly IReadOnlyList<IEntityModuleFactory> _moduleFactories;
-        private readonly IReadOnlyList<IEntityModulePersistance> _modulePersistances;
+        private readonly IReadOnlyList<IEntityModulePersistence> _modulePersistences;
 
         public EntityFactory(
             IReadOnlyList<IEntityModuleFactory> moduleFactories,
-            IReadOnlyList<IEntityModulePersistance> modulePersistances)
+            IReadOnlyList<IEntityModulePersistence> modulePersistences)
         {
             _moduleFactories = moduleFactories;
-            _modulePersistances = modulePersistances;
+            _modulePersistences = modulePersistences;
         }
 
         public Entity Create(EntityDefinition entityDefinition)
@@ -38,9 +38,9 @@ namespace Assets._Game.Scripts.Entities
 
         public void Apply(Entity entity, EntitySave save)
         {
-            for (int i = 0; i < _modulePersistances.Count; i++)
+            for (int i = 0; i < _modulePersistences.Count; i++)
             {
-                _modulePersistances[i].Apply(entity, save);
+                _modulePersistences[i].Apply(entity, save);
             }
         }
 
@@ -49,9 +49,9 @@ namespace Assets._Game.Scripts.Entities
             var save = new EntitySave();
             save.DefinitionId = entity.Definition.Id;
 
-            for (int i = 0; i < _modulePersistances.Count; i++)
+            for (int i = 0; i < _modulePersistences.Count; i++)
             {
-                _modulePersistances[i].Save(entity, save);
+                _modulePersistences[i].Save(entity, save);
             }
             return save;
         }

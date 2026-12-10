@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Assets._Game.Scripts.Shared;
+using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
 

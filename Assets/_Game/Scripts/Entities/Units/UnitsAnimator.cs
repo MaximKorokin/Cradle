@@ -1,4 +1,5 @@
-﻿using Assets._Game.Scripts.Shared.Extensions;
+﻿using Assets._Game.Scripts.Shared;
+using Assets._Game.Scripts.Shared.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Entities.Stats;
+using Assets._Game.Scripts.Shared;
 using System;
 using Assets._Game.Scripts.Infrastructure.Persistence;
 
@@ -91,7 +92,7 @@ namespace Assets._Game.Scripts.Entities.Modules
 
     }
 
-    public sealed class HealthModuleFactory : IEntityModuleFactory, IEntityModulePersistance
+    public sealed class HealthModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         public EntityModuleBase Create(EntityDefinition entityDefinition)
         {

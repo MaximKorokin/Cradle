@@ -14,7 +14,7 @@ public sealed class EntityDefinitionEditor : Editor
     string[] _moduleTypeNames = Array.Empty<string>();
     int _addTypeIndex;
 
-    void OnEnable()
+    private void OnEnable()
     {
         _idProp = serializedObject.FindProperty("<Id>k__BackingField");
         _modulesProp = serializedObject.FindProperty("_modules"); // важно: имя поля

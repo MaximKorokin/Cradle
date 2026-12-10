@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Items.Equipment;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Attributes;
 using System;
 using System.Collections.Generic;

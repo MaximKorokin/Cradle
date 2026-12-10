@@ -233,13 +233,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5b061bf53afd6746aed4b1c16758177, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  AmountText: {fileID: 5613455391936301526}
-  AmountSlider: {fileID: 7143714235954074843}
-  ConfirmButton: {fileID: 562430633815227347}
-  IncrementButton: {fileID: 6730833846549752385}
-  DecrementButton: {fileID: 6672965878958116613}
-  HalfAmountButton: {fileID: 1534093632958175780}
-  MaxAmountButton: {fileID: 5467836738135756146}
+  _amountText: {fileID: 5613455391936301526}
+  _amountSlider: {fileID: 7143714235954074843}
+  _confirmButton: {fileID: 562430633815227347}
+  _incrementButton: {fileID: 6730833846549752385}
+  _decrementButton: {fileID: 6672965878958116613}
+  _halfAmountButton: {fileID: 1534093632958175780}
+  _maxAmountButton: {fileID: 5467836738135756146}
 --- !u!1 &4416800378768074511
 GameObject:
   m_ObjectHideFlags: 0

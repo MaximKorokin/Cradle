@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Quests;
+using Assets._Game.Scripts.Shared;
 using System.Linq;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -141,7 +142,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                         remaining -= inventoryModule.Inventory.Add(snapshot);
 
                     if (remaining > 0 && spatialModule != null)
-                        GlobalEventBus.Publish(new LootItemDropRequestedEvent(entity, spatialModule.Position, itemDefinition, remaining));
+                        GlobalEventBus.Publish(new LootItemDropRequest(entity, spatialModule.Position, itemDefinition, remaining));
                 }
             }
         }

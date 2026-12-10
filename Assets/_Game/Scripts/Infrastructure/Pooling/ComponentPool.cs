@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Assets._Game.Scripts.Shared;
+using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -50,13 +51,13 @@ namespace Assets._Game.Scripts.Infrastructure.Pooling
 
             if (_stack.Contains(obj))
             {
-                Debug.LogWarning($"Object {obj.name} is already in the pool.");
+                SLog.Warn($"Object {obj.name} is already in the pool.");
                 return;
             }
 
             if (obj.Prefab != _prefab)
             {
-                Debug.LogWarning($"Object {obj.name} does not belong to this pool.");
+                SLog.Warn($"Object {obj.name} does not belong to this pool.");
                 return;
             }
 

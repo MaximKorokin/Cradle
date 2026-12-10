@@ -74,7 +74,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         }
     }
 
-    public class EquipmentModuleFactory : IEntityModuleFactory, IEntityModulePersistance
+    public class EquipmentModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         private readonly EquipmentModelFactory _equipmentModelAssembler;
         private readonly ItemStackFactory _itemStackFactory;

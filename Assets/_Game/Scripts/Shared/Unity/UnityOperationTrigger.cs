@@ -58,7 +58,7 @@ namespace Assets._Game.Scripts.Shared.Unity
             var targets = GetTargetGameObjects();
             if (targets == null || targets.Length == 0)
             {
-                Debug.LogWarning($"UnityOperationTrigger: Target GameObject not found for operation '{_operation}' on '{gameObject.name}'.");
+                SLog.Warn($"UnityOperationTrigger: Target GameObject not found for operation '{_operation}' on '{gameObject.name}'.");
                 return;
             }
 
@@ -76,7 +76,7 @@ namespace Assets._Game.Scripts.Shared.Unity
                         target.SetActive(false);
                         break;
                     default:
-                        Debug.LogWarning($"UnityOperationTrigger: Unknown operation '{_operation}' on '{gameObject.name}'.");
+                        SLog.Warn($"UnityOperationTrigger: Unknown operation '{_operation}' on '{gameObject.name}'.");
                         break;
                 }
             }
@@ -91,7 +91,7 @@ namespace Assets._Game.Scripts.Shared.Unity
                 case UnityOperationTarget.Parent:
                     if (transform.parent == null)
                     {
-                        Debug.LogWarning($"UnityOperationTrigger: No parent found for '{gameObject.name}' when targeting Parent.");
+                        SLog.Warn($"UnityOperationTrigger: No parent found for '{gameObject.name}' when targeting Parent.");
                         return null;
                     }
                     return new GameObject[] { transform.parent.gameObject };
@@ -100,7 +100,7 @@ namespace Assets._Game.Scripts.Shared.Unity
                     {
                         return transform.Cast<Transform>().Select(t => t.gameObject).ToArray();
                     }
-                    Debug.LogWarning($"UnityOperationTrigger: No children found for '{gameObject.name}' when targeting Children.");
+                    SLog.Warn($"UnityOperationTrigger: No children found for '{gameObject.name}' when targeting Children.");
                     return null;
                 default:
                     return null;

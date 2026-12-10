@@ -44,17 +44,26 @@ public class ItemTableEditor : EditorWindow
     const float TraitsColWidth = 260f;
 
     [MenuItem("Tools/Items/Table Editor")]
-    static void Open() => GetWindow<ItemTableEditor>("Items (Table)");
-
-    void OnEnable() => Undo.undoRedoPerformed += Repaint;
-
-    void OnDisable()
+    static void Open()
     {
-        Undo.undoRedoPerformed -= Repaint;
-        foreach (var r in _rows) r.so = null;
+        GetWindow<ItemTableEditor>("Items (Table)");
     }
 
-    void OnGUI()
+    private void OnEnable()
+    {
+        Undo.undoRedoPerformed += Repaint;
+    }
+
+    private void OnDisable()
+    {
+        Undo.undoRedoPerformed -= Repaint;
+        foreach (var r in _rows)
+        {
+            r.so = null;
+        }
+    }
+
+    private void OnGUI()
     {
         DrawTopBar();
 

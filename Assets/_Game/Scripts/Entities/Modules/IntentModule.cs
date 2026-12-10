@@ -9,9 +9,9 @@ namespace Assets._Game.Scripts.Entities.Modules
         private AimIntent _aim;
         private ActionIntent _act;
 
-        private readonly MoveIntent EmptyMoveIntent = new(Vector2.zero);
-        private readonly AimIntent EmptyAimIntent = new(Vector2.zero);
-        private readonly ActionIntent EmptyActionIntent = new(null, null, null);
+        private readonly MoveIntent _emptyMoveIntent = new(Vector2.zero);
+        private readonly AimIntent _emptyAimIntent = new(Vector2.zero);
+        private readonly ActionIntent _emptyActionIntent = new(null, null, null);
 
         public void ClearIntents()
         {
@@ -22,17 +22,17 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void ClearMove()
         {
-            SetMove(EmptyMoveIntent);
+            SetMove(_emptyMoveIntent);
         }
 
         public void ClearAim()
         {
-            SetAim(EmptyAimIntent);
+            SetAim(_emptyAimIntent);
         }
 
         public void ClearAct()
         {
-            SetAct(EmptyActionIntent);
+            SetAct(_emptyActionIntent);
         }
 
         public void SetMove(MoveIntent moveIntent)

@@ -261,10 +261,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af150d365b017224bb5647a6b1d931cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  TitleText: {fileID: 5613455391936301526}
-  MessageText: {fileID: 8194386639456087229}
-  ConfirmButton: {fileID: 1542637905473009113}
-  CancelButton: {fileID: 2321559895724101358}
+  _titleText: {fileID: 5613455391936301526}
+  _messageText: {fileID: 8194386639456087229}
+  _confirmButton: {fileID: 1542637905473009113}
+  _cancelButton: {fileID: 2321559895724101358}
 --- !u!1 &4416800378768074511
 GameObject:
   m_ObjectHideFlags: 0

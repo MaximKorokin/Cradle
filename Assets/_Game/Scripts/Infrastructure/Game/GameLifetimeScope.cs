@@ -8,7 +8,6 @@ using Assets._Game.Scripts.Entities.StatusEffects;
 using Assets._Game.Scripts.Entities.Units;
 using Assets._Game.Scripts.Infrastructure.Calculators;
 using Assets._Game.Scripts.Infrastructure.Configs;
-using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Persistence.Codecs;
 using Assets._Game.Scripts.Infrastructure.Pooling;
@@ -22,13 +21,14 @@ using Assets._Game.Scripts.Items.Commands;
 using Assets._Game.Scripts.Items.Crafting;
 using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
+using Assets._Game.Scripts.Items.ItemSets;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.Quests;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 
-namespace Assets._Game.Scripts.Infrastructure
+namespace Assets._Game.Scripts.Infrastructure.Game
 {
     public class GameLifetimeScope : LifetimeScope
     {

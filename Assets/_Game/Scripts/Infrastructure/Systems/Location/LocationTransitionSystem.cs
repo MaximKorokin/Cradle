@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Commands;
 using Assets._Game.Scripts.Locations;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Utils;
 using Assets._Game.Scripts.UI.Systems;
 using System;

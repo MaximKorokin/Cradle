@@ -1,5 +1,6 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Persistence;
+using Assets._Game.Scripts.Shared;
 using System;
 
 namespace Assets._Game.Scripts.Entities.Modules
@@ -123,7 +124,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         }
     }
 
-    public sealed class LevelingModuleFactory : IEntityModuleFactory, IEntityModulePersistance
+    public sealed class LevelingModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         private readonly ExperienceTable _experienceTable;
 

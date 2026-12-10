@@ -7,7 +7,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         EntityModuleBase Create(EntityDefinition entityDefinition);
     }
 
-    public interface IEntityModulePersistance
+    public interface IEntityModulePersistence
     {
         void Apply(Entity entity, EntitySave entitySave);
         void Save(Entity entity, EntitySave entitySave);

@@ -1,6 +1,7 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Persistence.Codecs;
 using Assets._Game.Scripts.Items.Traits;
+using Assets._Game.Scripts.Shared;
 using System.Collections.Generic;
 using System.Linq;
 

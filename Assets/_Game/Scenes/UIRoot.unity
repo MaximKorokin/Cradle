@@ -1527,7 +1527,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   parentReference:
-    TypeName: Assets._Game.Scripts.Infrastructure.GameLifetimeScope
+    TypeName: Assets._Game.Scripts.Infrastructure.Game.GameLifetimeScope
   autoRun: 1
   autoInjectGameObjects:
   - {fileID: 1805703153}
