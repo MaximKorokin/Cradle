@@ -36,7 +36,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        public void Initialize_SetsCurrentHealthToMax()
+        public void Initialize_WithStatModule_SetsCurrentHealthToMax()
         {
             Assert.AreEqual(100f, _health.MaxHealth, Tolerance);
             Assert.AreEqual(100f, _health.CurrentHealth, Tolerance);
@@ -58,7 +58,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        public void ApplyDamage_ReturnsDealtDamageAndRaisesChanged()
+        public void ApplyDamage_LessThanCurrent_ReturnsDealtDamageAndRaisesChanged()
         {
             var dealt = _health.ApplyDamage(30f);
 
@@ -135,7 +135,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        public void MaxHealthDecreased_BelowCurrent_ClampsCurrent()
+        public void SetBaseHpMax_BelowCurrent_ClampsCurrentHealth()
         {
             _stats.SetBase(StatId.HpMax, 40f);
 
@@ -144,7 +144,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        public void MaxHealthIncreased_KeepsCurrent()
+        public void SetBaseHpMax_AboveCurrent_KeepsCurrentHealth()
         {
             _health.ApplyDamage(50f);
 
@@ -157,7 +157,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
 
         [Test]
         [Ignore("Known bug: a modifier that makes HpMax negative makes the health setter call Math.Clamp with min > max, which throws (follows from the base-only NonNegative restriction)")]
-        public void MaxHealthModifiedBelowZero_DoesNotThrowAndHealthIsZero()
+        public void AddModifiers_HpMaxBelowZero_DoesNotThrowAndHealthIsZero()
         {
             Assert.DoesNotThrow(() => _stats.AddModifiers(_source, new[] { new StatModifier(StatId.HpMax, StatStage.Add, StatOperation.Add, -150f) }));
 
@@ -194,6 +194,20 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
 
             Assert.AreEqual(65f, targetHealth.CurrentHealth, Tolerance);
             Assert.IsFalse(targetRestrictions.Has(RestrictionState.Dead));
+        }
+
+        [Test]
+        public void Apply_EntityNotCreated_WaitsForViewBound()
+        {
+            var factory = new HealthModuleFactory();
+            var save = new EntitySave { HealthSave = new HealthSave { CurrentHealth = 40f, IsDead = false } };
+
+            factory.Apply(_entity, save);
+            var beforeViewBound = _health.CurrentHealth;
+            _entity.Publish(new EntityViewBoundEvent());
+
+            Assert.AreEqual(100f, beforeViewBound, Tolerance);
+            Assert.AreEqual(40f, _health.CurrentHealth, Tolerance);
         }
 
         private static Entity CreateCreatedEntity(out HealthModule health, out RestrictionStateModule restrictions)

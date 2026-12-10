@@ -22,7 +22,8 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         [SetUp]
         public void SetUp()
         {
-            _config = CreateConfig(validate: true, (StatusEffectCategory.Buff, 2), (StatusEffectCategory.Debuff, 0));
+            _config = CreateLoadedConfig((StatusEffectCategory.Buff, 2), (StatusEffectCategory.Debuff, 0));
+            EnsureCategoryLimitsLoaded(_config);
             _controller = new StatusEffectsController(_config);
             _changes = new List<StatusEffectChange>();
             _controller.StatusEffectChanged += _changes.Add;
@@ -41,9 +42,9 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
 
         [Test]
         [Ignore("Known bug: StatusEffectsConfig fills its category limits only in OnValidate, which runs in the editor only, so in a player build every category limit is 0 and no status effect can be added")]
-        public void GetMaxAmountForCategory_WithoutEditorValidation_ReturnsConfiguredAmount()
+        public void GetMaxAmountForCategory_LoadedAsInBuild_ReturnsConfiguredAmount()
         {
-            var config = CreateConfig(validate: false, (StatusEffectCategory.Buff, 3));
+            var config = CreateLoadedConfig((StatusEffectCategory.Buff, 3));
 
             Assert.AreEqual(3, config.GetMaxAmountForCategory(StatusEffectCategory.Buff));
         }
@@ -51,7 +52,9 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         [Test]
         public void GetMaxAmountForCategory_UnknownCategory_ReturnsZero()
         {
-            Assert.AreEqual(0, _config.GetMaxAmountForCategory(StatusEffectCategory.None));
+            var maxAmount = _config.GetMaxAmountForCategory(StatusEffectCategory.None);
+
+            Assert.AreEqual(0, maxAmount);
         }
 
         [Test]
@@ -113,36 +116,58 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         }
 
         [Test]
-        public void WouldRemoveOtherStatusEffect_RefreshingExistingOrFreeSpace_ReturnsFalse()
+        public void WouldRemoveOtherStatusEffect_CategoryHasFreeSpace_ReturnsFalse()
         {
-            var first = CreateEffect("First", StatusEffectCategory.Buff);
-            var second = CreateEffect("Second", StatusEffectCategory.Buff);
-            var third = CreateEffect("Third", StatusEffectCategory.Buff);
-            _controller.AddStatusEffect(first);
-            var withFreeSpace = _controller.WouldRemoveOtherStatusEffect(second);
-            _controller.AddStatusEffect(second);
+            _controller.AddStatusEffect(CreateEffect("First", StatusEffectCategory.Buff));
 
-            Assert.IsFalse(withFreeSpace);
-            Assert.IsFalse(_controller.WouldRemoveOtherStatusEffect(first));
-            Assert.IsFalse(_controller.WouldRemoveOtherStatusEffect(CreateEffect("Poison", StatusEffectCategory.Debuff)));
-            Assert.IsTrue(_controller.WouldRemoveOtherStatusEffect(third));
+            var wouldRemove = _controller.WouldRemoveOtherStatusEffect(CreateEffect("Second", StatusEffectCategory.Buff));
+
+            Assert.IsFalse(wouldRemove);
         }
 
         [Test]
-        public void RemoveStatusEffect_Missing_DoesNothing()
+        public void WouldRemoveOtherStatusEffect_RefreshingActiveEffectInFullCategory_ReturnsFalse()
+        {
+            var first = CreateEffect("First", StatusEffectCategory.Buff);
+            _controller.AddStatusEffect(first);
+            _controller.AddStatusEffect(CreateEffect("Second", StatusEffectCategory.Buff));
+
+            var wouldRemove = _controller.WouldRemoveOtherStatusEffect(first);
+
+            Assert.IsFalse(wouldRemove);
+        }
+
+        [Test]
+        public void WouldRemoveOtherStatusEffect_CategoryWithZeroLimit_ReturnsFalse()
+        {
+            var wouldRemove = _controller.WouldRemoveOtherStatusEffect(CreateEffect("Poison", StatusEffectCategory.Debuff));
+
+            Assert.IsFalse(wouldRemove);
+        }
+
+        [Test]
+        public void RemoveStatusEffect_CategoryNeverUsed_DoesNotThrow()
         {
             var haste = CreateEffect("Haste", StatusEffectCategory.Buff);
 
             Assert.DoesNotThrow(() => _controller.RemoveStatusEffect(haste));
-            _controller.AddStatusEffect(CreateEffect("Other", StatusEffectCategory.Buff));
-            _changes.Clear();
-            _controller.RemoveStatusEffect(haste);
-
-            Assert.AreEqual(0, _changes.Count);
         }
 
         [Test]
-        public void ClearStatusEffects_RemovesAllWithEvents()
+        public void RemoveStatusEffect_EffectNotInCategory_RaisesNothing()
+        {
+            var haste = CreateEffect("Haste", StatusEffectCategory.Buff);
+            _controller.AddStatusEffect(CreateEffect("Other", StatusEffectCategory.Buff));
+            _changes.Clear();
+
+            _controller.RemoveStatusEffect(haste);
+
+            Assert.AreEqual(0, _changes.Count);
+            Assert.AreEqual(1, _controller.GetStatusEffects().Count());
+        }
+
+        [Test]
+        public void ClearStatusEffects_WithActiveEffects_RemovesAllWithEvents()
         {
             _controller.AddStatusEffect(CreateEffect("First", StatusEffectCategory.Buff));
             _controller.AddStatusEffect(CreateEffect("Second", StatusEffectCategory.Buff));
@@ -184,7 +209,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         }
 
         [Test]
-        public void StatusEffect_WithoutDuration_NeverExpires()
+        public void IsExpired_EffectWithoutDuration_IsFalse()
         {
             var effect = new StatusEffect(CreateEffect("Aura", StatusEffectCategory.Buff));
 
@@ -193,7 +218,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         }
 
         [Test]
-        public void StatusEffect_WithDuration_StartsWithFullDuration()
+        public void RemainingDuration_NewEffectWithDuration_EqualsDuration()
         {
             var effect = new StatusEffect(CreateEffect("Haste", StatusEffectCategory.Buff, StatusEffectBehaviour.Duration, duration: 5f));
 
@@ -202,7 +227,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         }
 
         [Test]
-        public void StatusEffect_InvalidDurationOrCharges_LogsErrors()
+        public void Constructor_InvalidDurationOrCharges_LogsErrors()
         {
             LogAssert.Expect(LogType.Error, new Regex("Duration must be greater than 0"));
             LogAssert.Expect(LogType.Error, new Regex("Charges must be greater than 0"));
@@ -211,7 +236,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         }
 
         [Test]
-        public void StatusEffect_SetChargesWithoutChargesBehaviour_LogsError()
+        public void SetCharges_EffectWithoutChargesBehaviour_LogsError()
         {
             var effect = new StatusEffect(CreateEffect("Aura", StatusEffectCategory.Buff));
             LogAssert.Expect(LogType.Error, new Regex("does not have charges behaviour"));
@@ -219,22 +244,36 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
             effect.SetCharges(2);
         }
 
-        private StatusEffectsConfig CreateConfig(bool validate, params (StatusEffectCategory Category, int MaxAmount)[] categories)
+        /// <summary>
+        /// Creates a config the way a build loads it: the serialized categories are in place before Awake and OnEnable run.
+        /// </summary>
+        private StatusEffectsConfig CreateLoadedConfig(params (StatusEffectCategory Category, int MaxAmount)[] categories)
         {
-            var config = ScriptableObject.CreateInstance<StatusEffectsConfig>();
+            var template = ScriptableObject.CreateInstance<StatusEffectsConfig>();
             var categoryConfigs = categories
                 .Select(c => new StatusEffectCategoryConfig { StatusEffectCategory = c.Category, MaxAmount = c.MaxAmount })
                 .ToArray();
-            ItemTestContext.SetAutoProperty(config, nameof(StatusEffectsConfig.Categories), categoryConfigs);
-            if (validate)
-            {
-                typeof(StatusEffectsConfig)
-                    .GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(config, null);
-            }
-
+            ItemTestContext.SetAutoProperty(template, nameof(StatusEffectsConfig.Categories), categoryConfigs);
+            var config = Object.Instantiate(template);
+            _createdObjects.Add(template);
             _createdObjects.Add(config);
             return config;
+        }
+
+        /// <summary>
+        /// Works around the known bug where category limits are filled only by the editor-only OnValidate.
+        /// Does nothing once the config fills its limits by itself.
+        /// </summary>
+        private static void EnsureCategoryLimitsLoaded(StatusEffectsConfig config)
+        {
+            var isLoaded = config.Categories.All(c => config.GetMaxAmountForCategory(c.StatusEffectCategory) == c.MaxAmount);
+            if (isLoaded)
+            {
+                return;
+            }
+
+            var onValidate = typeof(StatusEffectsConfig).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic);
+            onValidate?.Invoke(config, null);
         }
 
         private StatusEffectDefinition CreateEffect(

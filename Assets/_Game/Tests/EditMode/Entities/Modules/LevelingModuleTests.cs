@@ -5,6 +5,7 @@ using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -111,15 +112,16 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        [Ignore("Known bug: on level-up AddExperience raises ExperienceChanged with OldAmount = Experience + amount, so the floating text shows a negative XP gain")]
-        public void AddExperience_LevelUp_NeverReportsNegativeGain()
+        [Ignore("Known bug: on level-up AddExperience raises ExperienceChanged with OldAmount = Experience + amount, so the \"X XP\" popup shows a negative gain")]
+        public void AddExperience_LevelUp_PopupsShowOnlyTheGainedExperience()
         {
+            // FloatingTextSystem shows NewAmount - OldAmount of every ExperienceChanged event as an "X XP" popup,
+            // so a single gain must produce popups that add up to the gain and are never negative.
             _leveling.AddExperience(150);
 
-            foreach (var e in _experienceEvents)
-            {
-                Assert.GreaterOrEqual(e.NewAmount - e.OldAmount, 0);
-            }
+            var shownGains = _experienceEvents.Select(experienceEvent => experienceEvent.NewAmount - experienceEvent.OldAmount).ToList();
+            Assert.IsTrue(shownGains.All(gain => gain > 0));
+            Assert.AreEqual(150L, shownGains.Sum());
         }
 
         [Test]
@@ -145,7 +147,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        public void Reset_ReturnsToInitialLevel()
+        public void Reset_AfterLevelUps_ReturnsToInitialLevel()
         {
             _leveling.AddExperience(350);
 
@@ -156,7 +158,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        public void SaveAndApply_RestoresLevelAndExperience()
+        public void SaveAndApply_LeveledModule_RestoresLevelAndExperience()
         {
             var factory = new LevelingModuleFactory(CreateConfig());
             var source = new Entity(null);

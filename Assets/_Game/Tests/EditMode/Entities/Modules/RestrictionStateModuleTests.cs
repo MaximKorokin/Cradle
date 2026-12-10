@@ -23,14 +23,14 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        public void NewModule_HasNoRestrictions()
+        public void State_NewModule_IsNone()
         {
             Assert.AreEqual(RestrictionState.None, _module.State);
             Assert.IsFalse(_module.Has(RestrictionState.Dead));
         }
 
         [Test]
-        public void Add_SetsStateAndPublishesEvent()
+        public void Add_NewState_SetsStateAndPublishesEvent()
         {
             _module.Add(RestrictionState.Stunned);
 
@@ -82,6 +82,20 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
             _module.Remove(RestrictionState.Stunned);
 
             Assert.AreEqual(RestrictionState.Feared, _module.State);
+        }
+
+        [Test]
+        [Ignore("Known bug (possibly intended): Add and Remove publish RestrictionStateChanged even when the state does not change, e.g. removing one of two Dead holds hides the revive prompt while the entity is still dead")]
+        public void Remove_OneOfTwoHolds_PublishesNothing()
+        {
+            _module.Add(RestrictionState.Dead);
+            _module.Add(RestrictionState.Dead);
+            _events.Clear();
+
+            _module.Remove(RestrictionState.Dead);
+
+            Assert.IsTrue(_module.Has(RestrictionState.Dead));
+            Assert.AreEqual(0, _events.Count);
         }
 
         [Test]
