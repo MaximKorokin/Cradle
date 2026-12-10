@@ -166,7 +166,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             _context.Handler.Handle(Sell(inventorySlot: 0, amount: 5, price: 50));
 
-            var sold = 3 - (_context.Inventory.Get(new InventorySlot(0))?.Amount ?? 0);
+            var sold = 3 - _context.Inventory.Count(ItemKey.From(_potion, null));
             // Either the sale is rejected or the price is reduced in proportion to the sold amount.
             Assert.AreEqual(50 * sold, GoldAmount() * 5, $"Sold {sold}, received {GoldAmount()}");
         }
