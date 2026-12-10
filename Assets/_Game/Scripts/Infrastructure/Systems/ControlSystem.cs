@@ -62,7 +62,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             var controlModule = entity.GetModule<ControlModule>();
 
-            for (int i = 0; i < controlModule.Providers.Count; i++)
+            // Iterate backwards so removing a provider does not skip the next one
+            for (int i = controlModule.Providers.Count - 1; i >= 0; i--)
             {
                 if (!controlModule.Providers[i].IsPersisted)
                 {
