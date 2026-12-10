@@ -48,7 +48,9 @@ namespace Assets._Game.Scripts.Entities.Stats
         public float Get(StatId id)
         {
             if (!_stats.TryGetValue(id, out var s))
+            {
                 throw new KeyNotFoundException($"Stat not found: {id}");
+            }
 
             // Restrictions apply to the final value too, so modifiers cannot push it out of range
             return _statRegulator.RegulateFinalValue(this, id, s.Calculate());
