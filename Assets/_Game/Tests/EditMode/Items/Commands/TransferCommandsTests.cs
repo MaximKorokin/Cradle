@@ -9,6 +9,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 {
     public sealed class TransferCommandsTests
     {
+        private const int InventoryCapacity = 4;
+
         private ItemCommandTestContext _context;
         private ItemDefinition _potion;
         private ItemDefinition _sword;
@@ -18,7 +20,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [SetUp]
         public void SetUp()
         {
-            _context = new ItemCommandTestContext();
+            _context = new ItemCommandTestContext(InventoryCapacity);
             _potion = _context.Items.CreateItem("Potion", 10);
             _sword = _context.Items.CreateItem("Sword", 1, ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Weapon));
             _questItem = _context.Items.CreateItem("Quest Item", 1, ItemTestContext.CreateRestrictionTrait(ItemRestrictions.Unstorable));
@@ -58,6 +60,44 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Assert.IsTrue(result);
             Assert.AreEqual(_sword, _context.Inventory.Get(new InventorySlot(0)).Value.Definition);
             Assert.AreEqual(_potion, _context.Inventory.Get(new InventorySlot(1)).Value.Definition);
+        }
+
+        [Test]
+        public void TransferToSlot_WholeStackOntoSameItem_MergesStacks()
+        {
+            _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 5));
+            _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_potion, 3));
+
+            var result = _context.Handler.Handle(new TransferToContainerSlotCommand(_context.InventoryPath, 0, _context.InventoryPath, 1, 5));
+
+            Assert.IsTrue(result);
+            Assert.IsNull(_context.Inventory.Get(new InventorySlot(0)));
+            Assert.AreEqual(8, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
+        }
+
+        [Test]
+        public void TransferToSlot_PartOfStackOntoOtherItem_ReturnsFalseAndKeepsBoth()
+        {
+            _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 5));
+            _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_sword, 1));
+
+            var result = _context.Handler.Handle(new TransferToContainerSlotCommand(_context.InventoryPath, 0, _context.InventoryPath, 1, 2));
+
+            Assert.IsFalse(result);
+            Assert.AreEqual(5, _context.Inventory.Get(new InventorySlot(0)).Value.Amount);
+            Assert.AreEqual(_sword, _context.Inventory.Get(new InventorySlot(1)).Value.Definition);
+        }
+
+        [Test]
+        public void TransferToSlot_MoreThanStackToStorage_MovesWholeStack()
+        {
+            _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 5));
+
+            var result = _context.Handler.Handle(new TransferToContainerSlotCommand(_context.InventoryPath, 0, _context.StoragePath, 0, 9));
+
+            Assert.IsTrue(result);
+            Assert.IsNull(_context.Inventory.Get(new InventorySlot(0)));
+            Assert.AreEqual(5, _context.Storage.Get(new InventorySlot(0)).Value.Amount);
         }
 
         [Test]
@@ -180,6 +220,21 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
+        public void Equip_OccupiedSlot_SwapsOldItemIntoInventory()
+        {
+            var axe = _context.Items.CreateItem("Axe", 1, ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Weapon));
+            _context.Equipment.AddToSlot(ItemCommandTestContext.WeaponSlot, _context.CreateStack(_sword, 1));
+            _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(axe, 1));
+
+            var result = _context.Handler.Handle(new EquipFromContainerCommand(
+                _context.InventoryPath, 0, _context.EquipmentPath, ItemCommandTestContext.WeaponSlot.ToInt64()));
+
+            Assert.IsTrue(result);
+            Assert.AreEqual(axe, _context.Equipment.Get(ItemCommandTestContext.WeaponSlot).Value.Definition);
+            Assert.AreEqual(_sword, _context.Inventory.Get(new InventorySlot(0)).Value.Definition);
+        }
+
+        [Test]
         public void Equip_WrongSlot_ReturnsFalseAndKeepsItem()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_sword, 1));
@@ -216,7 +271,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         public void Unequip_FullInventory_ReturnsFalseAndKeepsItemEquipped()
         {
             _context.Equipment.AddToSlot(ItemCommandTestContext.WeaponSlot, _context.CreateStack(_sword, 1));
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < InventoryCapacity; i++)
             {
                 _context.Inventory.AddToSlot(new InventorySlot(i), _context.CreateStack(_potion, 10));
             }
