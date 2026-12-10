@@ -4,6 +4,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Unity.Scripting.LifecycleManagement;
     using UnityEditor;
     using UnityEditorInternal;
     using UnityEngine;
@@ -16,6 +17,7 @@
     {
         private SerializedProperty _root;
 
+        [NoAutoStaticsCleanup]
         private static Type[] _stepTypes;
 
         // UI state

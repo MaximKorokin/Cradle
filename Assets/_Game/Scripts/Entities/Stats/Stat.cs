@@ -3,6 +3,7 @@ using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Attributes;
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Entities.Stats
@@ -13,7 +14,8 @@ namespace Assets._Game.Scripts.Entities.Stats
         private const float MaxMultiplier = 10f;
 
         private readonly List<(StatModifierSource Source, StatModifier Modifier)> _modifiers = new();
-        private static readonly Comparison<(StatModifierSource Source, StatModifier Modifier)> _modifierComparison =
+        [NoAutoStaticsCleanup]
+        private static readonly Comparison<(StatModifierSource Source, StatModifier Modifier)> ModifierComparison =
             (a, b) =>
             {
                 int comparison = ((int)a.Modifier.Stage).CompareTo((int)b.Modifier.Stage);
@@ -47,7 +49,7 @@ namespace Assets._Game.Scripts.Entities.Stats
             float value = BaseValue;
 
             // Sort by Stage then Priority (Priority used within same stage)
-            _modifiers.Sort(_modifierComparison);
+            _modifiers.Sort(ModifierComparison);
 
             float addAccumulated = 0f;
             float multiplyAccumulated = 0f;
@@ -284,12 +286,15 @@ namespace Assets._Game.Scripts.Entities.Stats
         public static StatModifierSource FromStatusEffect(string effectId)
             => new(StatModifierSourceType.StatusEffect, effectId);
 
+        [NoAutoStaticsCleanup]
         public static StatModifierSource ItemSet { get; }
             = new(StatModifierSourceType.ItemSet, 0);
 
+        [NoAutoStaticsCleanup]
         public static StatModifierSource Derived { get; }
             = new(StatModifierSourceType.Derived, 0);
 
+        [NoAutoStaticsCleanup]
         public static StatModifierSource Level { get; }
             = new(StatModifierSourceType.Level, 0);
 

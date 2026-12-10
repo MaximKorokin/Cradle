@@ -1,6 +1,7 @@
 ﻿using Assets._Game.Scripts.Entities.Stats;
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ namespace Game.Stats.Editor
     [CustomPropertyDrawer(typeof(StatModifier))]
     public sealed class StatModifierDrawer : PropertyDrawer
     {
+        [NoAutoStaticsCleanup]
         private static readonly Dictionary<StatStage, StatOperation[]> AllowedOpsByStage = new()
         {
             { StatStage.PreAdd,         new[] { StatOperation.Add } },
