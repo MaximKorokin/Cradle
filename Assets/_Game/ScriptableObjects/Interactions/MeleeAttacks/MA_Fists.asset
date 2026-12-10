@@ -18,19 +18,19 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 3412048633303400590
-      type: {class: InteractionDefinition/ParallelData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/ParallelData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data:
         Steps:
         - rid: 3412048633303400629
         - rid: 3412048909577486448
     - rid: 3412048633303400629
-      type: {class: InteractionDefinition/SetAnimatorValueStepData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/SetAnimatorValueStepData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data:
         ApplyTo: 0
         Parameter: 20
         Value: 1
     - rid: 3412048909577486448
-      type: {class: InteractionDefinition/SequenceData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/SequenceData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data:
         Steps:
         - rid: 3412048909577486449
@@ -39,11 +39,11 @@ MonoBehaviour:
         - rid: 3412048909577486452
         - rid: 3412048928327073891
     - rid: 3412048909577486449
-      type: {class: InteractionDefinition/WaitData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/WaitData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data:
         Seconds: 0.3
     - rid: 3412048909577486450
-      type: {class: InteractionDefinition/DamageData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/DamageData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data:
         Spec:
           Source: 10
@@ -52,11 +52,11 @@ MonoBehaviour:
           AttackScale: 0.5
           CanCrit: 1
     - rid: 3412048909577486451
-      type: {class: InteractionDefinition/WaitData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/WaitData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data:
         Seconds: 0.3
     - rid: 3412048909577486452
-      type: {class: InteractionDefinition/DamageData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/DamageData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data:
         Spec:
           Source: 10
@@ -65,6 +65,6 @@ MonoBehaviour:
           AttackScale: 0.5
           CanCrit: 1
     - rid: 3412048928327073891
-      type: {class: InteractionDefinition/WaitData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/WaitData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data:
         Seconds: 0.4

@@ -6,8 +6,8 @@ Rules for code, commits, branches and pull requests in Cradle. The code rules de
 
 | Path | Contents |
 |---|---|
-| `Assets/_Game/Scripts` | All runtime code (single `Assembly-CSharp`, no asmdefs). |
-| `Assets/_Game/Editor` | Custom inspectors, property drawers, editor windows. |
+| `Assets/_Game/Scripts` | All runtime code, one `Game` assembly (`Game.asmdef`). New package dependencies go into its references. |
+| `Assets/_Game/Editor` | Custom inspectors, property drawers, editor windows (`Game.Editor.asmdef`, Editor only). |
 | `Assets/_Game/ScriptableObjects` | Definitions and configs (assets). |
 | `Assets/_Game/Prefabs`, `Scenes`, `Sprites`, `Animations` | Content. |
 | `Documentation` | Architecture notes, e.g. [WindowArchitecture.md](Documentation/WindowArchitecture.md). |

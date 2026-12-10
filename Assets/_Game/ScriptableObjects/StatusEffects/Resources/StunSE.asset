@@ -28,6 +28,6 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 3412048660377108614
-      type: {class: StunControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Assembly-CSharp}
+      type: {class: StunControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Game}
       data:
         Duration: 3

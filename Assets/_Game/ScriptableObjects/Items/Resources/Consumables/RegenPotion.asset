@@ -27,23 +27,23 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 3412049108851753069
-      type: {class: StatusEffectTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Assembly-CSharp}
+      type: {class: StatusEffectTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <Triggers>k__BackingField: 192
         <StatusEffect>k__BackingField: {fileID: 11400000, guid: 59556ca906bc85449bbf1ee542fdcfb6, type: 2}
     - rid: 3564180343019798663
-      type: {class: PriceTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Assembly-CSharp}
+      type: {class: PriceTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <BasePrice>k__BackingField: 50
     - rid: 7990781616137175118
-      type: {class: UsableTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Assembly-CSharp}
+      type: {class: UsableTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <Consumable>k__BackingField: 1
         <Cooldown>k__BackingField: 10
         <RequiredRestrictionState>k__BackingField: 0
         <LimitingRestrictionState>k__BackingField: 3
     - rid: 7990781638785106000
-      type: {class: EquippableTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Assembly-CSharp}
+      type: {class: EquippableTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <Slot>k__BackingField: 1000
         <SecondarySlots>k__BackingField: 

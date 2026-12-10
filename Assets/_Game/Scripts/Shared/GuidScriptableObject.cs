@@ -1,6 +1,8 @@
-﻿using System;
-using Assets._Game.Scripts.Shared.Attributes;
+﻿using Assets._Game.Scripts.Shared.Attributes;
+using System;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Shared

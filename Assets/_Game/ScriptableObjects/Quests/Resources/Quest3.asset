@@ -27,7 +27,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 3564180410443759731
-      type: {class: EntityKillsObjectiveDefinition, ns: Assets._Game.Scripts.Quests.Objectives, asm: Assembly-CSharp}
+      type: {class: EntityKillsObjectiveDefinition, ns: Assets._Game.Scripts.Quests.Objectives, asm: Game}
       data:
         <RequiredAmount>k__BackingField: 10000
         <Entity>k__BackingField: {fileID: 11400000, guid: d52724609bd1c004c9df88bdb5afe673, type: 2}

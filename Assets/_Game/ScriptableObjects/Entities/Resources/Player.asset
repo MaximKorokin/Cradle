@@ -31,17 +31,17 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 1349792692413661261
-      type: {class: StatsModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: StatsModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Stats: {fileID: 11400000, guid: b8a8a141d45d51245aa7b12b01635bc3, type: 2}
     - rid: 1349792692413661262
-      type: {class: InventoryModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: InventoryModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         SlotsAmount: 56
     - rid: 1349792692413661263
-      type: {class: EquipmentModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: EquipmentModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         EquipmentSlots: 0a0000000f000000140000001e00000028000000320000003c00000046000000e8030000e8030000e8030000e8030000e8030000e8030000
@@ -51,26 +51,26 @@ MonoBehaviour:
           CheckStatusEffectsLimit: 0
         DefaultItems: []
     - rid: 1349792714110271692
-      type: {class: StatusEffectModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: StatusEffectModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
     - rid: 3412048547871981648
-      type: {class: ControlModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: ControlModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         ControlProvider:
           rid: 3412048547871981649
     - rid: 3412048547871981649
-      type: {class: AiControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Assembly-CSharp}
+      type: {class: AiControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Game}
       data:
         <AiBehaviours>k__BackingField: 6
     - rid: 3412048633303400551
-      type: {class: FactionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: FactionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Faction: {fileID: 11400000, guid: 95f4653675b0a1441b2be05e22297bab, type: 2}
     - rid: 3412048748974702678
-      type: {class: ActionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: ActionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         SpecialActions:
@@ -80,20 +80,20 @@ MonoBehaviour:
           Action: {fileID: 11400000, guid: 128f37432a7c6f74ea8f55b0b803d6ea, type: 2}
         Actions: []
     - rid: 3412048868230037656
-      type: {class: LevelingModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: LevelingModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Level: 1
     - rid: 3564180410443759729
-      type: {class: QuestModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: QuestModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
     - rid: 3564180544770801745
-      type: {class: CreatureModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: CreatureModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
     - rid: 3564180635766489210
-      type: {class: PersistenceModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: PersistenceModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         PersistenceKey: Player
