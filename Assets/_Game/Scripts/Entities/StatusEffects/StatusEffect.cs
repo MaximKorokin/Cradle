@@ -1,4 +1,4 @@
-﻿using Assets.CoreScripts;
+﻿using Assets._Game.Scripts.Shared;
 using System;
 
 namespace Assets._Game.Scripts.Entities.StatusEffects

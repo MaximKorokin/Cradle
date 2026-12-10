@@ -1,7 +1,7 @@
 ﻿using Assets._Game.Scripts.Entities.StatusEffects;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.UI.DataAggregators;
 using Assets._Game.Scripts.UI.DataFormatters;
-using Assets.CoreScripts;
 using System.Linq;
 using TMPro;
 using UnityEngine;

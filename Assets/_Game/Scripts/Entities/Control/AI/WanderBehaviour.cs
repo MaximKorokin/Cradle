@@ -1,6 +1,6 @@
 ﻿using Assets._Game.Scripts.Entities.Control.Intents;
 using Assets._Game.Scripts.Entities.Modules;
-using Assets.CoreScripts;
+using Assets._Game.Scripts.Shared;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Entities.Control.AI

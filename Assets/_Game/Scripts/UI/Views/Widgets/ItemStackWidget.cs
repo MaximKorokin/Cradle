@@ -1,9 +1,9 @@
 ﻿using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.UI.Common;
 using Assets._Game.Scripts.UI.Systems.Click;
 using Assets._Game.Scripts.UI.Systems.DragDrop;
 using Assets._Game.Scripts.UI.Systems.Tooltip;
-using Assets.CoreScripts;
 using System;
 using TMPro;
 using UnityEngine;

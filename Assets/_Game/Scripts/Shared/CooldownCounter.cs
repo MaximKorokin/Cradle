@@ -1,6 +1,6 @@
-using UnityEngine;
+﻿using UnityEngine;
 
-namespace Assets.CoreScripts
+namespace Assets._Game.Scripts.Shared
 {
     public class CooldownCounter
     {

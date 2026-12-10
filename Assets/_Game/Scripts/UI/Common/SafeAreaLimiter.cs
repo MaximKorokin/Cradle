@@ -1,10 +1,10 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
-namespace Assets.CoreScripts
+namespace Assets._Game.Scripts.UI.Common
 {
     [ExecuteAlways]
-    public class SafeAreaLimiter : MonoBehaviourBase
+    public class SafeAreaLimiter : MonoBehaviour
     {
         [SerializeField]
         private CanvasScaler _canvasScaler;
@@ -12,20 +12,17 @@ namespace Assets.CoreScripts
         private Rect _safeArea;
         private RectTransform _rectTransform;
 
-        protected override void Awake()
+        private void Awake()
         {
-            base.Awake();
-
-            _rectTransform = GetRequiredComponent<RectTransform>();
+            _rectTransform = GetComponent<RectTransform>();
             if (_canvasScaler == null)
             {
                 SLog.Error($"{nameof(_canvasScaler)} in {nameof(SafeAreaLimiter)} is null");
             }
         }
 
-        protected override void Update()
+        private void Update()
         {
-            base.Update();
             if (_safeArea != Screen.safeArea && _canvasScaler != null)
             {
                 _safeArea = Screen.safeArea;

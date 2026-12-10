@@ -1,6 +1,6 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Systems;
-using Assets.CoreScripts;
+using Assets._Game.Scripts.Shared;
 
 namespace Assets._Game.Scripts.Infrastructure.Game
 {
