@@ -8,6 +8,7 @@ using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.Shop;
 using Assets._Game.Scripts.Items.Traits;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Extensions;
 using Assets._Game.Scripts.Shared.Utils;
 using System;
@@ -364,7 +365,11 @@ namespace Assets._Game.Scripts.Items.Commands
             {
                 // No room for the gold: undo the sale instead of losing the payment
                 goldInventoryModel.Remove(ItemKey.From(goldDefinition, null), goldAdded);
-                itemContainerModel.AddToSlot(c.InventorySlot, new ItemStackSnapshot(item.Value.Definition, item.Value.InstanceData, removed));
+                var restored = itemContainerModel.AddToSlot(c.InventorySlot, new ItemStackSnapshot(item.Value.Definition, item.Value.InstanceData, removed));
+                if (restored < removed)
+                {
+                    SLog.Error($"Failed to restore {removed - restored} sold items to slot {c.InventorySlot} after the sale was undone");
+                }
                 return false;
             }
 

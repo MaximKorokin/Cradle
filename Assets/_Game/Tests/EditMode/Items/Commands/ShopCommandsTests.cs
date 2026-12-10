@@ -56,13 +56,14 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Assert.AreEqual(7, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
         }
 
-        [Test]
-        public void Buy_ZeroAmount_ChangesNothing()
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void Buy_NonPositiveAmount_ChangesNothing(int amount)
         {
             GiveGold(100);
             _context.Shop.Add(_context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 0, price: 10));
+            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: amount, price: 10));
 
             Assert.IsFalse(result);
             Assert.AreEqual(100, GoldAmount());
