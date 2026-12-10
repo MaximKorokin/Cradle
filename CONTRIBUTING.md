@@ -8,6 +8,7 @@ Rules for code, commits, branches and pull requests in Cradle. The code rules de
 |---|---|
 | `Assets/_Game/Scripts` | All runtime code, one `Game` assembly (`Game.asmdef`). New package dependencies go into its references. |
 | `Assets/_Game/Editor` | Custom inspectors, property drawers, editor windows (`Game.Editor.asmdef`, Editor only). |
+| `Assets/_Game/Tests/EditMode` | EditMode tests (`Game.Tests.EditMode.asmdef`), see [Tests](#tests). |
 | `Assets/_Game/ScriptableObjects` | Definitions and configs (assets). |
 | `Assets/_Game/Prefabs`, `Scenes`, `Sprites`, `Animations` | Content. |
 | `Documentation` | Architecture notes, e.g. [WindowArchitecture.md](Documentation/WindowArchitecture.md). |
@@ -191,6 +192,14 @@ private RectTransform _statsParent;
 - UI and other long-lived consumers reference runtime entities by `EntryRef` (usually `IReadOnlyObservableData<EntryRef>`), not by holding the `Entity`.
 - Global tuning values go into a `...Config` and are exposed through `ConfigReferences`.
 - Saved data goes through `SaveService`; custom data types need an `IDataCodec`.
+
+## Tests
+
+- EditMode tests live in `Assets/_Game/Tests/EditMode` (`Game.Tests.EditMode.asmdef`), one folder per module, e.g. `Tests/EditMode/Items`. Test namespaces follow the folder path like the rest of the code.
+- Test names follow `Method_Condition_ExpectedResult`, e.g. `Add_InventoryFull_ReturnsPartialAmount`. Each test arranges, acts and asserts in that order.
+- Build test data in memory: `ItemTestContext` creates item definitions, containers and an isolated catalog, and destroys the definitions in `TearDown`. Do not depend on project assets.
+- A test that exposes a bug which is not fixed yet stays in the suite with `[Ignore("Known bug: ...")]`; remove the attribute together with the fix.
+- Run tests from the Test Runner window, or in batchmode with the editor closed: `Unity.exe -batchmode -projectPath <project> -runTests -testPlatform EditMode -testResults <file>`.
 
 ## Git
 
