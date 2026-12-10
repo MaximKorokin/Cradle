@@ -1,7 +1,7 @@
 ﻿using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Entities.Stats;
 using Assets._Game.Scripts.Infrastructure.Querying;
-using Assets.CoreScripts;
+using Assets._Game.Scripts.Shared;
 using VContainer;
 
 namespace Assets._Game.Scripts.Entities.Interactions.Action

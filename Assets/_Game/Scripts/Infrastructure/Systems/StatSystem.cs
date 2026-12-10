@@ -12,7 +12,6 @@ using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.Traits;
 using Assets._Game.Scripts.Shared.Extensions;
-using Assets.CoreScripts;
 using System.Collections.Generic;
 using System.Linq;
 

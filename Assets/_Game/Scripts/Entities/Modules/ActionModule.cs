@@ -1,7 +1,7 @@
 ﻿using Assets._Game.Scripts.Entities.Interactions;
 using Assets._Game.Scripts.Entities.Interactions.Action;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Extensions;
-using Assets.CoreScripts;
 using System.Collections.Generic;
 
 namespace Assets._Game.Scripts.Entities.Modules

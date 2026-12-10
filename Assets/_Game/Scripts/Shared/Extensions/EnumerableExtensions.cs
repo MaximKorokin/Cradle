@@ -6,6 +6,28 @@ namespace Assets._Game.Scripts.Shared.Extensions
 {
     public static class EnumerableExtensions
     {
+        public static void ForEach<T>(this IEnumerable<T> enumerable, Action<T> action)
+        {
+            foreach (var item in enumerable)
+            {
+                action(item);
+            }
+        }
+
+        public static IEnumerable<T> Yield<T>(this T obj)
+        {
+            yield return obj;
+        }
+
+        public static IEnumerable<T> YieldWith<T>(this T obj, params T[] objects)
+        {
+            yield return obj;
+            foreach (var additionalObj in objects)
+            {
+                yield return additionalObj;
+            }
+        }
+
         public static IEnumerable<T> ExceptBy<T, K>(this IEnumerable<T> source, Func<T, K> selector)
         {
             foreach (var item in source)

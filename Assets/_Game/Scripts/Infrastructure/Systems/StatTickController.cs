@@ -1,6 +1,6 @@
 ﻿using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Configs;
-using Assets.CoreScripts;
+using Assets._Game.Scripts.Shared;
 
 namespace Assets._Game.Scripts.Entities.Stats
 {
