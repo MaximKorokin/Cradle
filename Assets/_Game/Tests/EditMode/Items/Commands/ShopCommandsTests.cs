@@ -57,7 +57,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: buying zero items passes the space check, so the price is charged and nothing is delivered")]
         public void Buy_ZeroAmount_ChangesNothing()
         {
             GiveGold(100);
@@ -124,7 +123,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: buying more than the shop has delivers only the stock but charges the full price")]
         public void Buy_MoreThanInStock_ChargesOnlyForDeliveredItems()
         {
             GiveGold(100);
@@ -186,7 +184,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: selling more than the stack has removes only the stack but pays the full price")]
         public void Sell_MoreThanStack_PaysOnlyForSoldItems()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 3));
@@ -199,7 +196,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: selling part of a stack from a full inventory without a gold stack removes the items but the gold does not fit and is lost")]
         public void Sell_PartOfStackFromFullInventory_DoesNotLoseGold()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 5));

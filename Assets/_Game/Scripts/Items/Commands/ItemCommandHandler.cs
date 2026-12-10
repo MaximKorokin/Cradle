@@ -295,13 +295,19 @@ namespace Assets._Game.Scripts.Items.Commands
             var itemSnapshot = shopModel.Get(ShopSlot.FromInt64(c.ShopSlot));
             if (!itemSnapshot.HasValue) return false;
 
+            // The price covers exactly the requested amount, so partial purchases are not allowed
+            if (c.Amount <= 0 || c.Amount > itemSnapshot.Value.Amount)
+            {
+                return false;
+            }
+
             var goldDefinition = _itemsConfig.GetSpecialItemDefinition(SpecialItemId.Gold);
             var goldKey = ItemKey.From(goldDefinition, null);
             if (goldInventoryModel.Count(goldKey) < c.Price)
                 return false;
 
             // Try to add to inventory
-            var amountToTransfer = Math.Min(c.Amount, itemSnapshot.Value.Amount);
+            var amountToTransfer = c.Amount;
             var preview = itemContainerModel.PreviewAddToSlot(
                 c.InventorySlot,
                 new ItemStackSnapshot(
@@ -341,13 +347,27 @@ namespace Assets._Game.Scripts.Items.Commands
             if (item == null) return false;
             if (item.Value.HasRestriction(ItemRestrictions.Unsellable)) return false;
 
+            // The price covers exactly the requested amount, so partial sales are not allowed
+            if (c.Amount <= 0 || c.Amount > item.Value.Amount)
+            {
+                return false;
+            }
+
             // Remove item from inventory
             var removed = itemContainerModel.RemoveFromSlot(c.InventorySlot, c.Amount);
             if (removed <= 0) return false;
 
             var goldDefinition = _itemsConfig.GetSpecialItemDefinition(SpecialItemId.Gold);
             var goldSnapshot = new ItemStackSnapshot(goldDefinition, null, c.Price);
-            goldInventoryModel.Add(goldSnapshot);
+            var goldAdded = goldInventoryModel.Add(goldSnapshot);
+            if (goldAdded < c.Price)
+            {
+                // No room for the gold: undo the sale instead of losing the payment
+                goldInventoryModel.Remove(ItemKey.From(goldDefinition, null), goldAdded);
+                itemContainerModel.AddToSlot(c.InventorySlot, new ItemStackSnapshot(item.Value.Definition, item.Value.InstanceData, removed));
+                return false;
+            }
+
             PublishGameAnalyticsEvent(AnalyticsEntryType.ItemAppear, c.ShopModelPath, c.GoldInventoryModelPath, goldDefinition, c.Price);
 
             // Add item back to shop (buyback feature)
