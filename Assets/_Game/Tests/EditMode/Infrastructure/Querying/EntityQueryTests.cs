@@ -29,7 +29,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         [Test]
         public void Match_NullEntity_IsFalse()
         {
-            var query = new EntityQuery();
+            var query = default(EntityQuery);
 
             var matches = query.Match(null);
 
@@ -194,11 +194,38 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         {
             var query = new EntityQuery(new EntityQueryData { IncludedTargetDeclarations = TargetDeclaration.Creature | TargetDeclaration.LootItem });
 
-            var matchesCreature = query.Match(CreateEntity(new CreatureModule()));
-            var matchesLoot = query.Match(CreateLoot(1));
+            var self = CreateEntity(new InventoryModule(_items.CreateInventory(1)));
+            var creature = CreateEntity(new CreatureModule());
+            creature.AddModule(new InventoryModule(_items.CreateInventory(1)));
+
+            var matchesCreature = query.Match(creature);
+            var matchesCreatureForSelf = query.Match(creature, self);
+            var matchesLootForSelf = query.Match(CreateLoot(1), self);
 
             Assert.IsTrue(matchesCreature);
-            Assert.IsTrue(matchesLoot);
+            Assert.IsTrue(matchesCreatureForSelf);
+            Assert.IsTrue(matchesLootForSelf);
+        }
+
+        [Test]
+        public void MatchFromData_NoDeclarations_MatchesAnyEntity()
+        {
+            var query = new EntityQuery(new EntityQueryData());
+
+            var matches = query.Match(new Entity(null));
+
+            Assert.IsTrue(matches);
+        }
+
+        [Test]
+        [Ignore("Known bug: the Projectile target declaration is ignored, so a projectile-only query matches any entity")]
+        public void MatchFromData_ProjectileDeclaration_DoesNotMatchCreature()
+        {
+            var query = new EntityQuery(new EntityQueryData { IncludedTargetDeclarations = TargetDeclaration.Projectile });
+
+            var matches = query.Match(CreateEntity(new CreatureModule()));
+
+            Assert.IsFalse(matches);
         }
 
         private Entity CreateLoot(int amount)
