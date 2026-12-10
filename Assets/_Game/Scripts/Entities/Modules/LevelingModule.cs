@@ -51,7 +51,9 @@ namespace Assets._Game.Scripts.Entities.Modules
                 Experience -= _experienceTable.GetExperienceForLevel(Level + 1);
                 Level++;
 
-                InvokeChanged(Experience + amount, Experience, Level - 1, Level);
+                // Spending experience on a level is not a loss, so only the level change is reported
+                InvokeLevelChanged(Level - 1, Level);
+                Changed?.Invoke();
             }
         }
 

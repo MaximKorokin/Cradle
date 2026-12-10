@@ -112,7 +112,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        [Ignore("Known bug: on level-up AddExperience raises ExperienceChanged with OldAmount = Experience + amount, so the \"X XP\" popup shows a negative gain")]
         public void AddExperience_LevelUp_PopupsShowOnlyTheGainedExperience()
         {
             // FloatingTextSystem shows NewAmount - OldAmount of every ExperienceChanged event as an "X XP" popup,
