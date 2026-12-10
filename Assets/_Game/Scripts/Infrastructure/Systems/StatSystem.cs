@@ -239,6 +239,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private static void OnStatusEffectChanged(Entity entity, StatusEffectChangedEvent e)
         {
+            // Modifiers depend only on the definition, so charge or duration updates keep them
+            if (e.Kind == StatusEffectChangeKind.Updated)
+            {
+                return;
+            }
+
             var statModule = entity.GetModule<StatModule>();
 
             using (statModule.Stats.BeginTransaction())
