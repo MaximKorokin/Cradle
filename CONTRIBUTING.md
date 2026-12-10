@@ -206,7 +206,7 @@ private RectTransform _statsParent;
 ### Branches
 
 - `master` is protected. All work goes through a branch and a pull request.
-- Branch names: `feature/<topic>`, `fix/<topic>`, `refactor/<topic>`, `upgrade/<topic>`, `docs/<topic>`. Use short kebab-case topics, e.g. `upgrade/unity-6.7`, `refactor/remove-corescripts`.
+- Branch names: `feature/<topic>`, `fix/<topic>`, `refactor/<topic>`, `upgrade/<topic>`, `docs/<topic>`, `test/<topic>` (tests only), `chore/<topic>` (project settings, package updates, cleanup, CI). Use short kebab-case topics, e.g. `upgrade/unity-6.7`, `refactor/remove-corescripts`.
 - One task per branch. Delete the branch after merge.
 
 ### Commits
