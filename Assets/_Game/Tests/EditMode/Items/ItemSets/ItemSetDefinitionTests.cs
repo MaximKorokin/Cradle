@@ -36,6 +36,7 @@ namespace Assets._Game.Tests.EditMode.Items.ItemSets
             if (_otherSet != null)
             {
                 Object.DestroyImmediate(_otherSet);
+                _otherSet = null;
             }
         }
 
