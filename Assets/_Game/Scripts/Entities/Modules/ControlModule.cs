@@ -34,7 +34,11 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void RemoveProvider(IControlProvider p)
         {
-            _providers.Remove(p);
+            if (_providers.Remove(p))
+            {
+                // Let the provider undo its effects (e.g. stun) when it is dropped early
+                p.Reset();
+            }
         }
 
         public void SetProvider(string key, IControlProvider provider)

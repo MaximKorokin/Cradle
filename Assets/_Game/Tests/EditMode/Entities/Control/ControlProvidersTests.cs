@@ -129,7 +129,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
-        [Ignore("Known bug: Reset (on death, despawn or reposition) zeroes the timer without OnComplete, so the provider is dropped and the entity stays Stunned forever")]
         public void StunReset_WhileActive_ReleasesStunOrKeepsProvider()
         {
             var stun = new StunControlProvider(5f);
@@ -142,7 +141,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
-        [Ignore("Known bug: Reset (on death, despawn or reposition) zeroes the timer without OnComplete, so the provider is dropped and the entity stays Feared forever")]
         public void FearReset_WhileActive_ReleasesFearOrKeepsProvider()
         {
             var fear = new FearControlProvider(5f, 1f);
@@ -155,7 +153,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
-        [Ignore("Known bug: removing a stun provider early (status effect removed) drops it without OnComplete, so the entity stays Stunned")]
         public void RemoveProvider_ActiveStun_ReleasesStunOrKeepsProvider()
         {
             var stun = new StunControlProvider(5f);
@@ -168,7 +165,19 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
-        [Ignore("Known bug: removing a fear provider early (status effect removed) drops it without OnComplete, so the entity stays Feared")]
+        public void RemoveProvider_OneOfTwoStunsThenTick_KeepsOtherStun()
+        {
+            var first = new StunControlProvider(5f);
+            _control.SetProvider("first", first);
+            _control.SetProvider("second", new StunControlProvider(5f));
+
+            _control.RemoveProvider("first");
+            first.Tick(10f);
+
+            Assert.IsTrue(_restrictions.Has(RestrictionState.Stunned));
+        }
+
+        [Test]
         public void RemoveProvider_ActiveFear_ReleasesFearOrKeepsProvider()
         {
             var fear = new FearControlProvider(5f, 1f);
