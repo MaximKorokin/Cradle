@@ -61,6 +61,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             if (!e.Item.HasValue) return;
 
+            // Amount or instance data changes keep the item equipped, so its special action stays
+            if (e.Kind == EquipmentChangeKind.Updated)
+            {
+                return;
+            }
+
             var actionModule = entity.GetModule<ActionModule>();
             var isEquipping = e.Kind == EquipmentChangeKind.Equipped || e.Kind == EquipmentChangeKind.Replaced;
             var context = new ItemTriggerContext(entity, ItemTrigger.WhileEquipped, e.Item.Value);

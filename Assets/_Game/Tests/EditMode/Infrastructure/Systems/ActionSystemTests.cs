@@ -1,0 +1,90 @@
+﻿using Assets._Game.Scripts.Entities;
+using Assets._Game.Scripts.Entities.Interactions.Action;
+using Assets._Game.Scripts.Entities.Modules;
+using Assets._Game.Scripts.Entities.Stats;
+using Assets._Game.Scripts.Infrastructure.Game;
+using Assets._Game.Scripts.Infrastructure.Systems;
+using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Items.Equipment;
+using Assets._Game.Scripts.Items.Traits;
+using Assets._Game.Tests.EditMode.Items;
+using NUnit.Framework;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
+{
+    public sealed class ActionSystemTests
+    {
+        private static readonly EquipmentSlotKey UtilitySlot = new(EquipmentSlotType.Utility, 0);
+
+        private ItemTestContext _items;
+        private ActionDefinition _throwAction;
+        private ActionSystem _system;
+        private ActionModule _actions;
+        private EquipmentModel _equipment;
+        private ItemDefinition _bombs;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _items = new ItemTestContext();
+            _throwAction = ScriptableObject.CreateInstance<ActionDefinition>();
+            var specialActionTrait = new SpecialActionTrait();
+            ItemTestContext.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Triggers), ItemTrigger.WhileEquipped);
+            ItemTestContext.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Kind), SpecialActionKind.Attack);
+            ItemTestContext.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Action), _throwAction);
+            _bombs = _items.CreateItem("bombs", 10, ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Utility), specialActionTrait);
+
+            var entities = new EntityRepository();
+            _system = new ActionSystem(new GlobalEventBus(), entities, null);
+
+            var entity = new Entity(null);
+            _actions = new ActionModule(new List<ActionInstance>(), new Dictionary<SpecialActionKind, ActionInstance>());
+            _equipment = _items.CreateEquipmentModel(EquipmentSlotType.Utility);
+            entity.AddModule(_actions);
+            entity.AddModule(new StatModule(new StatsController(new[] { (StatId.PhysicalActionDelay, 0f) }, new StatRegulator())));
+            entity.AddModule(new IntentModule());
+            entity.AddModule(new EquipmentModule(_equipment, default));
+            entities.Add(entity);
+            entity.MarkCreated();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _system.Dispose();
+            Object.DestroyImmediate(_throwAction);
+            _items.Dispose();
+        }
+
+        [Test]
+        public void EquipmentChanged_ItemWithSpecialActionEquipped_GrantsAction()
+        {
+            _equipment.AddToSlot(UtilitySlot, ItemTestContext.CreateSnapshot(_bombs, 3));
+
+            Assert.IsTrue(_actions.TryGetSpecialAction(SpecialActionKind.Attack, out var action));
+            Assert.AreSame(_throwAction, action.Definition);
+        }
+
+        [Test]
+        public void EquipmentChanged_PartOfStackSpent_KeepsAction()
+        {
+            _equipment.AddToSlot(UtilitySlot, ItemTestContext.CreateSnapshot(_bombs, 3));
+
+            _equipment.RemoveFromSlot(UtilitySlot, 1);
+
+            Assert.IsTrue(_actions.TryGetSpecialAction(SpecialActionKind.Attack, out _));
+        }
+
+        [Test]
+        public void EquipmentChanged_WholeStackSpent_RevokesAction()
+        {
+            _equipment.AddToSlot(UtilitySlot, ItemTestContext.CreateSnapshot(_bombs, 3));
+
+            _equipment.RemoveFromSlot(UtilitySlot, 3);
+
+            Assert.IsFalse(_actions.TryGetSpecialAction(SpecialActionKind.Attack, out _));
+        }
+    }
+}
