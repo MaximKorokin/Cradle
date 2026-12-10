@@ -29,6 +29,7 @@ namespace Assets._Game.Scripts.Entities.Interactions
             public abstract IInteractionStep Build(IObjectResolver resolver);
         }
 
+        [Serializable]
         public abstract class StepsStepData : StepData
         {
             [SerializeReference] public List<StepData> Steps = new();

@@ -1,7 +1,9 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace Assets._Game.Scripts.Items.Traits
 {
+    [Serializable]
     public sealed class OrderInLayerOverrideTrait : ItemTraitBase
     {
         [field: SerializeField]

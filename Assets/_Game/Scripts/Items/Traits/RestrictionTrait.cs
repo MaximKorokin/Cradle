@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace Assets._Game.Scripts.Items.Traits
 {
+    [Serializable]
     public class RestrictionTrait : ItemTraitBase
     {
         [field: SerializeField]

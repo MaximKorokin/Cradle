@@ -9,6 +9,7 @@ namespace Assets._Game.Scripts.Items
     [Serializable]
     public abstract class ItemTraitBase : IItemTrait { }
 
+    [Serializable]
     public abstract class FunctionalItemTraitBase : ItemTraitBase
     {
         [field: SerializeField]

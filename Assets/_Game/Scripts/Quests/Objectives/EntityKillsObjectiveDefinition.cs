@@ -2,10 +2,12 @@
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Persistence.Codecs;
 using Assets._Game.Scripts.Infrastructure.Systems;
+using System;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Quests.Objectives
 {
+    [Serializable]
     public sealed class EntityKillsObjectiveDefinition : ObjectiveDefinition
     {
         [field: SerializeField]

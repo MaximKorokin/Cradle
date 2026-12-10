@@ -2,10 +2,12 @@
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Items;
+using System;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Quests.Objectives
 {
+    [Serializable]
     public sealed class ItemsInInventoryObjectiveDefinition : ObjectiveDefinition
     {
         [field: SerializeField]

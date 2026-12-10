@@ -1,10 +1,12 @@
 ﻿using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Entities.StatusEffects;
+using System;
 using System.Linq;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Items.Traits
 {
+    [Serializable]
     public sealed class StatusEffectTrait : FunctionalItemTraitBase
     {
         [field: SerializeField]

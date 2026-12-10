@@ -13,8 +13,8 @@ public class ItemTableEditor : EditorWindow
     {
         public ItemDefinition item;
         public bool selected = true;   // только для фильтра "show only selected"
-        public SerializedObject so;
-        public SerializedProperty traits; // managed ref array prop (если найдём)
+        [NonSerialized] public SerializedObject so;
+        [NonSerialized] public SerializedProperty traits; // managed ref array prop (если найдём)
         public string traitsSummary;
         public double nextSummaryRefresh;
     }

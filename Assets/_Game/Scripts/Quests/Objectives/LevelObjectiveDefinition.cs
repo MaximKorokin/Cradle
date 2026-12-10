@@ -1,9 +1,11 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
+using System;
 
 namespace Assets._Game.Scripts.Quests.Objectives
 {
+    [Serializable]
     public sealed class LevelObjectiveDefinition : ObjectiveDefinition
     {
         public override ObjectiveProgress CreateProgress()

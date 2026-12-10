@@ -43,16 +43,19 @@ namespace Assets._Game.Scripts.Entities
         public bool Enabled = true;
     }
 
+    [Serializable]
     public class PersistenceModuleDefinition : EntityModuleDefinition
     {
         public string PersistenceKey;
     }
 
+    [Serializable]
     public class InventoryModuleDefinition : EntityModuleDefinition
     {
         public int SlotsAmount;
     }
 
+    [Serializable]
     public class EquipmentModuleDefinition : EntityModuleDefinition
     {
         public EquipmentSlotType[] EquipmentSlots;
@@ -60,22 +63,26 @@ namespace Assets._Game.Scripts.Entities
         public ItemDefinition[] DefaultItems;
     }
 
+    [Serializable]
     public class StatsModuleDefinition : EntityModuleDefinition
     {
         public StatsDefinition Stats;
     }
 
+    [Serializable]
     public class StatusEffectModuleDefinition : EntityModuleDefinition
     {
 
     }
 
+    [Serializable]
     public class ControlModuleDefinition : EntityModuleDefinition
     {
         [SerializeReference]
         public ControlProviderData ControlProvider;
     }
 
+    [Serializable]
     public class ActionModuleDefinition : EntityModuleDefinition
     {
         public SpecialActionDefinition[] SpecialActions;
@@ -89,17 +96,20 @@ namespace Assets._Game.Scripts.Entities
         public ActionDefinition Action;
     }
 
+    [Serializable]
     public class FactionModuleDefinition : EntityModuleDefinition
     {
         public Faction.Faction Faction;
     }
 
+    [Serializable]
     public class KillRewardModuleDefinition : EntityModuleDefinition
     {
         public int Experience;
         public LootTable LootTable;
     }
 
+    [Serializable]
     public class DespawnModuleDefinition : EntityModuleDefinition
     {
         public float DespawnDelay;
@@ -111,6 +121,7 @@ namespace Assets._Game.Scripts.Entities
         OnSpawn, OnDeath
     }
 
+    [Serializable]
     public class WanderBehaviourModuleDefinition : EntityModuleDefinition
     {
         public float MinIdleTime;
@@ -118,38 +129,45 @@ namespace Assets._Game.Scripts.Entities
         public float WanderRadius;
     }
 
+    [Serializable]
     public class LevelingModuleDefinition : EntityModuleDefinition
     {
         public int Level;
     }
 
+    [Serializable]
     public sealed class QuestModuleDefinition : EntityModuleDefinition
     {
     }
 
+    [Serializable]
     public class PromptModuleDefinitionBase : EntityModuleDefinition
     {
         public string PromptText = "Interact";
         public float Radius = 1;
     }
 
+    [Serializable]
     public class StorageModuleDefinition : PromptModuleDefinitionBase
     {
         public int SlotsAmount;
     }
 
+    [Serializable]
     public sealed class ShopModuleDefinition : PromptModuleDefinitionBase
     {
         [field: SerializeField]
         public ShopDefinition ShopDefinition { get; private set; }
     }
 
+    [Serializable]
     public sealed class QuestGiverModuleDefinition : PromptModuleDefinitionBase
     {
         [field: SerializeField]
         public QuestDefinition[] OfferedQuests { get; private set; }
     }
 
+    [Serializable]
     public sealed class CraftingModuleDefinition : PromptModuleDefinitionBase
     {
         [field: SerializeField]
@@ -158,6 +176,7 @@ namespace Assets._Game.Scripts.Entities
         public CraftingRecipeDefinition[] Recipes { get; private set; }
     }
 
+    [Serializable]
     public sealed class CreatureModuleDefinition : EntityModuleDefinition
     {
     }
