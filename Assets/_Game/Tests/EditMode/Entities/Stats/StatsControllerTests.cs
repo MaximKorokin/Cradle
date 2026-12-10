@@ -116,7 +116,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
 
         [Test]
 
-        [Ignore("Known bug: NonNegative restriction is applied to the base value only, not to the final value")]
         public void Get_NonNegativeStatWithNegativeModifiers_IsNotNegative()
         {
             _stats.AddModifiers(_source, new[] { CreateAdd(StatId.MoveSpeed, -10f) });
@@ -126,7 +125,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
 
         [Test]
 
-        [Ignore("Known bug: NotGreaterThan restriction is applied to the base value only, not to the final value")]
         public void Get_LimitedStatWithModifiers_DoesNotExceedLimit()
         {
             _stats.AddModifiers(_source, new[] { CreateAdd(StatId.PhysicalCritChance, 2f) });
