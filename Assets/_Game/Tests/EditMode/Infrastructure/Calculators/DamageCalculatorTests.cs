@@ -3,18 +3,27 @@ using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Entities.Stats;
 using Assets._Game.Scripts.Infrastructure.Calculators;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
 {
     public sealed class DamageCalculatorTests
     {
         private DamageCalculator _calculator;
+        private Random.State _randomState;
 
         [SetUp]
         public void SetUp()
         {
             _calculator = new DamageCalculator();
-            UnityEngine.Random.InitState(12345);
+            _randomState = Random.state;
+            Random.InitState(12345);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Random.state = _randomState;
         }
 
         [Test]

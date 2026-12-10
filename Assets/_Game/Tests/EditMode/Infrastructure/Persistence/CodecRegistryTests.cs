@@ -112,11 +112,20 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
                 _result = result;
             }
 
-            public bool CanEncode(object data) => false;
+            public bool CanEncode(object data)
+            {
+                return false;
+            }
 
-            public EncodedSaveData Encode(object data) => null;
+            public EncodedSaveData Encode(object data)
+            {
+                return null;
+            }
 
-            public object Decode(EncodedSaveData save, object payload) => _result;
+            public object Decode(EncodedSaveData save, object payload)
+            {
+                return _result;
+            }
         }
     }
 }
