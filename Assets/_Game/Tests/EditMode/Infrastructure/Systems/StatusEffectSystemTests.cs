@@ -49,6 +49,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         [TearDown]
         public void TearDown()
         {
+            _system.Dispose();
             foreach (var createdObject in _createdObjects)
             {
                 Object.DestroyImmediate(createdObject);
