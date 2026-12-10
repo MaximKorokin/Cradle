@@ -6,7 +6,6 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics;
-using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Traits;
 using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Extensions;

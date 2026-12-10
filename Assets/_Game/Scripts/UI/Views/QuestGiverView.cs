@@ -1,4 +1,5 @@
 using Assets._Game.Scripts.Quests;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.UI.Common;
 using Assets._Game.Scripts.UI.DataAggregators;
 using System;

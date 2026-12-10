@@ -3,6 +3,7 @@ using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Traits;
+using Assets._Game.Scripts.Shared;
 using System.Collections.Generic;
 using System.Linq;
 

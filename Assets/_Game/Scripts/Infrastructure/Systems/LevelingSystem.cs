@@ -24,10 +24,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             _levelingConfig = levelingConfig;
 
-            TrackGlobalEvent<AddExperienceRequestEvent>(OnAddExperienceRequested);
+            TrackGlobalEvent<AddExperienceRequest>(OnAddExperienceRequested);
         }
 
-        private void OnAddExperienceRequested(AddExperienceRequestEvent e)
+        private void OnAddExperienceRequested(AddExperienceRequest e)
         {
             if (e.Target == null)
                 return;

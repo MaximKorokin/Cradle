@@ -162,7 +162,7 @@ private RectTransform _statsParent;
 
 - An `Entity` is a container of modules. `EntityDefinition` (ScriptableObject) lists `EntityModuleDefinition`s (`[SerializeReference]`).
 - Each module is an `EntityModuleBase` subclass holding the entity's state for one concern and publishing entity events (`Publish(new XChangedEvent(...))`).
-- Each module has an `IEntityModuleFactory` that builds it from its definition and returns `null` when the definition has no such module. Factories that save state also implement `IEntityModulePersistance` (`Apply`/`Save` to `EntitySave`).
+- Each module has an `IEntityModuleFactory` that builds it from its definition and returns `null` when the definition has no such module. Factories that save state also implement `IEntityModulePersistence` (`Apply`/`Save` to `EntitySave`).
 - Adding a module: definition class in `EntityDefinition.cs`, module + events + factory in `Entities/Modules/XModule.cs`, factory registration in `GameLifetimeScope.RegisterEntityModuleFactories`.
 
 ### Systems

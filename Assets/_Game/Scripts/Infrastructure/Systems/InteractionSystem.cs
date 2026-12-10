@@ -3,7 +3,6 @@ using Assets._Game.Scripts.Entities.Interactions;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
-using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Traits;
 using Assets._Game.Scripts.Shared.Extensions;
 using System.Collections.Generic;

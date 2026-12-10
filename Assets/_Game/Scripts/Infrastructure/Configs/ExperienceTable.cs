@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Assets._Game.Scripts.Shared;
+using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Configs
 {

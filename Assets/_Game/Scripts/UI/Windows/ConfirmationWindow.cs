@@ -8,13 +8,13 @@ namespace Assets._Game.Scripts.UI.Windows
     public sealed class ConfirmationWindow : UIWindowBase
     {
         [SerializeField]
-        private TMP_Text TitleText;
+        private TMP_Text _titleText;
         [SerializeField]
-        private TMP_Text MessageText;
+        private TMP_Text _messageText;
         [SerializeField]
-        private Button ConfirmButton;
+        private Button _confirmButton;
         [SerializeField]
-        private Button CancelButton;
+        private Button _cancelButton;
 
         public event Action<bool> ConfirmationResult;
 
@@ -22,22 +22,22 @@ namespace Assets._Game.Scripts.UI.Windows
         {
             base.OnShow();
 
-            ConfirmButton.onClick.AddListener(OnConfirmButtonClicked);
-            CancelButton.onClick.AddListener(OnCancelButtonClicked);
+            _confirmButton.onClick.AddListener(OnConfirmButtonClicked);
+            _cancelButton.onClick.AddListener(OnCancelButtonClicked);
         }
 
         public override void OnHide()
         {
             base.OnHide();
 
-            ConfirmButton.onClick.RemoveListener(OnConfirmButtonClicked);
-            CancelButton.onClick.RemoveListener(OnCancelButtonClicked);
+            _confirmButton.onClick.RemoveListener(OnConfirmButtonClicked);
+            _cancelButton.onClick.RemoveListener(OnCancelButtonClicked);
         }
 
         public void Render(string title, string message)
         {
-            TitleText.text = title;
-            MessageText.text = message;
+            _titleText.text = title;
+            _messageText.text = message;
         }
 
         private void OnConfirmButtonClicked()

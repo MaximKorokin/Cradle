@@ -23,7 +23,7 @@ public sealed class QuestDefinitionEditor : Editor
     string[] _objectiveTypeNames = Array.Empty<string>();
     int _addTypeIndex;
 
-    void OnEnable()
+    private void OnEnable()
     {
         _idProp = serializedObject.FindProperty("<Id>k__BackingField");
         _titleProp = serializedObject.FindProperty("<Title>k__BackingField");

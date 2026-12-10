@@ -2,6 +2,7 @@
 using Assets._Game.Scripts.Entities.Units;
 using Assets._Game.Scripts.Infrastructure.Pooling;
 using Assets._Game.Scripts.Infrastructure.Storage;
+using Assets._Game.Scripts.Shared;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Entities

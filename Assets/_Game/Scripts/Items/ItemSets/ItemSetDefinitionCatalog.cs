@@ -1,7 +1,8 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Storage;
+using Assets._Game.Scripts.Shared;
 using System.Collections.Generic;
 
-namespace Assets._Game.Scripts.Items
+namespace Assets._Game.Scripts.Items.ItemSets
 {
     public sealed class ItemSetDefinitionCatalog : DefinitionCatalogBase<ItemSetDefinition>
     {

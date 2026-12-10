@@ -29,8 +29,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _lootConfig = lootConfig;
             _defaultEntityDefinitionReferences = defaultEntityDefinitionReferences;
 
-            TrackGlobalEvent<LootDropRequestedEvent>(OnLootDropRequested);
-            TrackGlobalEvent<LootItemDropRequestedEvent>(OnLootItemDropRequested);
+            TrackGlobalEvent<LootDropRequest>(OnLootDropRequested);
+            TrackGlobalEvent<LootItemDropRequest>(OnLootItemDropRequested);
             TrackEntityCreatedEvent(OnEntityCreated, false);
         }
 
@@ -49,7 +49,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             });
         }
 
-        private void OnLootDropRequested(LootDropRequestedEvent e)
+        private void OnLootDropRequested(LootDropRequest e)
         {
             var entries = e.LootTable.LootEntries;
             if (entries == null) return;
@@ -73,7 +73,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private void OnLootItemDropRequested(LootItemDropRequestedEvent e)
+        private void OnLootItemDropRequested(LootItemDropRequest e)
         {
             if (e.ItemDefinition != null && e.Amount > 0)
             {
@@ -96,13 +96,13 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         }
     }
 
-    public readonly struct LootDropRequestedEvent : IGlobalEvent
+    public readonly struct LootDropRequest : IGlobalEvent
     {
         public Entity Source { get; }
         public Vector2 Position { get; }
         public LootTable LootTable { get; }
 
-        public LootDropRequestedEvent(Entity source, Vector2 position, LootTable lootTable)
+        public LootDropRequest(Entity source, Vector2 position, LootTable lootTable)
         {
             Source = source;
             Position = position;
@@ -110,14 +110,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         }
     }
 
-    public readonly struct LootItemDropRequestedEvent : IGlobalEvent
+    public readonly struct LootItemDropRequest : IGlobalEvent
     {
         public Entity Source { get; }
         public Vector2 Position { get; }
         public ItemDefinition ItemDefinition { get; }
         public int Amount { get; }
 
-        public LootItemDropRequestedEvent(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount)
+        public LootItemDropRequest(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount)
         {
             Source = source;
             Position = position;

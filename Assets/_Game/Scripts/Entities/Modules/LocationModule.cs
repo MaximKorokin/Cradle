@@ -1,4 +1,4 @@
-﻿using Assets._Game.Scripts.Infrastructure.Game;
+﻿using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Locations;
 
@@ -25,7 +25,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         }
     }
 
-    public class LocationModuleFactory : IEntityModuleFactory, IEntityModulePersistance
+    public class LocationModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         private readonly NewGameConfig _newGameConfig;
         private readonly LocationCatalog _locationDefinitionCatalog;

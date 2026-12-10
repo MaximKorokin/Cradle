@@ -1,5 +1,6 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Persistence.DataTypes;
+using Assets._Game.Scripts.Shared;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

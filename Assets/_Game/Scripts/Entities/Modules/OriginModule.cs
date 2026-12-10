@@ -28,7 +28,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         SpawnSpot = 300, // Chests, Shops, NPCs
     }
 
-    public class OriginModuleFactory : IEntityModuleFactory, IEntityModulePersistance
+    public class OriginModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         public EntityModuleBase Create(EntityDefinition entityDefinition)
         {

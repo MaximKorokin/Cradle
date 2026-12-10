@@ -8,7 +8,7 @@ namespace Assets._Game.Scripts.Infrastructure.Game
         IAppLifecycleHandler _handler;
 
         [Inject]
-        public void Construct(IAppLifecycleHandler handler)
+        private void Construct(IAppLifecycleHandler handler)
         {
             _handler = handler;
         }

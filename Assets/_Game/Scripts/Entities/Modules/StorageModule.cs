@@ -28,7 +28,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         }
     }
 
-    public class StorageModuleFactory : IEntityModuleFactory, IEntityModulePersistance
+    public class StorageModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         private readonly InventoryModelFactory _inventoryModelAssembler;
 

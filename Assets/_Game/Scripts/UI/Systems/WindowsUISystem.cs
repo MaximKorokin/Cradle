@@ -24,7 +24,7 @@ namespace Assets._Game.Scripts.UI.Systems
         private Vector2 _previousWindowMovePointerPosition;
 
         [Inject]
-        public void Construct(
+        private void Construct(
             IGlobalEventBus globalEventBus,
             IWindowsSaveService windowsSaveService,
             InitialWindowsDataProvider initialWindowsDataProvider,

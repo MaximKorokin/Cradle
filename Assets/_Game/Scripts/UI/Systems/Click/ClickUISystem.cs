@@ -6,7 +6,7 @@ using VContainer;
 
 namespace Assets._Game.Scripts.UI.Systems.Click
 {
-    public class ClickUISystem : UISystemBase
+    public sealed class ClickUISystem : UISystemBase
     {
         private const int ClickThreshold = 20;
 

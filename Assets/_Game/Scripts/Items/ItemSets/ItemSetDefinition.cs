@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Assets._Game.Scripts.Items
+namespace Assets._Game.Scripts.Items.ItemSets
 {
     [CreateAssetMenu(menuName = "Definitions/ItemSet")]
     public class ItemSetDefinition : GuidScriptableObject

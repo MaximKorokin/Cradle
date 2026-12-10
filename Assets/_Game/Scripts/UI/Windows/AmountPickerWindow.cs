@@ -8,31 +8,31 @@ namespace Assets._Game.Scripts.UI.Windows
     public sealed class AmountPickerWindow : UIWindowBase
     {
         [SerializeField]
-        private TMP_Text AmountText;
+        private TMP_Text _amountText;
         [SerializeField]
-        private Slider AmountSlider;
+        private Slider _amountSlider;
         [SerializeField]
-        private Button ConfirmButton;
+        private Button _confirmButton;
         [SerializeField]
-        private Button IncrementButton;
+        private Button _incrementButton;
         [SerializeField]
-        private Button DecrementButton;
+        private Button _decrementButton;
         [SerializeField]
-        private Button HalfAmountButton;
+        private Button _halfAmountButton;
         [SerializeField]
-        private Button MaxAmountButton;
+        private Button _maxAmountButton;
 
         private int _minAmount;
         private int _maxAmount;
 
         private int Amount
         {
-            get => (int)AmountSlider.value;
+            get => (int)_amountSlider.value;
             set
             {
                 if (value < _minAmount || value > _maxAmount) return;
 
-                AmountSlider.value = value;
+                _amountSlider.value = value;
             }
         }
 
@@ -42,24 +42,24 @@ namespace Assets._Game.Scripts.UI.Windows
         {
             base.OnShow();
 
-            AmountSlider.onValueChanged.AddListener(OnAmountSliderValueChanged);
-            ConfirmButton.onClick.AddListener(OnConfirmButtonClicked);
-            IncrementButton.onClick.AddListener(OnIncrementButtonClicked);
-            DecrementButton.onClick.AddListener(OnDecrementButtonClicked);
-            HalfAmountButton.onClick.AddListener(OnHalfAmountButtonClicked);
-            MaxAmountButton.onClick.AddListener(OnMaxAmountButtonClicked);
+            _amountSlider.onValueChanged.AddListener(OnAmountSliderValueChanged);
+            _confirmButton.onClick.AddListener(OnConfirmButtonClicked);
+            _incrementButton.onClick.AddListener(OnIncrementButtonClicked);
+            _decrementButton.onClick.AddListener(OnDecrementButtonClicked);
+            _halfAmountButton.onClick.AddListener(OnHalfAmountButtonClicked);
+            _maxAmountButton.onClick.AddListener(OnMaxAmountButtonClicked);
         }
 
         public override void OnHide()
         {
             base.OnHide();
 
-            AmountSlider.onValueChanged.RemoveListener(OnAmountSliderValueChanged);
-            ConfirmButton.onClick.RemoveListener(OnConfirmButtonClicked);
-            IncrementButton.onClick.RemoveListener(OnIncrementButtonClicked);
-            DecrementButton.onClick.RemoveListener(OnDecrementButtonClicked);
-            HalfAmountButton.onClick.RemoveListener(OnHalfAmountButtonClicked);
-            MaxAmountButton.onClick.RemoveListener(OnMaxAmountButtonClicked);
+            _amountSlider.onValueChanged.RemoveListener(OnAmountSliderValueChanged);
+            _confirmButton.onClick.RemoveListener(OnConfirmButtonClicked);
+            _incrementButton.onClick.RemoveListener(OnIncrementButtonClicked);
+            _decrementButton.onClick.RemoveListener(OnDecrementButtonClicked);
+            _halfAmountButton.onClick.RemoveListener(OnHalfAmountButtonClicked);
+            _maxAmountButton.onClick.RemoveListener(OnMaxAmountButtonClicked);
         }
 
         public void Render(int minAmount, int maxAmount)
@@ -67,9 +67,9 @@ namespace Assets._Game.Scripts.UI.Windows
             _minAmount = minAmount;
             _maxAmount = maxAmount;
 
-            AmountSlider.minValue = _minAmount;
-            AmountSlider.maxValue = _maxAmount;
-            AmountSlider.wholeNumbers = true;
+            _amountSlider.minValue = _minAmount;
+            _amountSlider.maxValue = _maxAmount;
+            _amountSlider.wholeNumbers = true;
             Amount = _minAmount;
 
             OnAmountSliderValueChanged(Amount);
@@ -77,7 +77,7 @@ namespace Assets._Game.Scripts.UI.Windows
 
         private void OnAmountSliderValueChanged(float value)
         {
-            AmountText.text = $"{(int)value} / {_maxAmount}";
+            _amountText.text = $"{(int)value} / {_maxAmount}";
         }
 
         private void OnConfirmButtonClicked()

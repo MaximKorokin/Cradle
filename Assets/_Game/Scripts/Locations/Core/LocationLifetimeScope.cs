@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Systems.Location;
+using Assets._Game.Scripts.Shared;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;

@@ -1,5 +1,6 @@
 ﻿using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Equipment;
+using Assets._Game.Scripts.Items.ItemSets;
 using System;
 using System.Collections.Generic;
 using System.Linq;

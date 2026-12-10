@@ -2,7 +2,7 @@
 using System;
 using UnityEngine;
 
-namespace Assets._Game.Scripts.Items
+namespace Assets._Game.Scripts.Items.Traits
 {
     public interface IItemTrait { }
 

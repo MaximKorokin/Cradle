@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Items.Traits;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +19,7 @@ public sealed class ItemDefinitionEditor : Editor
     string[] _traitTypeNames = Array.Empty<string>();
     int _addTypeIndex;
 
-    void OnEnable()
+    private void OnEnable()
     {
         _idProp = serializedObject.FindProperty("<Id>k__BackingField");
         _traitsProp = FindManagedReferenceArrayProperty(serializedObject);

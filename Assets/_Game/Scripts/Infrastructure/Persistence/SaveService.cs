@@ -1,5 +1,6 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Modules;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.UI.Windows;
 using UnityEngine;
 

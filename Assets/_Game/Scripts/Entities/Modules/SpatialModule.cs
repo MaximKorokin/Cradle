@@ -34,7 +34,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         }
     }
 
-    public sealed class SpatialModuleFactory : IEntityModuleFactory, IEntityModulePersistance
+    public sealed class SpatialModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         public EntityModuleBase Create(EntityDefinition entityDefinition)
         {

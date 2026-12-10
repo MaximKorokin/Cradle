@@ -7,7 +7,7 @@ using System;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
 {
-    public class PlayerRevivePromptSystem : EntitySystemBase
+    public sealed class PlayerRevivePromptSystem : EntitySystemBase
     {
         private readonly IPlayerProvider _playerProvider;
 

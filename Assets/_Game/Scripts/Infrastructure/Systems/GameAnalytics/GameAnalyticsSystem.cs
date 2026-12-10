@@ -40,7 +40,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
 
             TrackGlobalEvent<DamageAppliedEvent>(e => Publish(e.IsCritical ? AnalyticsEntryType.CriticalDamageApply : AnalyticsEntryType.DamageApply, e.Source, e.Target, e.Damage, e.SourceType.ToString()));
             TrackGlobalEvent<HealAppliedEvent>(e => Publish(AnalyticsEntryType.HealApply, e.Source, e.Target, e.Heal));
-            TrackGlobalEvent<AddExperienceRequestEvent>(e => Publish(AnalyticsEntryType.ExperienceGain, e.Source, e.Target, e.Experience));
+            TrackGlobalEvent<AddExperienceRequest>(e => Publish(AnalyticsEntryType.ExperienceGain, e.Source, e.Target, e.Experience));
             TrackGlobalEvent<EntityDiedEvent>(e => Publish(AnalyticsEntryType.EntityDeath, e.Killer, e.Victim));
             TrackGlobalEvent<EntityRevivedEvent>(e => Publish(AnalyticsEntryType.EntityRevive, e.Source, e.Entity));
             TrackGlobalEvent<EntitySpawnedEvent>(e => Publish(AnalyticsEntryType.EntitySpawn, e.Entity, null, 1));

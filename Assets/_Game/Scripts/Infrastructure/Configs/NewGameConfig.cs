@@ -2,7 +2,7 @@
 using Assets._Game.Scripts.Locations;
 using UnityEngine;
 
-namespace Assets._Game.Scripts.Infrastructure.Game
+namespace Assets._Game.Scripts.Infrastructure.Configs
 {
     [CreateAssetMenu(menuName = "Configs/NewGameConfig", fileName = "NewGameConfig")]
     public class NewGameConfig : ScriptableObject
