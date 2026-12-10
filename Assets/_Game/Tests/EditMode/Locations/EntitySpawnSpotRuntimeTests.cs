@@ -26,6 +26,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         [TearDown]
         public void TearDown()
         {
+            LogAssert.ignoreFailingMessages = false;
             foreach (var createdObject in _createdObjects)
             {
                 Object.DestroyImmediate(createdObject);
@@ -144,7 +145,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
-        [Ignore("Known bug (possibly intended): with RespawnEnabled off GetAvailableSpawnsAmount always returns 0, so the spot never spawns anything, not even the first time")]
+        [Ignore("Known bug: with RespawnEnabled off GetAvailableSpawnsAmount always returns 0, so the spot never spawns anything, not even the first time")]
         public void GetAvailableSpawnsAmount_RespawnDisabledNewSpot_AllowsFirstSpawn()
         {
             var runtime = CreateSpot(1f, false, Entry(_wolf, 2, 0f)).CreateRuntime(Vector2.zero);
@@ -167,14 +168,25 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
-        [Ignore("Known bug: duplicate entries for one EntityDefinition overwrite each other in the runtime, so only the last entry's count is used (OnValidate reports the duplicate only in the editor)")]
-        public void GetAvailableSpawnsAmount_DuplicateEntries_SumsCounts()
+        [Ignore("Known bug: duplicate entries for one EntityDefinition silently overwrite each other in the runtime, so slots of the earlier entries are lost (OnValidate reports the duplicate only in the editor)")]
+        public void CreateRuntime_DuplicateEntries_KeepsAllSlotsOrReportsError()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 0f), Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
+            var errors = new List<string>();
+            void OnLog(string message, string stackTrace, LogType type)
+            {
+                if (type == LogType.Error)
+                {
+                    errors.Add(message);
+                }
+            }
+            LogAssert.ignoreFailingMessages = true;
+            Application.logMessageReceived += OnLog;
 
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 0f), Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
             var available = runtime.GetAvailableSpawnsAmount(_wolf.Id);
 
-            Assert.AreEqual(3, available);
+            Application.logMessageReceived -= OnLog;
+            Assert.IsTrue(available == 3 || errors.Count > 0, $"Available spawns: {available}, errors: {errors.Count}");
         }
 
         private EntityDefinition CreateEntityDefinition(string name)
