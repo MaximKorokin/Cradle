@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Commands;
+using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.Traits;
 using NUnit.Framework;
@@ -51,6 +52,17 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             Assert.IsTrue(result);
             Assert.AreEqual(_sword, _context.Inventory.Get(new InventorySlot(0)).Value.Definition);
+        }
+
+        [Test]
+        public void Add_MoreThanFits_AddsWhatFits()
+        {
+            _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_sword, 1));
+
+            var result = _context.Handler.Handle(new AddItemCommand(_context.InventoryPath, _context.CreateStack(_scroll, 15)));
+
+            Assert.IsTrue(result);
+            Assert.AreEqual(10, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
         }
 
         [Test]
@@ -180,6 +192,22 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Assert.IsTrue(result);
             Assert.AreEqual(2, _context.Inventory.Get(new InventorySlot(0)).Value.Amount);
             Assert.AreEqual(1, uses.Count);
+        }
+
+        [Test]
+        public void Use_ConsumableInEquipment_ConsumesOneFromEquipmentSlot()
+        {
+            var bomb = _context.Items.CreateItem(
+                "Bomb",
+                5,
+                ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Utility),
+                CreateUsableTrait(consumable: true, cooldown: 0f));
+            _context.Equipment.AddToSlot(ItemCommandTestContext.UtilitySlot, _context.CreateStack(bomb, 3));
+
+            var result = _context.Handler.Handle(new UseItemCommand(_context.EquipmentPath, ItemCommandTestContext.UtilitySlot.ToInt64(), false));
+
+            Assert.IsTrue(result);
+            Assert.AreEqual(2, _context.Equipment.Get(ItemCommandTestContext.UtilitySlot).Value.Amount);
         }
 
         [Test]

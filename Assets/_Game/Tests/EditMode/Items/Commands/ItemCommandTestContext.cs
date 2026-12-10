@@ -20,6 +20,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
     {
         public static readonly EquipmentSlotKey WeaponSlot = new(EquipmentSlotType.Weapon, 0);
         public static readonly EquipmentSlotKey HelmetSlot = new(EquipmentSlotType.Helmet, 0);
+        public static readonly EquipmentSlotKey UtilitySlot = new(EquipmentSlotType.Utility, 0);
 
         private readonly ItemsConfig _itemsConfig;
 
@@ -58,6 +59,15 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             return Items.ItemStackFactory.Create(definition.Id, amount).Snapshot;
         }
 
+        public Entity AddMerchant(ShopModel shop)
+        {
+            var merchant = new Entity(null);
+            merchant.AddModule(new ShopModule(shop, null));
+            merchant.MarkCreated();
+            Entities.Add(merchant);
+            return merchant;
+        }
+
         public void Dispose()
         {
             Items.Dispose();
@@ -67,7 +77,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         private void CreatePlayer(int inventoryCapacity)
         {
             Inventory = Items.CreateInventory(inventoryCapacity);
-            Equipment = Items.CreateEquipmentModel(EquipmentSlotType.Weapon, EquipmentSlotType.Helmet);
+            Equipment = Items.CreateEquipmentModel(EquipmentSlotType.Weapon, EquipmentSlotType.Helmet, EquipmentSlotType.Utility);
             Storage = Items.CreateInventory(inventoryCapacity);
 
             Player = new Entity(null);
@@ -78,15 +88,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Player.AddModule(new RestrictionStateModule());
             Player.MarkCreated();
             Entities.Add(Player);
-        }
-
-        public Entity AddMerchant(ShopModel shop)
-        {
-            var merchant = new Entity(null);
-            merchant.AddModule(new ShopModule(shop, null));
-            merchant.MarkCreated();
-            Entities.Add(merchant);
-            return merchant;
         }
 
         private void CreateMerchant()
