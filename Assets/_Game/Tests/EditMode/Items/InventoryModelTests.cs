@@ -196,7 +196,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Add_ClonesInstanceData_SourceChangesDoNotLeakIntoInventory()
+        public void Add_SourceInstanceDataChangedLater_StoredDataUnchanged()
         {
             var inventory = _context.CreateInventory(1);
             var sourceData = new EnchantInstanceData(1);
@@ -209,7 +209,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-
         [Ignore("Known bug: Add creates empty stacks in every free slot when MaxAmount is 0")]
         public void Add_DefinitionWithZeroMaxAmount_AddsNothingAndLeavesSlotsEmpty()
         {
@@ -229,7 +228,7 @@ namespace Assets._Game.Tests.EditMode.Items
         [TestCase(AddPolicy.StackOnly, 7)]
         [TestCase(AddPolicy.EmptyOnly, 7)]
         [TestCase(AddPolicy.EmptyOnly, 40)]
-        public void PreviewAdd_MatchesAddAndDoesNotChangeInventory(AddPolicy policy, int amount)
+        public void PreviewAdd_VariousPolicies_MatchesAddWithoutChangingInventory(AddPolicy policy, int amount)
         {
             var inventory = _context.CreateInventory(3);
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 6));
@@ -237,9 +236,11 @@ namespace Assets._Game.Tests.EditMode.Items
             var snapshot = ItemTestContext.CreateSnapshot(_potion, amount);
 
             int preview = inventory.PreviewAdd(snapshot, policy);
+            var amountsAfterPreview = GetAmounts(inventory);
+            int added = inventory.Add(snapshot, policy);
 
-            CollectionAssert.AreEqual(new[] { 6, 1, 0 }, GetAmounts(inventory));
-            Assert.AreEqual(inventory.Add(snapshot, policy), preview);
+            CollectionAssert.AreEqual(new[] { 6, 1, 0 }, amountsAfterPreview);
+            Assert.AreEqual(added, preview);
         }
 
         [TestCase(-1)]
@@ -307,7 +308,7 @@ namespace Assets._Game.Tests.EditMode.Items
         [TestCase(1, 1)]
         [TestCase(2, 4)]
         [TestCase(5, 4)]
-        public void PreviewAddToSlot_MatchesAddToSlot(int index, int amount)
+        public void PreviewAddToSlot_VariousSlots_MatchesAddToSlot(int index, int amount)
         {
             var inventory = _context.CreateInventory(3);
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 6));
@@ -316,8 +317,9 @@ namespace Assets._Game.Tests.EditMode.Items
             var snapshot = ItemTestContext.CreateSnapshot(_potion, amount);
 
             int preview = inventory.PreviewAddToSlot(slot, snapshot);
+            int added = inventory.AddToSlot(slot, snapshot);
 
-            Assert.AreEqual(inventory.AddToSlot(slot, snapshot), preview);
+            Assert.AreEqual(added, preview);
         }
 
         [Test]
@@ -360,7 +362,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Remove_OnlyTouchesStacksWithMatchingKey()
+        public void Remove_MixedStackingKeys_RemovesOnlyMatchingKey()
         {
             var inventory = _context.CreateInventory(3);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 3, new EnchantInstanceData(1)));
@@ -424,7 +426,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Count_SumsAllStacksWithKey()
+        public void Count_SeveralStacks_ReturnsTotalPerKey()
         {
             var inventory = _context.CreateInventory(4);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 23));
@@ -526,7 +528,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void SortBy_SortsAndCompactsStacks()
+        public void SortBy_ScatteredStacks_SortsAndCompacts()
         {
             var inventory = _context.CreateInventory(4);
             inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 3));
@@ -539,7 +541,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-
         [Ignore("Known bug: SortBy compares sorted stacks without empty slots, so it always reports a change")]
         public void SortBy_AlreadySortedWithEmptySlots_DoesNotRaiseChanged()
         {
@@ -555,7 +556,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void SortBy_KeepsInstanceDataSubscriptionsOnNewSlots()
+        public void SortBy_StackMoved_InstanceDataChangeReportsNewSlot()
         {
             var inventory = _context.CreateInventory(3);
             inventory.AddToSlot(new InventorySlot(2), ItemTestContext.CreateSnapshot(_sword, 1, new EnchantInstanceData(0)));
@@ -567,6 +568,80 @@ namespace Assets._Game.Tests.EditMode.Items
             storedData.Level = 2;
 
             CollectionAssert.AreEqual(new[] { 0 }, changedSlots);
+        }
+
+        [Test]
+        public void InventoryChanged_AddToEmptySlot_ReportsAdded()
+        {
+            var inventory = _context.CreateInventory(2);
+            var changes = new List<InventoryChange>();
+            inventory.InventoryChanged += change => changes.Add(change);
+
+            inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 3));
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(InventoryChangeKind.Added, changes[0].Kind);
+            Assert.AreEqual(1, changes[0].Slot.Index);
+            Assert.AreEqual(3, changes[0].Item.Value.Amount);
+        }
+
+        [Test]
+        public void InventoryChanged_AddToExistingStack_ReportsUpdatedWithNewAmount()
+        {
+            var inventory = _context.CreateInventory(2);
+            inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 3));
+            var changes = new List<InventoryChange>();
+            inventory.InventoryChanged += change => changes.Add(change);
+
+            inventory.Add(ItemTestContext.CreateSnapshot(_potion, 2));
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(InventoryChangeKind.Updated, changes[0].Kind);
+            Assert.AreEqual(5, changes[0].Item.Value.Amount);
+        }
+
+        [Test]
+        public void InventoryChanged_RemoveWholeStack_ReportsRemoved()
+        {
+            var inventory = _context.CreateInventory(2);
+            inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 3));
+            var changes = new List<InventoryChange>();
+            inventory.InventoryChanged += change => changes.Add(change);
+
+            inventory.RemoveFromSlot(new InventorySlot(0), 3);
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(InventoryChangeKind.Removed, changes[0].Kind);
+            Assert.AreEqual(0, changes[0].Slot.Index);
+        }
+
+        [Test]
+        public void InventoryChanged_Swap_ReportsReplacedForBothSlots()
+        {
+            var inventory = _context.CreateInventory(2);
+            inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 3));
+            var changes = new List<InventoryChange>();
+            inventory.InventoryChanged += change => changes.Add(change);
+
+            inventory.Swap(new InventorySlot(0), new InventorySlot(1));
+
+            CollectionAssert.AreEqual(new[] { 0, 1 }, changes.Select(change => change.Slot.Index));
+            Assert.IsTrue(changes.All(change => change.Kind == InventoryChangeKind.Replaced));
+            Assert.IsNull(changes[0].Item);
+            Assert.AreEqual(3, changes[1].Item.Value.Amount);
+        }
+
+        [Test]
+        public void Changed_AddIntoFullInventory_IsNotRaised()
+        {
+            var inventory = _context.CreateInventory(1);
+            inventory.Add(ItemTestContext.CreateSnapshot(_sword, 1));
+            int changedCount = 0;
+            inventory.Changed += () => changedCount++;
+
+            inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));
+
+            Assert.AreEqual(0, changedCount);
         }
 
         private static int GetAmount(InventoryModel inventory, int index)

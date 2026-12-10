@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Items.Shop;
 using Assets._Game.Scripts.Items.Traits;
 using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace Assets._Game.Tests.EditMode.Items
 {
@@ -62,7 +63,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-
         [Ignore("Known bug: Add puts the whole amount into one slot, ignoring MaxAmount")]
         public void Add_AmountAboveMaxAmount_DoesNotExceedMaxAmountPerSlot()
         {
@@ -125,7 +125,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Remove_ByKey_PrefersLatestFiniteSlotsAndCountsInfiniteStock()
+        public void Remove_FiniteAndInfiniteSlots_RemovesFiniteFirstAndKeepsInfinite()
         {
             var shop = _context.CreateShop(_potion);
             shop.Add(ItemTestContext.CreateSnapshot(_potion, 4));
@@ -161,7 +161,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-
         [Ignore("Known bug: AddToSlot throws ArgumentOutOfRangeException for a negative slot")]
         public void AddToSlot_NegativeIndex_AddsNothing()
         {
@@ -174,7 +173,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-
         [Ignore("Known bug: PreviewAddToSlot accepts a negative slot that AddToSlot cannot use")]
         public void PreviewAddToSlot_NegativeIndex_ReturnsZero()
         {
@@ -184,7 +182,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Clear_RemovesOnlyFiniteItems()
+        public void Clear_FiniteAndInfiniteItems_RemovesOnlyFinite()
         {
             var shop = _context.CreateShop(_potion);
             shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
@@ -197,7 +195,7 @@ namespace Assets._Game.Tests.EditMode.Items
 
         [Test]
         [Ignore("Known bug: CompositeInstanceData.Clone shares child instances with the original")]
-        public void BuyFromInfiniteSlotTwice_EnchantingOneCopy_DoesNotChangeOtherCopyOrStock()
+        public void AddToSlot_InfiniteShopItemTwice_CopiesDoNotShareEnchantLevel()
         {
             var enchantableSword = _context.CreateItem("Enchantable sword", 1, new EnchantableTrait());
             var shop = _context.CreateShop(enchantableSword);
@@ -222,6 +220,81 @@ namespace Assets._Game.Tests.EditMode.Items
             var shop = _context.CreateShop();
 
             Assert.Throws<ArgumentNullException>(() => shop.Add(ItemTestContext.CreateSnapshot(null, 1)));
+        }
+
+        [Test]
+        public void ShopChanged_Add_ReportsAdded()
+        {
+            var shop = _context.CreateShop();
+            var changes = new List<ShopChange>();
+            shop.ShopChanged += change => changes.Add(change);
+
+            shop.Add(ItemTestContext.CreateSnapshot(_potion, 3));
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(ShopChangeKind.Added, changes[0].Kind);
+            Assert.AreEqual(3, changes[0].Snapshot.Value.Amount);
+        }
+
+        [Test]
+        public void ShopChanged_PartialRemoveFromSlot_ReportsUpdatedWithRemainingAmount()
+        {
+            var shop = _context.CreateShop();
+            shop.Add(ItemTestContext.CreateSnapshot(_potion, 5));
+            var changes = new List<ShopChange>();
+            shop.ShopChanged += change => changes.Add(change);
+
+            shop.RemoveFromSlot(new ShopSlot(0), 2);
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(ShopChangeKind.Updated, changes[0].Kind);
+            Assert.AreEqual(3, changes[0].Snapshot.Value.Amount);
+        }
+
+        [Test]
+        public void ShopChanged_RemoveLastUnit_ReportsRemovedThenShiftedSlots()
+        {
+            var shop = _context.CreateShop();
+            shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
+            shop.Add(ItemTestContext.CreateSnapshot(_potion, 3));
+            var changes = new List<ShopChange>();
+            shop.ShopChanged += change => changes.Add(change);
+
+            shop.RemoveFromSlot(new ShopSlot(0), 1);
+
+            Assert.AreEqual(ShopChangeKind.Removed, changes[0].Kind);
+            Assert.AreEqual(ShopChangeKind.Updated, changes[1].Kind);
+            Assert.AreEqual(_potion, changes[1].Snapshot.Value.Definition);
+        }
+
+        [Test]
+        [Ignore("Known bug: RemoveFromSlot raises SlotChanged twice for the removed index")]
+        public void SlotChanged_RemoveLastUnitFromSlot_IsRaisedOncePerSlot()
+        {
+            var shop = _context.CreateShop();
+            shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
+            shop.Add(ItemTestContext.CreateSnapshot(_potion, 3));
+            var changedSlots = new List<int>();
+            shop.SlotChanged += slot => changedSlots.Add(slot.Index);
+
+            shop.RemoveFromSlot(new ShopSlot(0), 1);
+
+            CollectionAssert.AllItemsAreUnique(changedSlots);
+        }
+
+        [Test]
+        [Ignore("Known bug: Remove raises SlotChanged twice for the removed index")]
+        public void SlotChanged_RemoveByKeyEmptiesSlot_IsRaisedOncePerSlot()
+        {
+            var shop = _context.CreateShop();
+            shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
+            shop.Add(ItemTestContext.CreateSnapshot(_potion, 3));
+            var changedSlots = new List<int>();
+            shop.SlotChanged += slot => changedSlots.Add(slot.Index);
+
+            shop.Remove(ItemKey.From(_sword, null), 1);
+
+            CollectionAssert.AllItemsAreUnique(changedSlots);
         }
     }
 }

@@ -1,8 +1,6 @@
-﻿using Assets._Game.Scripts.Infrastructure.Persistence.Codecs;
-using Assets._Game.Scripts.Items;
+﻿using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Traits;
 using NUnit.Framework;
-using System;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -12,13 +10,11 @@ namespace Assets._Game.Tests.EditMode.Items
     public sealed class ItemInstanceDataTests
     {
         private ItemTestContext _context;
-        private ItemInstanceDataFactory _instanceDataFactory;
 
         [SetUp]
         public void SetUp()
         {
             _context = new ItemTestContext();
-            _instanceDataFactory = new ItemInstanceDataFactory(_context.Catalog, new CodecRegistry(Array.Empty<IDataCodec>()));
         }
 
         [TearDown]
@@ -32,7 +28,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var stone = _context.CreateItem("Stone", 10);
 
-            var instanceData = _instanceDataFactory.Create(stone.Id);
+            var instanceData = _context.InstanceDataFactory.Create(stone.Id);
 
             Assert.IsInstanceOf<EmptyInstanceData>(instanceData);
         }
@@ -44,7 +40,7 @@ namespace Assets._Game.Tests.EditMode.Items
             ItemTestContext.SetAutoProperty(usableTrait, nameof(UsableTrait.Cooldown), 2f);
             var item = _context.CreateItem("Wand", 1, usableTrait, new EnchantableTrait());
 
-            var instanceData = _instanceDataFactory.Create(item.Id);
+            var instanceData = _context.InstanceDataFactory.Create(item.Id);
 
             Assert.IsInstanceOf<CompositeInstanceData>(instanceData);
             Assert.IsTrue(instanceData.TryGet<CooldownInstanceData>(out var cooldownData));
@@ -58,20 +54,20 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             LogAssert.Expect(LogType.Error, new Regex("not found"));
 
-            var instanceData = _instanceDataFactory.Create("missing-id");
+            var instanceData = _context.InstanceDataFactory.Create("missing-id");
 
             Assert.IsNull(instanceData);
         }
 
         [Test]
-        public void EnchantStackingKey_DependsOnLevel()
+        public void GetStackingKey_DifferentEnchantLevels_Differ()
         {
             Assert.AreNotEqual(new EnchantInstanceData(1).GetStackingKey(), new EnchantInstanceData(2).GetStackingKey());
             Assert.AreEqual(new EnchantInstanceData(3).GetStackingKey(), new EnchantInstanceData(3).GetStackingKey());
         }
 
         [Test]
-        public void CompositeStackingKey_DoesNotDependOnChildOrder()
+        public void GetStackingKey_CompositeChildOrder_IsIgnored()
         {
             var first = new CompositeInstanceData(new IItemInstanceData[] { new EnchantInstanceData(1), new CooldownInstanceData(1f) });
             var second = new CompositeInstanceData(new IItemInstanceData[] { new CooldownInstanceData(1f), new EnchantInstanceData(1) });
@@ -80,7 +76,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void EnchantClone_ChangingClone_DoesNotChangeOriginal()
+        public void Clone_EnchantDataChangedOnClone_OriginalUnchanged()
         {
             var original = new EnchantInstanceData(1);
             var clone = (EnchantInstanceData)original.Clone();
@@ -91,9 +87,8 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-
         [Ignore("Known bug: CompositeInstanceData.Clone shares child instances with the original")]
-        public void CompositeClone_ChangingClonedChild_DoesNotChangeOriginal()
+        public void Clone_CompositeChildChangedOnClone_OriginalUnchanged()
         {
             IItemInstanceData original = new CompositeInstanceData(new IItemInstanceData[] { new EnchantInstanceData(1) });
             var clone = original.Clone();
@@ -106,7 +101,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void CompositeChanged_ChildChanged_IsRaised()
+        public void Changed_CompositeChildChanged_IsRaised()
         {
             var enchant = new EnchantInstanceData(0);
             var composite = new CompositeInstanceData(new IItemInstanceData[] { enchant });

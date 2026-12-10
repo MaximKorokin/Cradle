@@ -164,7 +164,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TwoHandedWeapon_OffHandOccupied_CannotBeEquipped()
+        public void AddToSlot_TwoHandedWhileOffHandOccupied_AddsNothing()
         {
             var equipment = _context.CreateEquipmentModel(_defaultSlots);
             equipment.AddToSlot(_offHandSlot, ItemTestContext.CreateSnapshot(_shield, 1));
@@ -179,7 +179,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TwoHandedWeapon_Equipped_BlocksOffHand()
+        public void AddToSlot_OffHandWhileTwoHandedEquipped_AddsNothing()
         {
             var equipment = _context.CreateEquipmentModel(_defaultSlots);
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_greatsword, 1));
@@ -193,7 +193,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TwoHandedWeapon_Unequipped_UnblocksOffHand()
+        public void AddToSlot_OffHandAfterTwoHandedRemoved_EquipsItem()
         {
             var equipment = _context.CreateEquipmentModel(_defaultSlots);
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_greatsword, 1));
@@ -206,7 +206,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TwoHandedWeapon_ModelWithoutOffHandSlot_CanBeEquipped()
+        public void AddToSlot_TwoHandedWithoutOffHandSlot_EquipsItem()
         {
             var equipment = _context.CreateEquipmentModel(EquipmentSlotType.Weapon);
 
@@ -239,7 +239,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void RemoveFromSlot_EquippedItem_RaisesUnequipped()
+        public void RemoveFromSlot_EquippedItem_UnequipsAndRaisesUnequipped()
         {
             var equipment = _context.CreateEquipmentModel(_defaultSlots);
             equipment.AddToSlot(_helmetSlot, ItemTestContext.CreateSnapshot(_helmet, 1));
@@ -265,7 +265,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Remove_ByKey_UnequipsMatchingItems()
+        public void Remove_KeyOfEquippedItems_UnequipsThem()
         {
             var equipment = _context.CreateEquipmentModel(_defaultSlots);
             equipment.Add(ItemTestContext.CreateSnapshot(_ring, 2));
@@ -278,7 +278,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Get_ByInt64Slot_MatchesGetByKey()
+        public void Get_Int64Slot_MatchesKeySlot()
         {
             var equipment = _context.CreateEquipmentModel(_defaultSlots);
             equipment.AddToSlot(_secondRingSlot, ItemTestContext.CreateSnapshot(_ring, 1));
@@ -288,7 +288,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void CanEquip_ChecksEquippableTraitAndDefinition()
+        public void CanEquip_VariousItems_ReturnsTrueOnlyForEquippable()
         {
             var equipment = _context.CreateEquipmentModel(_defaultSlots);
 
@@ -302,7 +302,7 @@ namespace Assets._Game.Tests.EditMode.Items
         [TestCase(EquipmentSlotType.Utility, 7)]
         [TestCase(EquipmentSlotType.None, 0)]
         [TestCase(EquipmentSlotType.Back, int.MaxValue)]
-        public void EquipmentSlotKey_Int64RoundTrip_KeepsTypeAndIndex(EquipmentSlotType slotType, int index)
+        public void FromInt64_ResultOfToInt64_RestoresKey(EquipmentSlotType slotType, int index)
         {
             var key = new EquipmentSlotKey(slotType, index);
 
@@ -312,11 +312,54 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void EquipmentSlotKey_Int64_IsNonNegative()
+        public void ToInt64_MaxIndex_IsNonNegative()
         {
             var key = new EquipmentSlotKey(EquipmentSlotType.Utility, int.MaxValue);
 
             Assert.GreaterOrEqual(key.ToInt64(), 0);
+        }
+
+        [Test]
+        public void EquipmentChanged_AddToSlot_ReportsEquipped()
+        {
+            var equipment = _context.CreateEquipmentModel(_defaultSlots);
+            var changes = new List<EquipmentChange>();
+            equipment.EquipmentChanged += change => changes.Add(change);
+
+            equipment.AddToSlot(_helmetSlot, ItemTestContext.CreateSnapshot(_helmet, 1));
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(EquipmentChangeKind.Equipped, changes[0].Kind);
+            Assert.AreEqual(_helmetSlot, changes[0].Slot);
+            Assert.AreEqual(_helmet, changes[0].Item.Value.Definition);
+        }
+
+        [Test]
+        public void EquipmentChanged_InstanceDataChanged_ReportsUpdated()
+        {
+            var equipment = _context.CreateEquipmentModel(_defaultSlots);
+            equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_sword, 1, new EnchantInstanceData(0)));
+            var changes = new List<EquipmentChange>();
+            equipment.EquipmentChanged += change => changes.Add(change);
+
+            var storedData = (EnchantInstanceData)equipment.Get(_weaponSlot).Value.InstanceData;
+            storedData.Level = 2;
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(EquipmentChangeKind.Updated, changes[0].Kind);
+            Assert.AreEqual(_weaponSlot, changes[0].Slot);
+        }
+
+        [Test]
+        public void SlotChanged_FailedAddToSlot_IsNotRaised()
+        {
+            var equipment = _context.CreateEquipmentModel(_defaultSlots);
+            int changedCount = 0;
+            equipment.SlotChanged += _ => changedCount++;
+
+            equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_helmet, 1));
+
+            Assert.AreEqual(0, changedCount);
         }
     }
 }

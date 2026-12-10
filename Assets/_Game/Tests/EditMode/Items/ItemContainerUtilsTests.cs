@@ -163,7 +163,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void MoveAmount_KeepsInstanceData()
+        public void MoveAmount_EnchantedItem_KeepsInstanceData()
         {
             var from = _context.CreateInventory(1);
             from.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_sword, 1, new EnchantInstanceData(3)));
@@ -176,7 +176,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TrySwap_DifferentItemsInDifferentContainers_SwapsThem()
+        public void TrySwapBetweenContainerSlots_DifferentItemsInDifferentContainers_SwapsThem()
         {
             var from = CreateInventoryWith(1, (0, _potion, 6));
             var to = CreateInventoryWith(1, (0, _arrow, 30));
@@ -191,7 +191,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TrySwap_SameItemThatFits_MergesStacks()
+        public void TrySwapBetweenContainerSlots_SameItemThatFits_MergesStacks()
         {
             var from = CreateInventoryWith(1, (0, _potion, 3));
             var to = CreateInventoryWith(1, (0, _potion, 5));
@@ -204,7 +204,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TrySwap_SameItemThatDoesNotFit_SwapsWithoutLosingItems()
+        public void TrySwapBetweenContainerSlots_SameItemThatDoesNotFit_SwapsWithoutLosingItems()
         {
             var from = CreateInventoryWith(1, (0, _potion, 7));
             var to = CreateInventoryWith(1, (0, _potion, 5));
@@ -212,11 +212,12 @@ namespace Assets._Game.Tests.EditMode.Items
             bool swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 0L);
 
             Assert.IsTrue(swapped);
-            Assert.AreEqual(12, from.Count(ItemKey.From(_potion, null)) + to.Count(ItemKey.From(_potion, null)));
+            Assert.AreEqual(5, from.Get(new InventorySlot(0)).Value.Amount);
+            Assert.AreEqual(7, to.Get(new InventorySlot(0)).Value.Amount);
         }
 
         [Test]
-        public void TrySwap_SameContainer_UsesInventorySwap()
+        public void TrySwapBetweenContainerSlots_SameContainer_UsesInventorySwap()
         {
             var inventory = CreateInventoryWith(2, (0, _potion, 3), (1, _arrow, 9));
 
@@ -228,7 +229,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TrySwap_ToEmptySlotInOtherContainer_MovesStack()
+        public void TrySwapBetweenContainerSlots_ToEmptySlotInOtherContainer_MovesStack()
         {
             var from = CreateInventoryWith(1, (0, _potion, 3));
             var to = _context.CreateInventory(2);
@@ -241,7 +242,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TrySwap_InvalidRequests_ReturnFalse()
+        public void TrySwapBetweenContainerSlots_InvalidRequests_ReturnFalse()
         {
             var from = CreateInventoryWith(1, (0, _potion, 3));
             var to = _context.CreateInventory(1);
@@ -254,7 +255,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void TrySwap_TargetSlotOutOfRange_KeepsSourceIntact()
+        public void TrySwapBetweenContainerSlots_TargetSlotOutOfRange_KeepsSourceIntact()
         {
             var from = CreateInventoryWith(1, (0, _potion, 3));
             var to = _context.CreateInventory(1);
@@ -266,7 +267,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Has_ComparesTotalAmount()
+        public void Has_SeveralStacks_ComparesTotalAmount()
         {
             var inventory = CreateInventoryWith(2, (0, _potion, 10), (1, _potion, 2));
 
@@ -400,16 +401,20 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void MoveToEquipmentSlot_NeverDuplicatesOrLosesItems()
+        public void MoveToEquipmentSlot_ChainedSwaps_NeitherDuplicatesNorLosesItems()
         {
             var inventory = CreateInventoryWith(3, (0, _greatsword, 1), (1, _axe, 1));
             var equipment = CreateEquipment();
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_sword, 1));
             equipment.AddToSlot(_offHandSlot, ItemTestContext.CreateSnapshot(_shield, 1));
 
-            ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
-            ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(1), equipment, _weaponSlot, null);
+            int firstEquipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
+            int secondEquipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(1), equipment, _weaponSlot, null);
 
+            Assert.AreEqual(1, firstEquipped);
+            Assert.AreEqual(1, secondEquipped);
+            Assert.AreEqual(_axe, equipment.Get(_weaponSlot).Value.Definition);
+            Assert.IsNull(equipment.Get(_offHandSlot));
             foreach (var definition in new[] { _greatsword, _axe, _sword, _shield })
             {
                 var key = ItemKey.From(definition, null);
@@ -418,7 +423,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Unequip_InventoryFull_KeepsItemEquipped()
+        public void MoveAmount_UnequipIntoFullInventory_KeepsItemEquipped()
         {
             var inventory = CreateInventoryWith(1, (0, _potion, 1));
             var equipment = CreateEquipment();
@@ -431,7 +436,7 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void Unequip_TwoHanded_UnblocksOffHand()
+        public void MoveAmount_UnequipTwoHanded_UnblocksOffHand()
         {
             var inventory = _context.CreateInventory(2);
             var equipment = CreateEquipment();

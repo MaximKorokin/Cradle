@@ -19,13 +19,14 @@ namespace Assets._Game.Tests.EditMode.Items
         private readonly List<ItemDefinition> _createdDefinitions = new();
 
         public TestItemDefinitionCatalog Catalog { get; }
+        public ItemInstanceDataFactory InstanceDataFactory { get; }
         public ItemStackFactory ItemStackFactory { get; }
 
         public ItemTestContext()
         {
             Catalog = new TestItemDefinitionCatalog();
-            var instanceDataFactory = new ItemInstanceDataFactory(Catalog, new CodecRegistry(Array.Empty<IDataCodec>()));
-            ItemStackFactory = new ItemStackFactory(Catalog, instanceDataFactory);
+            InstanceDataFactory = new ItemInstanceDataFactory(Catalog, new CodecRegistry(new IDataCodec[] { new EnchantDataCodec(), new CooldownDataCodec() }));
+            ItemStackFactory = new ItemStackFactory(Catalog, InstanceDataFactory);
         }
 
         public ItemDefinition CreateItem(string name, int maxAmount, params ItemTraitBase[] traits)
@@ -121,6 +122,11 @@ namespace Assets._Game.Tests.EditMode.Items
         public void Register(ItemDefinition definition)
         {
             _testDefinitions[definition.Id] = definition;
+        }
+
+        protected override IEnumerable<ItemDefinition> LoadDefinitions()
+        {
+            return Array.Empty<ItemDefinition>();
         }
 
         public override ItemDefinition Get(string id)
