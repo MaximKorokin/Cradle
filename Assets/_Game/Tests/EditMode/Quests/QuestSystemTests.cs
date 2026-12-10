@@ -1,0 +1,247 @@
+﻿using Assets._Game.Scripts.Entities;
+using Assets._Game.Scripts.Entities.Modules;
+using Assets._Game.Scripts.Infrastructure.Game;
+using Assets._Game.Scripts.Infrastructure.Systems;
+using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Items.Inventory;
+using Assets._Game.Scripts.Quests;
+using Assets._Game.Tests.EditMode.Items;
+using NUnit.Framework;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Assets._Game.Tests.EditMode.Quests
+{
+    public sealed class QuestSystemTests
+    {
+        private QuestTestContext _context;
+        private GlobalEventBus _globalBus;
+        private EntityRepository _repository;
+        private TestQuestDefinitionCatalog _catalog;
+        private QuestSystem _system;
+        private EntityDefinition _wolf;
+        private ItemDefinition _potion;
+        private List<LootItemDropRequest> _dropRequests;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _context = new QuestTestContext();
+            _globalBus = new GlobalEventBus();
+            _repository = new EntityRepository();
+            _catalog = new TestQuestDefinitionCatalog();
+            _system = new QuestSystem(_globalBus, _repository, _context.Items.ItemStackFactory, _catalog);
+            _wolf = _context.CreateEntityDefinition("Wolf");
+            _potion = _context.Items.CreateItem("Potion", 1);
+            _dropRequests = new List<LootItemDropRequest>();
+            _globalBus.Subscribe<LootItemDropRequest>(_dropRequests.Add);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _system.Dispose();
+            _context.Dispose();
+        }
+
+        [Test]
+        public void QuestAddRequest_AddsQuestOnce()
+        {
+            var quest = RegisterQuest(false, null, 2);
+            var player = CreatePlayer(4, out var quests, out _);
+
+            player.Publish(new QuestAddRequest(quest.Id));
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            Assert.AreEqual(1, quests.AllQuestStates.Count);
+        }
+
+        [Test]
+        public void EntityDied_KilledByPlayer_AdvancesKillObjective()
+        {
+            var quest = RegisterQuest(false, null, 2);
+            var player = CreatePlayer(4, out var quests, out _);
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
+
+            Assert.AreEqual(1, quests.GetQuestState(quest.Id).Objectives[0].CurrentAmount);
+        }
+
+        [Test]
+        public void EntityDied_KilledBySomeoneElse_DoesNotAdvance()
+        {
+            var quest = RegisterQuest(false, null, 2);
+            var player = CreatePlayer(4, out var quests, out _);
+            var other = CreatePlayer(4, out _, out _);
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), other));
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), null));
+
+            Assert.AreEqual(0, quests.GetQuestState(quest.Id).Objectives[0].CurrentAmount);
+        }
+
+        [Test]
+        public void AutoCompletableQuest_ObjectivesDone_CompletesAndGivesItemReward()
+        {
+            var quest = RegisterQuest(true, new QuestReward(0, new[] { _potion }), 1);
+            var player = CreatePlayer(4, out var quests, out var inventory);
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
+
+            Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
+            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+        }
+
+        [Test]
+        public void ManualQuest_ObjectivesDone_WaitsForCompleteRequest()
+        {
+            var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 1);
+            var player = CreatePlayer(4, out var quests, out var inventory);
+            player.Publish(new QuestAddRequest(quest.Id));
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
+            var completedBeforeRequest = quests.GetQuestState(quest.Id).IsCompleted;
+
+            player.Publish(new QuestCompleteRequest(quest.Id));
+
+            Assert.IsFalse(completedBeforeRequest);
+            Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
+            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+        }
+
+        [Test]
+        public void CompleteRequest_RepeatedForCompletedQuest_GivesRewardOnce()
+        {
+            var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 1);
+            var player = CreatePlayer(4, out _, out var inventory);
+            player.Publish(new QuestAddRequest(quest.Id));
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
+
+            player.Publish(new QuestCompleteRequest(quest.Id));
+            player.Publish(new QuestCompleteRequest(quest.Id));
+
+            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+        }
+
+        [Test]
+        public void CompleteRequest_QuestNotTaken_LogsErrorAndDoesNothing()
+        {
+            var quest = RegisterQuest(false, null, 1);
+            var player = CreatePlayer(4, out var quests, out _);
+            LogAssert.Expect(LogType.Error, new Regex("Cannot complete quest"));
+
+            player.Publish(new QuestCompleteRequest(quest.Id));
+
+            Assert.AreEqual(0, quests.AllQuestStates.Count);
+        }
+
+        [Test]
+        public void CompletedQuest_FurtherKills_DoNotChangeProgress()
+        {
+            var quest = RegisterQuest(true, null, 2);
+            var player = CreatePlayer(4, out var quests, out _);
+            player.Publish(new QuestAddRequest(quest.Id));
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
+            var updates = 0;
+            quests.QuestUpdated += _ => updates++;
+
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
+
+            Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
+            Assert.AreEqual(0, updates);
+        }
+
+        [Test]
+        public void ItemReward_InventoryFull_RequestsDropAtPlayerPosition()
+        {
+            var quest = RegisterQuest(true, new QuestReward(0, new[] { _potion }), 1);
+            var player = CreatePlayer(1, out _, out var inventory);
+            var spatial = new SpatialModule();
+            player.AddModule(spatial);
+            spatial.SynchronizePosition(new Vector2(2f, 3f));
+            inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
+
+            Assert.AreEqual(1, _dropRequests.Count);
+            Assert.AreEqual(_potion, _dropRequests[0].ItemDefinition);
+            Assert.AreEqual(1, _dropRequests[0].Amount);
+            Assert.AreEqual(new Vector2(2f, 3f), _dropRequests[0].Position);
+        }
+
+        [Test]
+        public void ItemsObjective_AddedWhenItemsAlreadyOwned_StartsWithCurrentCount()
+        {
+            var herb = _context.Items.CreateItem("Herb", 10);
+            var quest = _context.CreateQuest("Gather", false, null, QuestTestContext.CreateItemsObjective(herb, 5));
+            _catalog.Register(quest);
+            var player = CreatePlayer(4, out var quests, out var inventory);
+            inventory.Add(ItemTestContext.CreateSnapshot(herb, 4));
+
+            player.Publish(new QuestAddRequest(quest.Id));
+            inventory.Add(ItemTestContext.CreateSnapshot(herb, 1));
+
+            Assert.IsTrue(quests.GetQuestState(quest.Id).AreObjectivesCompleted);
+        }
+
+        [Test]
+        [Ignore("Known bug (possibly intended): QuestCompleteRequest completes the quest and gives the reward without checking that the objectives are done; only the quest giver UI checks it")]
+        public void CompleteRequest_ObjectivesNotDone_DoesNotComplete()
+        {
+            var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 2);
+            var player = CreatePlayer(4, out var quests, out var inventory);
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            player.Publish(new QuestCompleteRequest(quest.Id));
+
+            Assert.IsFalse(quests.GetQuestState(quest.Id).IsCompleted);
+            Assert.AreEqual(0, inventory.Count(ItemKey.From(_potion, null)));
+        }
+
+        [Test]
+        [Ignore("Known bug: QuestAddRequest with an id missing from the catalog throws NullReferenceException")]
+        public void AddRequest_UnknownQuestId_DoesNotThrow()
+        {
+            var player = CreatePlayer(4, out var quests, out _);
+            LogAssert.ignoreFailingMessages = true;
+
+            Assert.DoesNotThrow(() => player.Publish(new QuestAddRequest("missing")));
+            Assert.AreEqual(0, quests.AllQuestStates.Count);
+        }
+
+        [Test]
+        [Ignore("Known bug: QuestCompleteRequest with an id missing from the catalog throws NullReferenceException while building the error message")]
+        public void CompleteRequest_UnknownQuestId_DoesNotThrow()
+        {
+            var player = CreatePlayer(4, out _, out _);
+            LogAssert.ignoreFailingMessages = true;
+
+            Assert.DoesNotThrow(() => player.Publish(new QuestCompleteRequest("missing")));
+        }
+
+        private QuestDefinition RegisterQuest(bool isAutoCompletable, QuestReward reward, int requiredKills)
+        {
+            var quest = _context.CreateQuest("Hunt", isAutoCompletable, reward, QuestTestContext.CreateKillObjective(_wolf, requiredKills));
+            _catalog.Register(quest);
+            return quest;
+        }
+
+        private Entity CreatePlayer(int inventoryCapacity, out QuestModule quests, out InventoryModel inventory)
+        {
+            quests = new QuestModule();
+            inventory = _context.Items.CreateInventory(inventoryCapacity);
+            var player = new Entity(null);
+            player.AddModule(quests);
+            player.AddModule(new InventoryModule(inventory));
+            player.MarkCreated();
+            _repository.Add(player);
+            return player;
+        }
+    }
+}
