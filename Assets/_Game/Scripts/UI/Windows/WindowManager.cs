@@ -5,7 +5,6 @@ using Assets._Game.Scripts.UI.Windows.Modal;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;

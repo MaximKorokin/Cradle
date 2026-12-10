@@ -27,22 +27,22 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 1349792509003825562
-      type: {class: AnimationOverrideTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Assembly-CSharp}
+      type: {class: AnimationOverrideTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <Triggers>k__BackingField: 1
         <AnimationOverrideProfile>k__BackingField: {fileID: 11400000, guid: 9c2bdab34e28153468a66b80755bc660, type: 2}
     - rid: 2859158637052690515
-      type: {class: EquippableTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Assembly-CSharp}
+      type: {class: EquippableTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <Slot>k__BackingField: 10
         <SecondarySlots>k__BackingField: 
     - rid: 3412048928327073883
-      type: {class: SpecialActionTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Assembly-CSharp}
+      type: {class: SpecialActionTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <Triggers>k__BackingField: 1
         <Kind>k__BackingField: 0
         <Action>k__BackingField: {fileID: 11400000, guid: 4583dee00a1835c4e91e5e7853d1127c, type: 2}
     - rid: 3564180343019798640
-      type: {class: PriceTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Assembly-CSharp}
+      type: {class: PriceTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <BasePrice>k__BackingField: 10000

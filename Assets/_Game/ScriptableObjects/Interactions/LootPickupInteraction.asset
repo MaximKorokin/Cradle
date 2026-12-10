@@ -18,5 +18,5 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 3412048792581832846
-      type: {class: InteractionDefinition/LootItemPickupStepData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Assembly-CSharp}
+      type: {class: InteractionDefinition/LootItemPickupStepData, ns: Assets._Game.Scripts.Entities.Interactions, asm: Game}
       data: 

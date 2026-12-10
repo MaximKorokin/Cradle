@@ -21,7 +21,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 3412048734163566674
-      type: {class: DespawnModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: DespawnModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         DespawnDelay: 30

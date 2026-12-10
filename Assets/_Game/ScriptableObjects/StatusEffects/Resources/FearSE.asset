@@ -28,7 +28,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 3412048660377108617
-      type: {class: FearControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Assembly-CSharp}
+      type: {class: FearControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Game}
       data:
         Duration: 1
         SpeedMultiplier: 2

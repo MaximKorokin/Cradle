@@ -24,27 +24,27 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 3412048633303400550
-      type: {class: FactionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: FactionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Faction: {fileID: 11400000, guid: fbaa0ad9ac3f70c4b81095f04e3a349c, type: 2}
     - rid: 3564180267895619758
-      type: {class: ControlModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: ControlModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         ControlProvider:
           rid: 3564180267895619759
     - rid: 3564180267895619759
-      type: {class: AiControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Assembly-CSharp}
+      type: {class: AiControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Game}
       data:
         <AiBehaviours>k__BackingField: 10
     - rid: 3564180477885808756
-      type: {class: StatsModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: StatsModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Stats: {fileID: 11400000, guid: 3a29b7bb73df0114a8eba5be22eccf60, type: 2}
     - rid: 3564180595475218516
-      type: {class: CraftingModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: CraftingModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         PromptText: Craft

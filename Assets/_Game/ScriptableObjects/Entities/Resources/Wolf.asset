@@ -30,42 +30,42 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 1349792692413661260
-      type: {class: StatsModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: StatsModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Stats: {fileID: 11400000, guid: b3fba593a273813468f5678debc9389b, type: 2}
     - rid: 1349792714110271691
-      type: {class: StatusEffectModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: StatusEffectModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
     - rid: 1349792944121708627
-      type: {class: ControlModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: ControlModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         ControlProvider:
           rid: 3412048594719473768
     - rid: 2155386242765160615
-      type: {class: LevelingModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: LevelingModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Level: 3
     - rid: 3412048594719473768
-      type: {class: AiControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Assembly-CSharp}
+      type: {class: AiControlProviderData, ns: Assets._Game.Scripts.Entities.Control, asm: Game}
       data:
         <AiBehaviours>k__BackingField: 5
     - rid: 3412048633303400550
-      type: {class: FactionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: FactionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Faction: {fileID: 11400000, guid: ab42b80c0a34ebe4397143adc4591be5, type: 2}
     - rid: 3412048734163566710
-      type: {class: DespawnModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: DespawnModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         DespawnDelay: 5
         Trigger: 1
     - rid: 3412048748974702677
-      type: {class: ActionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: ActionModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         SpecialActions:
@@ -73,19 +73,19 @@ MonoBehaviour:
           Action: {fileID: 11400000, guid: 652e0a937eccc3b4eaa020f529c4c65b, type: 2}
         Actions: []
     - rid: 3412048909577486425
-      type: {class: WanderBehaviourModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: WanderBehaviourModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         MinIdleTime: 3
         MaxIdleTime: 8
         WanderRadius: 3
     - rid: 3564180457264775318
-      type: {class: KillRewardModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: KillRewardModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
         Experience: 11
         LootTable: {fileID: 11400000, guid: 1c23f13fa1671864f8541337d71c4d2f, type: 2}
     - rid: 3564180544770801746
-      type: {class: CreatureModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Assembly-CSharp}
+      type: {class: CreatureModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
