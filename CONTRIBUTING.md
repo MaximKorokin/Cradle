@@ -1,0 +1,227 @@
+# Contributing
+
+Rules for code, commits, branches and pull requests in Cradle. The code rules describe what the existing code under `Assets/_Game/Scripts` already does; when in doubt, copy the style of the nearest existing file.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `Assets/_Game/Scripts` | All runtime code (single `Assembly-CSharp`, no asmdefs). |
+| `Assets/_Game/Editor` | Custom inspectors, property drawers, editor windows. |
+| `Assets/_Game/ScriptableObjects` | Definitions and configs (assets). |
+| `Assets/_Game/Prefabs`, `Scenes`, `Sprites`, `Animations` | Content. |
+| `Documentation` | Architecture notes, e.g. [WindowArchitecture.md](Documentation/WindowArchitecture.md). |
+
+Top-level script folders:
+
+| Folder | What goes there |
+|---|---|
+| `Entities` | `Entity`, entity definitions, modules (`Modules`), control/AI, interactions, stats, status effects, units, factions. |
+| `Infrastructure` | Lifetime scope and bootstrap (`Game`), systems (`Systems`), configs, persistence, pooling, querying, storage (catalogs/repositories), services, calculators. |
+| `Items` | Item definitions, stacks, traits, inventory, equipment, crafting, enchanting, loot, shop, commands. |
+| `Locations` | Location scenes, markers and the location lifetime scope (`Core`). |
+| `Quests` | Quest definitions, objectives, progress. |
+| `UI` | UI scope (`Core`), UI systems, windows, views, view controllers, data aggregators, data formatters, common widgets. |
+| `Shared` | Code with no feature ownership: extensions, utils, attributes, small Unity helpers, `SLog`. |
+
+## Code style
+
+The root `.editorconfig` encodes the formatting and naming rules below; Visual Studio and Rider apply it automatically.
+
+### Namespaces and usings
+
+- The namespace matches the folder path: `Assets/_Game/Scripts/Items/Crafting` → `namespace Assets._Game.Scripts.Items.Crafting`.
+- Block-scoped namespaces (`namespace X { ... }`), not file-scoped.
+- `using` directives go at the top of the file, outside the namespace, sorted alphabetically (so `Assets._Game...` comes before `System...`, `UnityEngine...`, `VContainer...`). Remove unused usings.
+- Editor scripts in `Assets/_Game/Editor` mostly have no namespace; `StatModifierDrawer` is the exception (`Game.Stats.Editor`).
+
+### Formatting
+
+- 4 spaces, no tabs. Allman braces (opening brace on its own line) for types, members and blocks.
+- Files are UTF-8 with BOM and CRLF in the working copy (git stores LF via `* text=auto`).
+- One blank line between members; group fields at the top, then properties, constructor, public methods, private methods.
+- Long constructor or method signatures put each parameter on its own line, with the base call on the last line:
+
+```csharp
+public LevelingSystem(
+    IGlobalEventBus globalEventBus,
+    EntityRepository repository,
+    LevelingConfig levelingConfig) : base(globalEventBus, repository)
+```
+
+- `var` when the type is obvious from the right side; explicit type for `for (int i = 0; ...)` counters and where it helps reading.
+- Target-typed `new()` for field initializers: `private readonly List<IDisposable> _subscriptions = new();`
+- Prefer `for` loops over `foreach`/LINQ in per-frame code (systems, `Tick`). LINQ is fine in setup code, UI data aggregation and editor code.
+- Comments are rare and explain *why*, not *what*. No `#region`. XML docs only on non-obvious public APIs.
+
+### Braces
+
+- `if`, `else`, `for`, `foreach` and `while` always use braces on their own lines, even for a single statement and for guard exits:
+
+```csharp
+if (!entity.TryGetModule<InventoryModule>(out var inventoryModule))
+{
+    return;
+}
+```
+
+- Methods always have a block body, even when they hold one line; no expression-bodied (`=>`) methods:
+
+```csharp
+public void Print()
+{
+    SLog.Log(123);
+}
+```
+
+- Expression bodies (`=>`) stay allowed for read-only properties and lambdas: `public bool IsBound => Id != null;`
+- Existing code still has one-line `if`s and `=>` methods; convert them when touching the code.
+
+### Naming
+
+| Element | Style | Example |
+|---|---|---|
+| Types, methods, properties, events, enum values | PascalCase | `InventoryModule`, `TryGetModule`, `IsCreated` |
+| Interfaces | `I` + PascalCase | `IEntityModule`, `IGlobalEventBus` |
+| Private and private serialized fields | `_camelCase` | `_levelingConfig`, `_statTemplate` |
+| Protected fields (incl. `protected readonly`) | PascalCase | `GlobalEventBus`, `EntityRepository` |
+| Public fields (data classes, definitions, event structs) | PascalCase | `public int SlotsAmount;` |
+| Constants and `static readonly` fields | PascalCase | `private const float StopDistance = 0.1f;` |
+| Parameters, locals | camelCase | `entityDefinition`, `resultingExperience` |
+| C# events | Past tense or `...Requested`, no `On` prefix | `Changed`, `LevelChanged`, `AmountSelected` |
+| Event handlers | `On` + event name | `OnInventorySlotChanged`, `OnAddExperienceRequested` |
+| Abstract base classes | `...Base` suffix | `SystemBase`, `EntityModuleBase`, `UIViewBase<T>` |
+
+Choosing names:
+
+- Methods start with a verb followed by a clear object: `GetItems`, `ApplyDamage`, `TryGetModule`; not `Get`, `Items` or `Process`.
+- Variables, fields and parameters say what they hold: `activeItems`, `targetLevelingModule`; not `active`, `list` or `tmp`. Short names are fine only for loop counters (`i`) and lambda parameters.
+
+Role suffixes used across the project:
+
+| Suffix | Meaning |
+|---|---|
+| `...Definition` | Authored data (ScriptableObject or `[Serializable]` class), e.g. `EntityDefinition`, `InventoryModuleDefinition`. |
+| `...Config` | Global tuning ScriptableObject under `Configs`, e.g. `LevelingConfig`. |
+| `...Catalog` | Lookup of definitions by id, e.g. `ItemDefinitionCatalog`. |
+| `...Repository` | Runtime collection of live objects, e.g. `EntityRepository`. |
+| `...Module` / `...ModuleFactory` | Entity module and the factory that builds it from its definition. |
+| `...System` | Game logic over entities or global events. `...UISystem` for UI systems. |
+| `...Service`, `...Provider`, `...Factory`, `...Calculator` | Injected helpers with the obvious role. |
+| `...Model` | Runtime state object, e.g. `InventoryModel`. |
+| `...Window`, `...View`, `...Widget` | UI MonoBehaviours. |
+| `...WindowController`, `...ViewController` | UI controllers. |
+| `...ViewData` / `I...ViewData` | UI data aggregators and their interfaces. |
+| `...Formatter` | Turns domain data into UI text. |
+| `...Extensions`, `...Utils` | Static helpers in `Shared`. |
+
+### Classes and members
+
+- Mark classes `sealed` unless they are meant to be inherited.
+- Always write the access modifier (`private` included) on members.
+- Immutable injected dependencies are `private readonly` fields assigned in the constructor.
+- Properties with outside reads and inside writes use `{ get; private set; }`.
+- Avoid local functions. Use a private method instead, unless the local function is really needed, e.g. it captures local state as a closure (like the `Bind` functions in `EntitySystemBase`).
+- Small related types live in the same file as the main type: a module file holds the module, its entity events and its factory; a window controller file holds its arguments struct.
+
+### Unity specifics
+
+- Serialized fields are `private` with `[SerializeField]` on its own line above the field:
+
+```csharp
+[SerializeField]
+private RectTransform _statsParent;
+```
+
+- Serialized auto-properties use `[field: SerializeField]` with `{ get; private set; }`.
+- Plain public fields are fine on definition/data classes (`EntityModuleDefinition` subclasses, simple ScriptableObjects).
+- Types used with `[SerializeReference]` must be `[Serializable]`.
+- Unity messages (`Awake`, `OnEnable`, ...) are `private`, or `protected virtual`/`protected override` in base classes.
+- Asset menus: `[CreateAssetMenu(menuName = "Definitions/...")]` for definitions, `"Configs/..."` for configs.
+- Do not use `FindObjectOfType`-style lookups or static singletons; get references through DI or serialized fields. The one exception is `UIViewRenderUISystem`, which collects the scene's existing views once with `FindObjectsByType` at startup.
+
+### Logging and errors
+
+- Log through `SLog` (`SLog.Error`, `SLog.Warn`, `SLog.Info`, `SLog.Exception`), not `Debug.Log`.
+- Throw `InvalidOperationException` (or a more specific exception) for broken setup that must not continue, e.g. a missing reference in a lifetime scope.
+
+## Architecture
+
+### Dependency injection (VContainer)
+
+- Three lifetime scopes:
+  - `GameLifetimeScope` (Bootstrap scene): configs, global services, systems, entity/item/save features.
+  - `UILifetimeScope` (UIRoot scene): UI systems, windows, view controllers, data aggregators, formatters.
+  - `LocationLifetimeScope` (each location scene): location definition, markers and location systems.
+- Registrations are grouped into private `Register...(IContainerBuilder builder)` methods per feature (`RegisterSystems`, `RegisterItemFeature`, ...). Add new registrations to the matching group.
+- Services and systems are `Lifetime.Singleton`. Use `.AsImplementedInterfaces().AsSelf()` when the type is resolved both ways; systems use `.AsImplementedInterfaces()` only.
+- Plain C# classes get dependencies through the constructor. MonoBehaviours use a private `[Inject] private void Construct(...)` method.
+- Entry points (`GameBootstrap`, `SystemRunner`, `UIBootstrap`) are registered with `RegisterEntryPoint`.
+
+### Entities and modules
+
+- An `Entity` is a container of modules. `EntityDefinition` (ScriptableObject) lists `EntityModuleDefinition`s (`[SerializeReference]`).
+- Each module is an `EntityModuleBase` subclass holding the entity's state for one concern and publishing entity events (`Publish(new XChangedEvent(...))`).
+- Each module has an `IEntityModuleFactory` that builds it from its definition and returns `null` when the definition has no such module. Factories that save state also implement `IEntityModulePersistance` (`Apply`/`Save` to `EntitySave`).
+- Adding a module: definition class in `EntityDefinition.cs`, module + events + factory in `Entities/Modules/XModule.cs`, factory registration in `GameLifetimeScope.RegisterEntityModuleFactories`.
+
+### Systems
+
+- Game logic lives in systems, not in modules or MonoBehaviours. Systems are `sealed` and derive from `SystemBase` (global events only) or `EntitySystemBase` (entities matching an `EntityQuery`).
+- Subscribe through the base helpers, which dispose subscriptions automatically: `TrackGlobalEvent<T>`, `TrackEntityEvent<T>`, `TrackEntityAdded`, `TrackEntityCreatedEvent`.
+- Per-frame work implements `ITickSystem`, `ILateTickSystem`, `IFixedTickSystem` or `IStartSystem`; `SystemRunner` dispatches them. `Update` in MonoBehaviours is only for view-side work (visuals, UI layout, movement components), not for game logic.
+- Register every system in `GameLifetimeScope.RegisterSystems` (UI systems are picked up from the UI systems root; location systems go in `LocationLifetimeScope`).
+
+### Events
+
+- Global events implement `IGlobalEvent` and go through `IGlobalEventBus`; entity events implement `IEntityEvent` and go through the entity.
+- Events are `public readonly struct`s declared next to the system or module that owns them.
+- Naming: something that happened is `...Event` in past tense (`DamageAppliedEvent`, `EntitySpawnedEvent`); a command asking a system to act is `...Request` (`SpawnEntityRequest`, `WindowOpenRequest`).
+- Systems talk to each other through events, not direct references.
+
+### UI
+
+- Follows [WindowArchitecture.md](Documentation/WindowArchitecture.md): window → window controller → view controller → view, with a data aggregator (`...ViewData`) providing view data.
+- Window controllers are marked with `[Window(WindowId.X, ...)]` and registered automatically; views, view controllers and data aggregators are registered in `UILifetimeScope`.
+- Windows are opened by publishing `WindowOpenRequest`/`WindowToggleRequest`, never by referencing the window directly.
+
+### Data and persistence
+
+- Authored content is ScriptableObjects derived from `GuidScriptableObject` and looked up by id through catalogs.
+- UI and other long-lived consumers reference runtime entities by `EntryRef` (usually `IReadOnlyObservableData<EntryRef>`), not by holding the `Entity`.
+- Global tuning values go into a `...Config` and are exposed through `ConfigReferences`.
+- Saved data goes through `SaveService`; custom data types need an `IDataCodec`.
+
+## Git
+
+### Branches
+
+- `master` is protected. All work goes through a branch and a pull request.
+- Branch names: `feature/<topic>`, `fix/<topic>`, `refactor/<topic>`, `upgrade/<topic>`, `docs/<topic>`. Use short kebab-case topics, e.g. `upgrade/unity-6.7`, `refactor/remove-corescripts`.
+- One task per branch. Delete the branch after merge.
+
+### Commits
+
+- Subject: imperative mood, capitalized, no trailing period, about 70 characters at most.
+- Optional body after a blank line: one sentence or 2–3 short bullets with only the essentials.
+- One logical change per commit. Commit `.meta` files together with their assets; never commit `Library`, `Logs`, `obj`, `UserSettings` or builds.
+- Reserialization by Unity (settings, metas) goes into its own commit.
+- No mentions of AI tools: no AI attribution or co-author trailers in commits, and no AI mentions in branch names, pull requests, code comments or docs.
+
+```
+Remove CoreScripts folder
+
+- Move CooldownCounter to Shared and SafeAreaLimiter to UI/Common
+- Move used enumerable helpers to EnumerableExtensions
+- Delete unused classes
+```
+
+```
+Update project settings reserialized by Unity 6.7
+```
+
+### Pull requests
+
+- Open a PR from the branch into `master` and fill in the template.
+- The project owner reviews and merges. Merge method: squash, so `master` gets one commit per task; the squash commit follows the commit format above.
+- Before requesting review: the project compiles in the editor without new errors or warnings, and the changed scenes/prefabs were opened and checked.
