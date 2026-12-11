@@ -82,7 +82,6 @@ namespace Assets._Game.Scripts.Items.Inventory
         public int Add(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            // A definition with no stack size can never be stored
             if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
             {
                 return 0;
@@ -141,7 +140,6 @@ namespace Assets._Game.Scripts.Items.Inventory
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
             if (!IsValidSlot(slot)) return 0;
-            // A definition with no stack size can never be stored
             if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
             {
                 return 0;
@@ -253,7 +251,6 @@ namespace Assets._Game.Scripts.Items.Inventory
         public int PreviewAdd(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            // A definition with no stack size can never be stored
             if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
             {
                 return 0;
@@ -302,7 +299,6 @@ namespace Assets._Game.Scripts.Items.Inventory
         public int PreviewAddToSlot(InventorySlot slot, ItemStackSnapshot snapshot)
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            // A definition with no stack size can never be stored
             if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
             {
                 return 0;
