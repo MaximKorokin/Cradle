@@ -63,7 +63,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: Add puts the whole amount into one slot, ignoring MaxAmount")]
         public void Add_AmountAboveMaxAmount_DoesNotExceedMaxAmountPerSlot()
         {
             var shop = _context.CreateShop();
@@ -161,7 +160,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: AddToSlot throws ArgumentOutOfRangeException for a negative slot")]
         public void AddToSlot_NegativeIndex_AddsNothing()
         {
             var shop = _context.CreateShop();
@@ -173,7 +171,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: PreviewAddToSlot accepts a negative slot that AddToSlot cannot use")]
         public void PreviewAddToSlot_NegativeIndex_ReturnsZero()
         {
             var shop = _context.CreateShop();
@@ -268,7 +265,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: RemoveFromSlot raises SlotChanged twice for the removed index")]
         public void SlotChanged_RemoveLastUnitFromSlot_IsRaisedOncePerSlot()
         {
             var shop = _context.CreateShop();
@@ -283,7 +279,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: Remove raises SlotChanged twice for the removed index")]
         public void SlotChanged_RemoveByKeyEmptiesSlot_IsRaisedOncePerSlot()
         {
             var shop = _context.CreateShop();
