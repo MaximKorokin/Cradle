@@ -40,7 +40,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void Tick(float delta)
         {
-            // One shared tick rate for all entities, so check it once per frame
             if (!_tickCooldownCounter.TryReset())
             {
                 return;

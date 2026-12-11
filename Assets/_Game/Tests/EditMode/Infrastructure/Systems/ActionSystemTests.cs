@@ -88,7 +88,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             _restrictions.Add(RestrictionState.Stunned);
 
-            // Same as any other interrupt: a started channel counts as used
             Assert.IsNull(_actions.ActiveAction);
             Assert.IsFalse(_actions.IsChanneling);
             CollectionAssert.AreEqual(new[] { action }, completed);
