@@ -100,6 +100,13 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
             var questState = entity.GetModule<QuestModule>().GetQuestState(e.QuestDefinitionId);
 
+            // The quest giver UI checks this too, but the request must not bypass it
+            if (!questState.AreObjectivesCompleted)
+            {
+                SLog.Warn($"Cannot complete quest {e.QuestDefinitionId} because its objectives are not done");
+                return;
+            }
+
             questState.SetCompleted(true);
         }
 

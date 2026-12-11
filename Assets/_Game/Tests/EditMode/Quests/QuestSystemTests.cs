@@ -191,7 +191,6 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        [Ignore("Known bug (possibly intended): QuestCompleteRequest completes the quest and gives the reward without checking that the objectives are done; only the quest giver UI checks it")]
         public void CompleteRequest_ObjectivesNotDone_DoesNotComplete()
         {
             var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 2);
