@@ -91,7 +91,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
         }
 
         [Test]
-        [Ignore("Known bug: CanCraft checks space for the result before the ingredients are removed, so a full inventory cannot craft even when consuming the ingredients frees a slot")]
         public void CanCraft_FullInventoryWhereIngredientsFreeTheSlot_ReturnsTrue()
         {
             var recipe = CreateRecipe(_plank, 1, (_wood, 2));
@@ -181,13 +180,23 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
         }
 
         [Test]
-        [Ignore("Known bug: CalculateMaxCraftable counts space before the ingredients are removed, so a full inventory reports 0 even when consuming the ingredients frees a slot")]
         public void CalculateMaxCraftable_FullInventoryWhereIngredientsFreeTheSlot_ReturnsOne()
         {
             var recipe = CreateRecipe(_plank, 1, (_wood, 2));
             var inventory = CreateInventory(1, (_wood, 2));
 
             Assert.AreEqual(1, _service.CalculateMaxCraftable(recipe, inventory));
+        }
+
+        [Test]
+        public void CalculateMaxCraftable_OnlyUsingWholeStackFreesSlot_ReturnsThatCount()
+        {
+            var recipe = CreateRecipe(_plank, 1, (_wood, 2));
+            var inventory = CreateInventory(1, (_wood, 4));
+
+            // One craft leaves 2 wood in the only slot; two crafts empty it
+            Assert.IsFalse(_service.CanCraft(recipe, 1, inventory));
+            Assert.AreEqual(2, _service.CalculateMaxCraftable(recipe, inventory));
         }
 
         [Test]

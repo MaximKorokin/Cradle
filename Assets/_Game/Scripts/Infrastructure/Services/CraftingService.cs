@@ -29,10 +29,12 @@ namespace Assets._Game.Scripts.Infrastructure.Services
                 }
             }
 
-            // Check if there's enough space for the result
+            // Check space for the result after the ingredients are gone, as Craft does it in that order
+            var simulated = CopyInventory(inventoryModel);
+            RemoveIngredients(recipe, craftCount, simulated);
             var totalResultAmount = recipe.Result.Amount * craftCount;
             var resultSnapshot = _itemStackFactory.Create(recipe.Result.ItemDefinition.Id, totalResultAmount).Snapshot;
-            var canAddAmount = inventoryModel.PreviewAdd(resultSnapshot);
+            var canAddAmount = simulated.PreviewAdd(resultSnapshot);
 
             if (canAddAmount < totalResultAmount)
             {
@@ -66,47 +68,41 @@ namespace Assets._Game.Scripts.Infrastructure.Services
                 maxCraftable = System.Math.Min(maxCraftable, possibleCrafts);
             }
 
-            // Check inventory space constraint
-            // We need to check how many times we can add the result to the inventory
-            var spaceBasedMax = CalculateMaxCraftableBySpace(recipe, inventoryModel);
-            maxCraftable = System.Math.Min(maxCraftable, spaceBasedMax);
-
-            return maxCraftable;
-        }
-
-        private int CalculateMaxCraftableBySpace(CraftingRecipeDefinition recipe, InventoryModel inventoryModule)
-        {
-            var resultItem = recipe.Result.ItemDefinition;
-            var resultAmountPerCraft = recipe.Result.Amount;
-            var maxStackSize = resultItem.MaxAmount;
-            var resultKey = ItemKey.From(resultItem, null);
-
-            // Calculate space in existing stacks of the same item
-            int spaceInExistingStacks = 0;
-            int emptySlots = 0;
-
-            foreach (var (_, snapshot) in inventoryModule.Enumerate())
+            // Consumed ingredients can free space, and more crafts may free more of it,
+            // so look for the largest count that fits instead of using a space formula
+            for (int count = maxCraftable; count > 0; count--)
             {
-                if (snapshot == null)
+                if (CanCraft(recipe, count, inventoryModel))
                 {
-                    emptySlots++;
-                }
-                else if (snapshot.Value.Key.Equals(resultKey))
-                {
-                    // Calculate available space in this stack
-                    int currentAmount = snapshot.Value.Amount;
-                    int availableSpace = maxStackSize - currentAmount;
-                    spaceInExistingStacks += availableSpace;
+                    return count;
                 }
             }
 
-            // Total space = space in existing stacks + space in empty slots
-            int totalAvailableSpace = spaceInExistingStacks + (emptySlots * maxStackSize);
+            return 0;
+        }
 
-            // Calculate how many times we can craft based on available space
-            int maxCraftsBySpace = totalAvailableSpace / resultAmountPerCraft;
+        private static void RemoveIngredients(CraftingRecipeDefinition recipe, int craftCount, InventoryModel inventoryModel)
+        {
+            foreach (var ingredient in recipe.Ingredients)
+            {
+                var key = ItemKey.From(ingredient.Item, null);
+                var totalToRemove = ingredient.Amount * craftCount;
+                inventoryModel.Remove(key, totalToRemove);
+            }
+        }
 
-            return maxCraftsBySpace;
+        private InventoryModel CopyInventory(InventoryModel source)
+        {
+            var copy = new InventoryModel(source.Capacity, _itemStackFactory);
+            foreach (var (slot, snapshot) in source.Enumerate())
+            {
+                if (snapshot != null)
+                {
+                    copy.AddToSlot(slot, snapshot.Value);
+                }
+            }
+
+            return copy;
         }
 
         public void Craft(CraftingRecipeDefinition recipe, int craftCount, InventoryModel inventoryModel)
@@ -117,13 +113,7 @@ namespace Assets._Game.Scripts.Infrastructure.Services
             if (!CanCraft(recipe, craftCount, inventoryModel))
                 return;
 
-            // Remove ingredients
-            foreach (var ingredient in recipe.Ingredients)
-            {
-                var key = ItemKey.From(ingredient.Item, null);
-                var totalToRemove = ingredient.Amount * craftCount;
-                inventoryModel.Remove(key, totalToRemove);
-            }
+            RemoveIngredients(recipe, craftCount, inventoryModel);
 
             // Add result
             var totalResultAmount = recipe.Result.Amount * craftCount;
