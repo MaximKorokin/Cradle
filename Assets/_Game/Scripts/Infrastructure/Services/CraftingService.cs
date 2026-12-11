@@ -41,11 +41,6 @@ namespace Assets._Game.Scripts.Infrastructure.Services
                 return 0;
             }
 
-            if (recipe.Ingredients.Length == 0)
-            {
-                return maxCount;
-            }
-
             var upperBound = System.Math.Min(GetMaxCraftsByIngredients(recipe, inventoryModel), maxCount);
             if (upperBound <= 0)
             {

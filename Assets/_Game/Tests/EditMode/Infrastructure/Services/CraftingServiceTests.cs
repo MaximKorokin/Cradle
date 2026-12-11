@@ -213,6 +213,16 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
         }
 
         [Test]
+        public void CalculateMaxCraftable_NoIngredientsFullInventory_ReturnsZero()
+        {
+            var recipe = CreateRecipe(_plank, 1);
+            var inventory = CreateInventory(1, (_wood, 1));
+
+            Assert.AreEqual(0, _service.CalculateMaxCraftable(recipe, inventory));
+            Assert.IsFalse(_service.CanCraftAny(recipe, inventory));
+        }
+
+        [Test]
         public void CalculateMaxCraftable_ResultMatchesCanCraftBoundary()
         {
             var recipe = CreateRecipe(_plank, 2, (_wood, 1));
