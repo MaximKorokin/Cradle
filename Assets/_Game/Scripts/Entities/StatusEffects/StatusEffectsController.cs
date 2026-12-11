@@ -45,6 +45,8 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
                 RemoveStatusEffect(statusEffectDefinition);
             }
 
+            RemoveSameControlKind(statusEffectDefinition);
+
             if (stack.Count >= maxAmount)
             {
                 RemoveStatusEffect(stack[0].Definition);
@@ -119,6 +121,24 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
                 {
                     RemoveStatusEffect(statusEffect.Definition);
                 }
+            }
+        }
+
+        // Only one effect of each control kind (e.g. one stun) can be active: the new one replaces the old
+        private void RemoveSameControlKind(StatusEffectDefinition statusEffectDefinition)
+        {
+            var controlKind = statusEffectDefinition.ControlProvider?.GetType();
+            if (controlKind == null)
+            {
+                return;
+            }
+
+            var sameKind = GetStatusEffects()
+                .Where(statusEffect => statusEffect.Definition.ControlProvider?.GetType() == controlKind)
+                .ToArray();
+            foreach (var statusEffect in sameKind)
+            {
+                RemoveStatusEffect(statusEffect.Definition);
             }
         }
 
