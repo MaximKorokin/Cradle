@@ -142,7 +142,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        [Ignore("Known bug: ResetGameSave always wipes Save_0 instead of the loaded slot")]
         public void ResetGameSave_OtherSlotLoaded_WipesLoadedSlot()
         {
             StoreSave("slot", withWindow: true);
@@ -155,7 +154,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        [Ignore("Known bug: ResetGameSave keeps the loaded save in memory, so the next flush writes the old progress back")]
         public void ResetGameSave_ThenFlush_DoesNotRestoreOldSave()
         {
             StoreSave(DefaultSlot, withWindow: true);
