@@ -167,27 +167,6 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
-        public void CreateRuntime_DuplicateEntries_KeepsAllSlotsOrReportsError()
-        {
-            var errors = new List<string>();
-            void OnLog(string message, string stackTrace, LogType type)
-            {
-                if (type == LogType.Error)
-                {
-                    errors.Add(message);
-                }
-            }
-            LogAssert.ignoreFailingMessages = true;
-            Application.logMessageReceived += OnLog;
-
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 0f), Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
-            var available = runtime.GetAvailableSpawnsAmount(_wolf.Id);
-
-            Application.logMessageReceived -= OnLog;
-            Assert.IsTrue(available == 3 || errors.Count > 0, $"Available spawns: {available}, errors: {errors.Count}");
-        }
-
-        [Test]
         public void CreateRuntime_DuplicateEntries_ListsDefinitionOnceWithAllSlots()
         {
             var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 0f), Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
