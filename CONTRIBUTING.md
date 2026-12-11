@@ -170,6 +170,7 @@ private RectTransform _statsParent;
 
 - Game logic lives in systems, not in modules or MonoBehaviours. Systems are `sealed` and derive from `SystemBase` (global events only) or `EntitySystemBase` (entities matching an `EntityQuery`).
 - Subscribe through the base helpers, which dispose subscriptions automatically: `TrackGlobalEvent<T>`, `TrackEntityEvent<T>`, `TrackEntityAdded`, `TrackEntityCreatedEvent`.
+- Event handlers in systems are instance methods, never `static`, even when they use no instance data. Ignore "can be made static" suggestions for them.
 - Per-frame work implements `ITickSystem`, `ILateTickSystem`, `IFixedTickSystem` or `IStartSystem`; `SystemRunner` dispatches them. `Update` in MonoBehaviours is only for view-side work (visuals, UI layout, movement components), not for game logic.
 - Register every system in `GameLifetimeScope.RegisterSystems` (UI systems are picked up from the UI systems root; location systems go in `LocationLifetimeScope`).
 
