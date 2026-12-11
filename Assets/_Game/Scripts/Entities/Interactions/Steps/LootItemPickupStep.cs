@@ -28,7 +28,6 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
 
             var lootItemModule = context.Target.GetModule<LootItemModule>();
             var inventory = context.Source.GetModule<InventoryModule>().Inventory;
-            // Dropped items keep their instance data (e.g. enchant level); loot from tables gets defaults
             var item = lootItemModule.InstanceData != null
                 ? _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.InstanceData, lootItemModule.Amount)
                 : _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.Amount);
