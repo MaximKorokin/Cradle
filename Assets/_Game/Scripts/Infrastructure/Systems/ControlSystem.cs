@@ -34,25 +34,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             TrackEntityCreatedEvent(OnEntityCreated, false);
         }
 
-        private void OnEntityCreated(Entity entity)
-        {
-            if (!EntityQuery.Match(entity)) return;
-
-            entity.SubscribeOnce<EntityViewBoundEvent>(e =>
-            {
-                if (entity.TryGetModule<WanderBehaviourModule>(out var wanderModule))
-                    wanderModule.AnchorPoint = entity.GetModule<SpatialModule>().Position;
-            });
-
-            if (entity.TryGetModule<StatusEffectModule>(out var statusEffectModule))
-            {
-                foreach (var statusEffect in statusEffectModule.StatusEffects.GetStatusEffects())
-                {
-                    OnStatusEffectChanged(entity, new StatusEffectChangedEvent(new() { Kind = StatusEffectChangeKind.Added, StatusEffect = statusEffect }));
-                }
-            }
-        }
-
         public void Tick(float delta)
         {
             IterateMatchingEntities(entity => TickEntity(entity, delta));
@@ -62,9 +43,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             var controlModule = entity.GetModule<ControlModule>();
 
-            for (int i = 0; i < controlModule.Providers.Count; i++)
+            // Iterate backwards so removing a provider does not skip the next one
+            for (int i = controlModule.Providers.Count - 1; i >= 0; i--)
             {
-                if (!controlModule.Providers[i].IsPersisted)
+                if (!controlModule.Providers[i].IsAlive)
                 {
                     controlModule.RemoveProvider(controlModule.Providers[i]);
                 }
@@ -81,7 +63,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             for (int i = 0; i < controlModule.UniqueControlProviders.Length; i++)
             {
-                if (controlModule.UniqueControlProviders[i] == null) break;
+                if (controlModule.UniqueControlProviders[i] == null)
+                {
+                    break;
+                }
 
                 controlModule.UniqueControlProviders[i].Tick(delta);
             }
@@ -90,13 +75,20 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private static IControlProvider SelectBestControlProvider(ControlModule controlModule, ControlMask mask)
         {
             IControlProvider best = null;
-            int bestPriority = int.MinValue;
+            var bestPriority = int.MinValue;
 
             for (int i = 0; i < controlModule.Providers.Count; i++)
             {
                 var provider = controlModule.Providers[i];
-                if (!provider.IsPersisted) continue;
-                if ((provider.Mask & mask) == 0) continue;
+                if (!provider.IsAlive)
+                {
+                    continue;
+                }
+
+                if ((provider.Mask & mask) == 0)
+                {
+                    continue;
+                }
 
                 var priority = (int)provider.Priority;
                 if (priority > bestPriority || priority == bestPriority)
@@ -107,6 +99,30 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
 
             return best;
+        }
+
+        private void OnEntityCreated(Entity entity)
+        {
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
+
+            entity.SubscribeOnce<EntityViewBoundEvent>(e =>
+            {
+                if (entity.TryGetModule<WanderBehaviourModule>(out var wanderModule))
+                {
+                    wanderModule.AnchorPoint = entity.GetModule<SpatialModule>().Position;
+                }
+            });
+
+            if (entity.TryGetModule<StatusEffectModule>(out var statusEffectModule))
+            {
+                foreach (var statusEffect in statusEffectModule.StatusEffects.GetStatusEffects())
+                {
+                    OnStatusEffectChanged(entity, new StatusEffectChangedEvent(new() { Kind = StatusEffectChangeKind.Added, StatusEffect = statusEffect }));
+                }
+            }
         }
 
         private void OnRestrictionStateChanged(Entity entity, RestrictionStateChangedEvent e)
@@ -124,7 +140,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnStatusEffectChanged(Entity entity, StatusEffectChangedEvent e)
         {
-            if (!entity.TryGetModule<ControlModule>(out var controlModule)) return;
+            if (!entity.TryGetModule<ControlModule>(out var controlModule))
+            {
+                return;
+            }
 
             if (e.Kind == StatusEffectChangeKind.Added && e.StatusEffect.Definition.ControlProvider != null)
             {
@@ -140,15 +159,17 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest request)
         {
-            ResetControl(entity);
+            ResetControl(entity, true, false, true);
         }
 
-        private static void OnEntityAiToggleRequested(Entity entity, EntityAiToggleRequest request)
+        private void OnEntityAiToggleRequested(Entity entity, EntityAiToggleRequest request)
         {
-            ResetControl(entity);
+            ResetControl(entity, true, false, false);
 
             if (!entity.TryGetModule<ControlModule>(out var controlModule))
+            {
                 return;
+            }
 
             foreach (var provider in controlModule.Providers)
             {
@@ -160,13 +181,21 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private static void ResetControl(Entity entity)
+        private static void ResetControl(
+            Entity entity,
+            bool resetIntents = true,
+            bool resetKeyedProviders = true,
+            bool resetUnkeyedProviders = true)
         {
-            if (entity.TryGetModule<IntentModule>(out var intentModule))
+            if (resetIntents && entity.TryGetModule<IntentModule>(out var intentModule))
+            {
                 intentModule.ClearIntents();
+            }
 
             if (entity.TryGetModule<ControlModule>(out var controlModule))
-                controlModule.ResetProviders();
+            {
+                controlModule.ResetProviders(resetKeyedProviders, resetUnkeyedProviders);
+            }
         }
     }
 

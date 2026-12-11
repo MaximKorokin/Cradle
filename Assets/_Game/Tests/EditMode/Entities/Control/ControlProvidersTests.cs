@@ -46,11 +46,11 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
             _control.AddProvider(stun);
 
             stun.Tick(0.5f);
-            var persistedMidway = stun.IsPersisted;
+            var persistedMidway = stun.IsAlive;
             stun.Tick(0.5f);
 
             Assert.IsTrue(persistedMidway);
-            Assert.IsFalse(stun.IsPersisted);
+            Assert.IsFalse(stun.IsAlive);
             Assert.IsFalse(_restrictions.Has(RestrictionState.Stunned));
         }
 
@@ -121,6 +121,18 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
+        public void RemoveProvider_KeyedProviderRemovedDirectly_ForgetsKey()
+        {
+            var stun = new StunControlProvider(1f);
+            _control.SetProvider("stun", stun);
+
+            _control.RemoveProvider(stun);
+            var removedByKey = _control.RemoveProvider("stun");
+
+            Assert.IsFalse(removedByKey);
+        }
+
+        [Test]
         public void RemoveProvider_UnknownKey_ReturnsFalse()
         {
             var removed = _control.RemoveProvider("missing");
@@ -129,7 +141,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
-        [Ignore("Known bug: Reset (on death, despawn or reposition) zeroes the timer without OnComplete, so the provider is dropped and the entity stays Stunned forever")]
         public void StunReset_WhileActive_ReleasesStunOrKeepsProvider()
         {
             var stun = new StunControlProvider(5f);
@@ -138,11 +149,10 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
             _control.ResetProviders();
 
             // Either the restriction is released now or the provider stays to release it later.
-            Assert.IsTrue(!_restrictions.Has(RestrictionState.Stunned) || stun.IsPersisted);
+            Assert.IsTrue(!_restrictions.Has(RestrictionState.Stunned) || stun.IsAlive);
         }
 
         [Test]
-        [Ignore("Known bug: Reset (on death, despawn or reposition) zeroes the timer without OnComplete, so the provider is dropped and the entity stays Feared forever")]
         public void FearReset_WhileActive_ReleasesFearOrKeepsProvider()
         {
             var fear = new FearControlProvider(5f, 1f);
@@ -151,11 +161,10 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
             _control.ResetProviders();
 
             // Either the restriction is released now or the provider stays to release it later.
-            Assert.IsTrue(!_restrictions.Has(RestrictionState.Feared) || fear.IsPersisted);
+            Assert.IsTrue(!_restrictions.Has(RestrictionState.Feared) || fear.IsAlive);
         }
 
         [Test]
-        [Ignore("Known bug: removing a stun provider early (status effect removed) drops it without OnComplete, so the entity stays Stunned")]
         public void RemoveProvider_ActiveStun_ReleasesStunOrKeepsProvider()
         {
             var stun = new StunControlProvider(5f);
@@ -168,7 +177,19 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
-        [Ignore("Known bug: removing a fear provider early (status effect removed) drops it without OnComplete, so the entity stays Feared")]
+        public void RemoveProvider_OneOfTwoStunsThenTick_KeepsOtherStun()
+        {
+            var first = new StunControlProvider(5f);
+            _control.SetProvider("first", first);
+            _control.SetProvider("second", new StunControlProvider(5f));
+
+            _control.RemoveProvider("first");
+            first.Tick(10f);
+
+            Assert.IsTrue(_restrictions.Has(RestrictionState.Stunned));
+        }
+
+        [Test]
         public void RemoveProvider_ActiveFear_ReleasesFearOrKeepsProvider()
         {
             var fear = new FearControlProvider(5f, 1f);

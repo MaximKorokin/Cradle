@@ -40,7 +40,7 @@ The root `.editorconfig` encodes the formatting and naming rules below; Visual S
 
 - 4 spaces, no tabs. Allman braces (opening brace on its own line) for types, members and blocks.
 - Files are UTF-8 with BOM and CRLF in the working copy (git stores LF via `* text=auto`).
-- One blank line between members; group fields at the top, then properties, constructor, public methods, private methods.
+- One blank line between members; group fields at the top, then properties, constructor, public methods, private methods. Exception: a private helper called from only one method sits directly below that method (e.g. `TickEntity` right under `Tick`).
 - Long constructor or method signatures put each parameter on its own line, with the base call on the last line:
 
 ```csharp
@@ -50,10 +50,12 @@ public LevelingSystem(
     LevelingConfig levelingConfig) : base(globalEventBus, repository)
 ```
 
-- `var` when the type is obvious from the right side; explicit type for `for (int i = 0; ...)` counters and where it helps reading.
+- Declare local variables with `var` whenever possible. Exceptions: `for` loop counters use `int` (`for (int i = 0; ...)`), and an explicit type is needed where `var` cannot work, e.g. a `null` initializer.
 - Target-typed `new()` for field initializers: `private readonly List<IDisposable> _subscriptions = new();`
+- Avoid named arguments; pass arguments positionally, bare `true` and `false` included.
 - Prefer `for` loops over `foreach`/LINQ in per-frame code (systems, `Tick`). LINQ is fine in setup code, UI data aggregation and editor code.
 - Comments are rare and explain *why*, not *what*. No `#region`. XML docs only on non-obvious public APIs.
+- A comment explains non-obvious behavior of the code it sits on. It does not describe the change that introduced the code, the bug it fixes or logic that lives elsewhere: that belongs in the commit message and the pull request.
 
 ### Braces
 
@@ -76,7 +78,7 @@ public void Print()
 ```
 
 - Expression bodies (`=>`) stay allowed for read-only properties and lambdas: `public bool IsBound => Id != null;`
-- Existing code still has one-line `if`s and `=>` methods; convert them when touching the code.
+- Existing code does not follow every rule yet. When a change touches a file, bring the whole file to this style (braces, block-bodied methods, member order), not only the changed lines.
 
 ### Naming
 
@@ -170,6 +172,7 @@ private RectTransform _statsParent;
 
 - Game logic lives in systems, not in modules or MonoBehaviours. Systems are `sealed` and derive from `SystemBase` (global events only) or `EntitySystemBase` (entities matching an `EntityQuery`).
 - Subscribe through the base helpers, which dispose subscriptions automatically: `TrackGlobalEvent<T>`, `TrackEntityEvent<T>`, `TrackEntityAdded`, `TrackEntityCreatedEvent`.
+- Event handlers in systems are instance methods, never `static`, even when they use no instance data. Ignore "can be made static" suggestions for them.
 - Per-frame work implements `ITickSystem`, `ILateTickSystem`, `IFixedTickSystem` or `IStartSystem`; `SystemRunner` dispatches them. `Update` in MonoBehaviours is only for view-side work (visuals, UI layout, movement components), not for game logic.
 - Register every system in `GameLifetimeScope.RegisterSystems` (UI systems are picked up from the UI systems root; location systems go in `LocationLifetimeScope`).
 
@@ -232,5 +235,6 @@ Update project settings reserialized by Unity 6.7
 ### Pull requests
 
 - Open a PR from the branch into `master` and fill in the template.
-- The project owner reviews and merges. Merge method: squash, so `master` gets one commit per task; the squash commit follows the commit format above.
+- The project owner reviews and merges. Pull requests into `master` are squashed, so `master` gets one commit per task; the squash commit follows the commit format above.
+- Pull requests into an intermediate branch use a regular merge when other branches are based on it: a squash would hide their commits and cause conflicts later.
 - Before requesting review: the project compiles in the editor without new errors or warnings, and the changed scenes/prefabs were opened and checked.

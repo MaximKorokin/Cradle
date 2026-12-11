@@ -5,13 +5,13 @@ namespace Assets._Game.Scripts.Entities.Control
 {
     public sealed class PlayerControlProvider : ControlProviderBase
     {
-        public override ControlPriority Priority => ControlPriority.BasePlayer;
-        public override ControlMask Mask => _hasMoveTarget ? ControlMask.All : ControlMask.None;
-        public override bool IsPersisted => true;
-
         private bool _hasMoveTarget;
         private Vector2 _moveTarget;
         private float _stopRadius;
+
+        public override ControlPriority Priority => ControlPriority.BasePlayer;
+        public override ControlMask Mask => _hasMoveTarget ? ControlMask.All : ControlMask.None;
+        public override bool IsAlive => true;
 
         public void SetMoveTarget(Vector2 moveTarget, float stopRadius = 0.15f)
         {
@@ -23,13 +23,19 @@ namespace Assets._Game.Scripts.Entities.Control
         public override void Tick(float delta)
         {
             if (!_hasMoveTarget)
+            {
                 return;
+            }
 
-            if (!Entity.TryGetModule(out IntentModule intent))
+            if (!Entity.TryGetModule<IntentModule>(out var intent))
+            {
                 return;
+            }
 
-            if (!Entity.TryGetModule(out SpatialModule spatial))
+            if (!Entity.TryGetModule<SpatialModule>(out var spatial))
+            {
                 return;
+            }
 
             var moveDirection = _moveTarget - spatial.Position;
 
