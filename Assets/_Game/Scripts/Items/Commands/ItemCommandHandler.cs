@@ -182,8 +182,13 @@ namespace Assets._Game.Scripts.Items.Commands
             using (BeginStatTransaction(c.ToContainer))
             {
                 var container = _itemContainerResolver.ResolveContainer<InventoryModel>(c.ToContainer);
-                container.Add(c.Item);
-                PublishGameAnalyticsEvent(AnalyticsEntryType.ItemAppear, default, c.ToContainer, c.Item.Definition, c.Item.Amount);
+                var added = container.Add(c.Item);
+                if (added <= 0)
+                {
+                    return false;
+                }
+
+                PublishGameAnalyticsEvent(AnalyticsEntryType.ItemAppear, default, c.ToContainer, c.Item.Definition, added);
                 return true;
             }
         }

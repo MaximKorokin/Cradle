@@ -66,7 +66,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: AddItemCommand ignores how much was added, so adding to a full inventory reports success and logs the full amount in analytics")]
         public void Add_FullInventory_ReportsFailure()
         {
             FillInventory();
