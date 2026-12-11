@@ -214,7 +214,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private static void OnInventoryChanged(Entity entity, InventoryChangedEvent e)
+        private void OnInventoryChanged(Entity entity, InventoryChangedEvent e)
         {
             var statModule = entity.GetModule<StatModule>();
 
@@ -237,7 +237,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private static void OnStatusEffectChanged(Entity entity, StatusEffectChangedEvent e)
+        private void OnStatusEffectChanged(Entity entity, StatusEffectChangedEvent e)
         {
             // Modifiers depend only on the definition, so charge or duration updates keep them
             if (e.Kind == StatusEffectChangeKind.Updated)
