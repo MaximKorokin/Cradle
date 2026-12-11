@@ -138,8 +138,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
         }
 
         [Test]
-        [Ignore("Known bug: FactionModuleFactory gives an entity whose faction is missing from FactionRelations the id -1, and the resolver then throws IndexOutOfRangeException")]
-        public void ResolverGetRelation_EntityWithUnlistedFaction_DoesNotThrow()
+        public void ResolverGetRelation_EntityWithUnlistedFaction_IsNeutral()
         {
             var unlistedFaction = ScriptableObject.CreateInstance<FactionAsset>();
             _createdObjects.Add(unlistedFaction);
@@ -155,7 +154,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
             }
             var resolver = new FactionRelationResolver(_relations);
 
-            Assert.DoesNotThrow(() => resolver.GetRelation(stranger, CreateEntity(0)));
+            Assert.AreEqual(FactionRelation.Neutral, resolver.GetRelation(stranger, CreateEntity(0)));
         }
 
         private FactionRelations CreateRelations(int factionCount)

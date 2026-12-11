@@ -5,10 +5,12 @@ namespace Assets._Game.Scripts.Entities.Faction
     public sealed class FactionRelationResolver
     {
         private readonly FactionMatrix _matrix;
+        private readonly int _factionCount;
 
         public FactionRelationResolver(FactionRelations factionRelations)
         {
             int n = factionRelations.Count;
+            _factionCount = n;
             var matrix = new FactionRelation[n, n];
 
             for (int y = 0; y < n; y++)
@@ -22,10 +24,21 @@ namespace Assets._Game.Scripts.Entities.Faction
         {
             if (a.TryGetModule<FactionModule>(out var fa) && b.TryGetModule<FactionModule>(out var fb))
             {
+                // A faction missing from the relations table is neutral to everyone
+                if (!IsListed(fa.FactionId) || !IsListed(fb.FactionId))
+                {
+                    return FactionRelation.Neutral;
+                }
+
                 return _matrix.GetRelation(fa.FactionId, fb.FactionId);
             }
 
             return FactionRelation.None;
+        }
+
+        private bool IsListed(int factionId)
+        {
+            return factionId >= 0 && factionId < _factionCount;
         }
 
         public bool IsEnemy(Entity a, Entity b)
