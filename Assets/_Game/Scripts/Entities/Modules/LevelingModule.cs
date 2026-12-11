@@ -51,7 +51,6 @@ namespace Assets._Game.Scripts.Entities.Modules
                 Experience -= _experienceTable.GetExperienceForLevel(Level + 1);
                 Level++;
 
-                // Spending experience on a level is not a loss, so only the level change is reported
                 InvokeLevelChanged(Level - 1, Level);
                 Changed?.Invoke();
             }
@@ -71,7 +70,6 @@ namespace Assets._Game.Scripts.Entities.Modules
             Level = level;
             Experience = 0;
 
-            // Not an experience gain or loss, so no ExperienceChanged (it drives the XP popup)
             InvokeLevelChanged(oldLevel, Level);
             Changed?.Invoke();
         }
