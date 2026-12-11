@@ -53,7 +53,7 @@ namespace Assets._Game.Scripts.Locations.Markers
     public sealed class EntitySpawnSpotRuntime
     {
         private readonly EntitySpawnSpotDefinition _definition;
-        private readonly Dictionary<string, (CooldownCounter Cooldown, bool IsSpawned)[]> _respawnCooldowns;
+        private readonly Dictionary<string, (CooldownCounter Cooldown, bool IsSpawned, bool WasSpawned)[]> _respawnCooldowns;
 
         public string Id { get; } = Guid.NewGuid().ToString();
         public IReadOnlyList<EntityDefinition> EntityDefinitions { get; }
@@ -70,17 +70,16 @@ namespace Assets._Game.Scripts.Locations.Markers
             for (int i = 0; i < _definition.Entities.Length; i++)
             {
                 var entry = _definition.Entities[i];
-                _respawnCooldowns[entry.EntityDefinition.Id] = new (CooldownCounter Cooldown, bool IsSpawned)[entry.Count];
+                _respawnCooldowns[entry.EntityDefinition.Id] = new (CooldownCounter Cooldown, bool IsSpawned, bool WasSpawned)[entry.Count];
                 for (int j = 0; j < entry.Count; j++)
                 {
-                    _respawnCooldowns[entry.EntityDefinition.Id][j] = (new CooldownCounter(entry.RespawnTime), false);
+                    _respawnCooldowns[entry.EntityDefinition.Id][j] = (new CooldownCounter(entry.RespawnTime), false, false);
                 }
             }
         }
 
         public int GetAvailableSpawnsAmount(string entityDefinitionId)
         {
-            if (!_definition.RespawnEnabled) return 0;
             if (!ValidateEntityDefinitionId(entityDefinitionId)) return 0;
 
             var cooldowns = _respawnCooldowns[entityDefinitionId];
@@ -88,8 +87,10 @@ namespace Assets._Game.Scripts.Locations.Markers
 
             for (int i = 0; i < cooldowns.Length; i++)
             {
-                if (!cooldowns[i].IsSpawned && cooldowns[i].Cooldown.IsOver())
+                if (IsAvailable(cooldowns[i]))
+                {
                     spawnsAmount++;
+                }
             }
 
             return spawnsAmount;
@@ -103,9 +104,10 @@ namespace Assets._Game.Scripts.Locations.Markers
 
             for (int i = 0; i < cooldowns.Length; i++)
             {
-                if (!cooldowns[i].IsSpawned && cooldowns[i].Cooldown.IsOver())
+                if (IsAvailable(cooldowns[i]))
                 {
                     cooldowns[i].IsSpawned = true;
+                    cooldowns[i].WasSpawned = true;
                     return;
                 }
             }
@@ -130,6 +132,17 @@ namespace Assets._Game.Scripts.Locations.Markers
             }
 
             SLog.Error($"EntitySpawnSpotRuntime {_definition.name} with ID '{Id}' cannot mark EntityDefinition with ID '{entityDefinitionId}' as despawned because there are no currently spawned entities of this definition.");
+        }
+
+        private bool IsAvailable((CooldownCounter Cooldown, bool IsSpawned, bool WasSpawned) slot)
+        {
+            if (slot.IsSpawned)
+            {
+                return false;
+            }
+
+            // Without respawn every slot spawns once
+            return _definition.RespawnEnabled ? slot.Cooldown.IsOver() : !slot.WasSpawned;
         }
 
         private bool ValidateEntityDefinitionId(string entityDefinitionId)

@@ -145,7 +145,6 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
-        [Ignore("Known bug: with RespawnEnabled off GetAvailableSpawnsAmount always returns 0, so the spot never spawns anything, not even the first time")]
         public void GetAvailableSpawnsAmount_RespawnDisabledNewSpot_AllowsFirstSpawn()
         {
             var runtime = CreateSpot(1f, false, Entry(_wolf, 2, 0f)).CreateRuntime(Vector2.zero);
