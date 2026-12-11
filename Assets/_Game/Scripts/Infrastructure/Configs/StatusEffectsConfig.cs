@@ -32,6 +32,16 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
             return 0;
         }
 
+        private Dictionary<StatusEffectCategory, int> BuildMaxAmountPerCategory()
+        {
+            if (Categories == null)
+            {
+                return new Dictionary<StatusEffectCategory, int>();
+            }
+
+            return Categories.ToDictionary(c => c.StatusEffectCategory, c => c.MaxAmount);
+        }
+
         public StatusEffectDefinition GetSpecialStatusEffect(SpecialStatusEffectKind kind)
         {
             return SpecialStatusEffects.FirstOrDefault(x => x.Kind == kind).StatusEffectDefinition;
@@ -41,16 +51,6 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
         {
             // Rebuilt lazily on the next lookup
             _maxAmountPerCategory = null;
-        }
-
-        private Dictionary<StatusEffectCategory, int> BuildMaxAmountPerCategory()
-        {
-            if (Categories == null)
-            {
-                return new Dictionary<StatusEffectCategory, int>();
-            }
-
-            return Categories.ToDictionary(c => c.StatusEffectCategory, c => c.MaxAmount);
         }
     }
 

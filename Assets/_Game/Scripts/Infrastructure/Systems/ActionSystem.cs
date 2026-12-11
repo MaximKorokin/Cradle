@@ -44,10 +44,40 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             TrackEntityCreatedEvent(OnEntityCreated);
         }
 
+        // ───────────────────────── Tick Loop ─────────────────────────
+
         public void Tick(float delta)
         {
             IterateMatchingEntities(entity => TickEntity(entity, delta));
         }
+
+        private void TickEntity(Entity entity, float delta)
+        {
+            var statModule = entity.GetModule<StatModule>();
+            var actionModule = entity.GetModule<ActionModule>();
+
+            if (actionModule.ActiveAction != null && !actionModule.ActiveAction.IsTargetValid(actionModule.ActiveContext))
+            {
+                InterruptActiveAction(statModule, actionModule);
+            }
+
+            // Start action if intent changed and global cooldown is over
+            if (TryBeginNewAction(entity, statModule, actionModule))
+            {
+                return;
+            }
+
+            if (actionModule.IsPreparing)
+            {
+                TickPreparation(statModule, actionModule, delta);
+            }
+            else if (actionModule.IsChanneling)
+            {
+                TickChanneling(statModule, actionModule, delta);
+            }
+        }
+
+        // ───────────────────────── Events ─────────────────────────
 
         private void OnEntityCreated(Entity entity)
         {
@@ -70,8 +100,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 }
             }
         }
-
-        // ───────────────────────── Events ─────────────────────────
 
         private void OnEquipmentChanged(Entity entity, EquipmentChangedEvent e)
         {
@@ -125,34 +153,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
 
             InterruptActiveAction(statModule, actionModule);
-        }
-
-        // ───────────────────────── Tick Loop ─────────────────────────
-
-        private void TickEntity(Entity entity, float delta)
-        {
-            var statModule = entity.GetModule<StatModule>();
-            var actionModule = entity.GetModule<ActionModule>();
-
-            if (actionModule.ActiveAction != null && !actionModule.ActiveAction.IsTargetValid(actionModule.ActiveContext))
-            {
-                InterruptActiveAction(statModule, actionModule);
-            }
-
-            // Start action if intent changed and global cooldown is over
-            if (TryBeginNewAction(entity, statModule, actionModule))
-            {
-                return;
-            }
-
-            if (actionModule.IsPreparing)
-            {
-                TickPreparation(statModule, actionModule, delta);
-            }
-            else if (actionModule.IsChanneling)
-            {
-                TickChanneling(statModule, actionModule, delta);
-            }
         }
 
         // ───────────────────────── Starting a New Action ─────────────────────────
