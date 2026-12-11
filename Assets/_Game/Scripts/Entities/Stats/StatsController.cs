@@ -107,8 +107,8 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         public bool ContainsModifier(StatModifierSource source, StatModifier statModifier)
         {
-            var stat = GetOrCreate(statModifier.Stat);
-            return stat.Modifiers.Contains((source, statModifier));
+            // A query must not create the stat
+            return _stats.TryGetValue(statModifier.Stat, out var stat) && stat.Modifiers.Contains((source, statModifier));
         }
 
         private Stat GetOrCreate(StatId id)
