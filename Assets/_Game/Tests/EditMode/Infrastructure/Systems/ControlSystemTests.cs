@@ -55,8 +55,23 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             CollectionAssert.AreEqual(new[] { active }, _control.Providers);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AiToggleRequest_OtherProviders_AreNotReset(bool enabled)
+        {
+            var stun = new StubProvider(true);
+            _control.AddProvider(stun);
+
+            _control.Entity.Publish(new EntityAiToggleRequest(enabled));
+
+            Assert.AreEqual(0, stun.ResetCount);
+            CollectionAssert.Contains(_control.Providers, stun);
+        }
+
         private sealed class StubProvider : IControlProvider
         {
+            public int ResetCount { get; private set; }
+
             public ControlPriority Priority => ControlPriority.BaseAI;
             public ControlMask Mask => ControlMask.All;
             public bool IsPersisted { get; }
@@ -76,6 +91,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             public void Reset()
             {
+                ResetCount++;
             }
         }
     }

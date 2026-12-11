@@ -146,10 +146,16 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private static void OnEntityAiToggleRequested(Entity entity, EntityAiToggleRequest request)
         {
-            ResetControl(entity);
+            // Only the AI changes hands: stun and fear keep running, so their providers are not reset
+            if (entity.TryGetModule<IntentModule>(out var intentModule))
+            {
+                intentModule.ClearIntents();
+            }
 
             if (!entity.TryGetModule<ControlModule>(out var controlModule))
+            {
                 return;
+            }
 
             foreach (var provider in controlModule.Providers)
             {
