@@ -139,9 +139,18 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest request)
+        private static void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest request)
         {
-            ResetControl(entity);
+            // Moving the entity drops its current orders, but stun and fear stay with their status effects
+            if (entity.TryGetModule<IntentModule>(out var intentModule))
+            {
+                intentModule.ClearIntents();
+            }
+
+            if (entity.TryGetModule<ControlModule>(out var controlModule))
+            {
+                controlModule.ResetUnkeyedProviders();
+            }
         }
 
         private static void OnEntityAiToggleRequested(Entity entity, EntityAiToggleRequest request)

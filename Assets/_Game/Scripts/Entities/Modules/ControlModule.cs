@@ -8,6 +8,7 @@ namespace Assets._Game.Scripts.Entities.Modules
     {
         private readonly List<IControlProvider> _providers = new();
         private readonly Dictionary<string, IControlProvider> _providersByKey = new();
+        private readonly List<string> _staleKeys = new();
         public IReadOnlyList<IControlProvider> Providers => _providers;
 
         public const int ControlMaskCount = 3;
@@ -47,16 +48,16 @@ namespace Assets._Game.Scripts.Entities.Modules
         private void ForgetKey(IControlProvider p)
         {
             // One provider may be registered under several keys
-            var staleKeys = new List<string>();
+            _staleKeys.Clear();
             foreach (var (key, provider) in _providersByKey)
             {
                 if (provider == p)
                 {
-                    staleKeys.Add(key);
+                    _staleKeys.Add(key);
                 }
             }
 
-            foreach (var key in staleKeys)
+            foreach (var key in _staleKeys)
             {
                 _providersByKey.Remove(key);
             }
@@ -87,6 +88,18 @@ namespace Assets._Game.Scripts.Entities.Modules
             for (int i = 0; i < Providers.Count; i++)
             {
                 Providers[i].Reset();
+            }
+        }
+
+        // Keyed providers come from status effects, which own their lifetime, so they keep running
+        public void ResetUnkeyedProviders()
+        {
+            for (int i = 0; i < _providers.Count; i++)
+            {
+                if (!_providersByKey.ContainsValue(_providers[i]))
+                {
+                    _providers[i].Reset();
+                }
             }
         }
     }

@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 {
@@ -11,6 +12,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
     {
         private ControlSystem _system;
         private ControlModule _control;
+        private RestrictionStateModule _restrictions;
 
         [SetUp]
         public void SetUp()
@@ -21,6 +23,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var entity = new Entity(null);
             _control = new ControlModule();
             entity.AddModule(_control);
+            _restrictions = new RestrictionStateModule();
+            entity.AddModule(_restrictions);
             entities.Add(entity);
             entity.MarkCreated();
         }
@@ -66,6 +70,57 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             Assert.AreEqual(0, stun.ResetCount);
             CollectionAssert.Contains(_control.Providers, stun);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AiToggleRequest_ActiveStun_StaysStunned(bool enabled)
+        {
+            var stun = new StunControlProvider(5f);
+            _control.SetProvider("stun", stun);
+
+            _control.Entity.Publish(new EntityAiToggleRequest(enabled));
+            _system.Tick(0.1f);
+
+            Assert.IsTrue(_restrictions.Has(RestrictionState.Stunned));
+            CollectionAssert.Contains(_control.Providers, stun);
+        }
+
+        [Test]
+        public void RepositionRequest_ActiveStun_StaysStunned()
+        {
+            var stun = new StunControlProvider(5f);
+            _control.SetProvider("stun", stun);
+
+            _control.Entity.Publish(new EntityRepositionRequest(Vector2.zero));
+            _system.Tick(0.1f);
+
+            // The stun status effect is still active, so its control must be too
+            Assert.IsTrue(_restrictions.Has(RestrictionState.Stunned));
+            CollectionAssert.Contains(_control.Providers, stun);
+        }
+
+        [Test]
+        public void RepositionRequest_BaseProvider_IsReset()
+        {
+            var ai = new StubProvider(true);
+            _control.AddProvider(ai);
+
+            _control.Entity.Publish(new EntityRepositionRequest(Vector2.zero));
+
+            Assert.AreEqual(1, ai.ResetCount);
+        }
+
+        [Test]
+        public void Tick_StunExpires_RemovesStunned()
+        {
+            _control.SetProvider("stun", new StunControlProvider(0.5f));
+
+            _system.Tick(1f);
+            _system.Tick(0.1f);
+
+            Assert.IsFalse(_restrictions.Has(RestrictionState.Stunned));
+            CollectionAssert.IsEmpty(_control.Providers);
         }
 
         private sealed class StubProvider : IControlProvider
