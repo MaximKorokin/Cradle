@@ -95,7 +95,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _control.Entity.Publish(new EntityRepositionRequest(Vector2.zero));
             _system.Tick(0.1f);
 
-            // The stun status effect is still active, so its control must be too
             Assert.IsTrue(_restrictions.Has(RestrictionState.Stunned));
             CollectionAssert.Contains(_control.Providers, stun);
         }

@@ -37,17 +37,14 @@ namespace Assets._Game.Scripts.Entities.Modules
         {
             if (_providers.Remove(p))
             {
-                // A keyed provider removed directly (e.g. expired) must not leave its key behind
                 ForgetKey(p);
 
-                // Let the provider undo its effects (e.g. stun) when it is dropped early
                 p.Reset();
             }
         }
 
         private void ForgetKey(IControlProvider p)
         {
-            // One provider may be registered under several keys
             _staleKeys.Clear();
             foreach (var (key, provider) in _providersByKey)
             {
@@ -91,7 +88,6 @@ namespace Assets._Game.Scripts.Entities.Modules
             }
         }
 
-        // Keyed providers come from status effects, which own their lifetime, so they keep running
         public void ResetUnkeyedProviders()
         {
             for (int i = 0; i < _providers.Count; i++)

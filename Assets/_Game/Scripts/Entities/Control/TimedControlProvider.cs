@@ -34,7 +34,6 @@
         {
             base.Reset();
             _timeLeft = 0f;
-            // Ending early must undo what the provider applied, just like expiring
             Complete();
         }
 

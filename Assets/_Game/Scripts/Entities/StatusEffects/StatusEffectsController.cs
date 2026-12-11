@@ -71,7 +71,6 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
             var maxAmount = _config.GetMaxAmountForCategory(category);
             if (maxAmount == 0) return false;
 
-            // AddStatusEffect replaces an active effect of the same control kind, whatever its category
             if (GetSameControlKind(definition).Any(statusEffect => statusEffect.Definition.Id != definition.Id))
             {
                 return true;
@@ -131,7 +130,6 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
             }
         }
 
-        // Only one effect of each control kind (e.g. one stun) can be active: the new one replaces the old
         private void RemoveSameControlKind(StatusEffectDefinition statusEffectDefinition)
         {
             foreach (var statusEffect in GetSameControlKind(statusEffectDefinition).ToArray())

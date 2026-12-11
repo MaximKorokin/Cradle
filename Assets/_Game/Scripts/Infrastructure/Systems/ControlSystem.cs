@@ -141,7 +141,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest request)
         {
-            // Moving the entity drops its current orders, but stun and fear stay with their status effects
             if (entity.TryGetModule<IntentModule>(out var intentModule))
             {
                 intentModule.ClearIntents();
@@ -155,7 +154,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityAiToggleRequested(Entity entity, EntityAiToggleRequest request)
         {
-            // Only the AI changes hands: stun and fear keep running, so their providers are not reset
             if (entity.TryGetModule<IntentModule>(out var intentModule))
             {
                 intentModule.ClearIntents();
