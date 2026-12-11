@@ -70,6 +70,13 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
             var category = definition.Category;
             var maxAmount = _config.GetMaxAmountForCategory(category);
             if (maxAmount == 0) return false;
+
+            // AddStatusEffect replaces an active effect of the same control kind, whatever its category
+            if (GetSameControlKind(definition).Any(statusEffect => statusEffect.Definition.Id != definition.Id))
+            {
+                return true;
+            }
+
             if (!_statusEffects.TryGetValue(category, out var stack)) return false;
             if (stack.Any(se => se.Definition.Id == definition.Id)) return false;
             return stack.Count >= maxAmount;
@@ -127,19 +134,21 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
         // Only one effect of each control kind (e.g. one stun) can be active: the new one replaces the old
         private void RemoveSameControlKind(StatusEffectDefinition statusEffectDefinition)
         {
-            var controlKind = statusEffectDefinition.ControlProvider?.GetType();
-            if (controlKind == null)
-            {
-                return;
-            }
-
-            var sameKind = GetStatusEffects()
-                .Where(statusEffect => statusEffect.Definition.ControlProvider?.GetType() == controlKind)
-                .ToArray();
-            foreach (var statusEffect in sameKind)
+            foreach (var statusEffect in GetSameControlKind(statusEffectDefinition).ToArray())
             {
                 RemoveStatusEffect(statusEffect.Definition);
             }
+        }
+
+        private IEnumerable<StatusEffect> GetSameControlKind(StatusEffectDefinition statusEffectDefinition)
+        {
+            var controlKind = statusEffectDefinition.ControlProvider?.GetType();
+            if (controlKind == null)
+            {
+                return Array.Empty<StatusEffect>();
+            }
+
+            return GetStatusEffects().Where(statusEffect => statusEffect.Definition.ControlProvider?.GetType() == controlKind);
         }
 
         private void OnStatusEffectChanged(StatusEffect statusEffect)
