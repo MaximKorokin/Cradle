@@ -186,9 +186,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void InterruptActiveAction(StatModule statModule, ActionModule actionModule)
         {
+            // CompleteAction resets the active state, so keep the action to cancel its interaction
+            var action = actionModule.ActiveAction;
             if (actionModule.IsChanneling)
-                CompleteAction(statModule, actionModule, actionModule.ActiveAction);
-            actionModule.ActiveAction?.Interrupt();
+            {
+                CompleteAction(statModule, actionModule, action);
+            }
+
+            action?.Interrupt();
             actionModule.ResetActiveState();
         }
 

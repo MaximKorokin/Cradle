@@ -1,5 +1,7 @@
 ﻿using Assets._Game.Scripts.Entities;
+using Assets._Game.Scripts.Entities.Interactions;
 using Assets._Game.Scripts.Entities.Interactions.Action;
+using Assets._Game.Scripts.Entities.Interactions.Steps;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Entities.Stats;
 using Assets._Game.Scripts.Infrastructure.Game;
@@ -93,6 +95,20 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void RestrictionAdded_DuringChanneling_CancelsInteraction()
+        {
+            var action = new ActionInstance(_throwAction);
+            var step = new CancelTrackingStep();
+            ItemTestContext.SetField(action, "_interactionInstance", new InteractionInstance(step, default));
+            _actions.ActiveAction = action;
+            _actions.IsChanneling = true;
+
+            _restrictions.Add(RestrictionState.Stunned);
+
+            Assert.AreEqual(1, step.CancelCount);
+        }
+
+        [Test]
         public void EquipmentChanged_ItemWithSpecialActionEquipped_GrantsAction()
         {
             _equipment.AddToSlot(UtilitySlot, ItemTestContext.CreateSnapshot(_bombs, 3));
@@ -129,6 +145,25 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _equipment.RemoveFromSlot(UtilitySlot, 3);
 
             Assert.IsFalse(_actions.TryGetSpecialAction(SpecialActionKind.Attack, out _));
+        }
+
+        private sealed class CancelTrackingStep : IInteractionStep
+        {
+            public int CancelCount { get; private set; }
+
+            public void Start(in InteractionContext context)
+            {
+            }
+
+            public StepStatus Tick(in InteractionContext context, float delta)
+            {
+                return StepStatus.Running;
+            }
+
+            public void Cancel(in InteractionContext context)
+            {
+                CancelCount++;
+            }
         }
     }
 }
