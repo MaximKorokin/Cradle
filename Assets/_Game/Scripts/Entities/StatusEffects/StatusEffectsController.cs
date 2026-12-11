@@ -20,7 +20,11 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
 
         public StatusEffect GetStatusEffect(StatusEffectDefinition statusEffectDefinition)
         {
-            if (!_statusEffects.TryGetValue(statusEffectDefinition.Category, out var stack)) return null;
+            if (!_statusEffects.TryGetValue(statusEffectDefinition.Category, out var stack))
+            {
+                return null;
+            }
+
             return stack.FirstOrDefault(se => se.Definition.Id == statusEffectDefinition.Id);
         }
 
@@ -33,7 +37,10 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
         {
             var category = statusEffectDefinition.Category;
             var maxAmount = _config.GetMaxAmountForCategory(category);
-            if (maxAmount == 0) return false;
+            if (maxAmount == 0)
+            {
+                return false;
+            }
 
             if (!_statusEffects.TryGetValue(category, out var stack))
             {
@@ -69,15 +76,26 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
         {
             var category = definition.Category;
             var maxAmount = _config.GetMaxAmountForCategory(category);
-            if (maxAmount == 0) return false;
+            if (maxAmount == 0)
+            {
+                return false;
+            }
 
             if (GetSameControlKind(definition).Any(statusEffect => statusEffect.Definition.Id != definition.Id))
             {
                 return true;
             }
 
-            if (!_statusEffects.TryGetValue(category, out var stack)) return false;
-            if (stack.Any(se => se.Definition.Id == definition.Id)) return false;
+            if (!_statusEffects.TryGetValue(category, out var stack))
+            {
+                return false;
+            }
+
+            if (stack.Any(se => se.Definition.Id == definition.Id))
+            {
+                return false;
+            }
+
             return stack.Count >= maxAmount;
         }
 
@@ -121,7 +139,10 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
         {
             foreach (var stack in _statusEffects.Values)
             {
-                if (stack.Count == 0) continue;
+                if (stack.Count == 0)
+                {
+                    continue;
+                }
 
                 foreach (var statusEffect in stack.ToArray())
                 {

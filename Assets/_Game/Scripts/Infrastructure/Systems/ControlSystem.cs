@@ -34,14 +34,24 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             TrackEntityCreatedEvent(OnEntityCreated, false);
         }
 
+        public void Tick(float delta)
+        {
+            IterateMatchingEntities(entity => TickEntity(entity, delta));
+        }
+
         private void OnEntityCreated(Entity entity)
         {
-            if (!EntityQuery.Match(entity)) return;
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
 
             entity.SubscribeOnce<EntityViewBoundEvent>(e =>
             {
                 if (entity.TryGetModule<WanderBehaviourModule>(out var wanderModule))
+                {
                     wanderModule.AnchorPoint = entity.GetModule<SpatialModule>().Position;
+                }
             });
 
             if (entity.TryGetModule<StatusEffectModule>(out var statusEffectModule))
@@ -51,11 +61,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                     OnStatusEffectChanged(entity, new StatusEffectChangedEvent(new() { Kind = StatusEffectChangeKind.Added, StatusEffect = statusEffect }));
                 }
             }
-        }
-
-        public void Tick(float delta)
-        {
-            IterateMatchingEntities(entity => TickEntity(entity, delta));
         }
 
         private void TickEntity(Entity entity, float delta)
@@ -82,7 +87,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             for (int i = 0; i < controlModule.UniqueControlProviders.Length; i++)
             {
-                if (controlModule.UniqueControlProviders[i] == null) break;
+                if (controlModule.UniqueControlProviders[i] == null)
+                {
+                    break;
+                }
 
                 controlModule.UniqueControlProviders[i].Tick(delta);
             }
@@ -96,8 +104,15 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             for (int i = 0; i < controlModule.Providers.Count; i++)
             {
                 var provider = controlModule.Providers[i];
-                if (!provider.IsPersisted) continue;
-                if ((provider.Mask & mask) == 0) continue;
+                if (!provider.IsPersisted)
+                {
+                    continue;
+                }
+
+                if ((provider.Mask & mask) == 0)
+                {
+                    continue;
+                }
 
                 var priority = (int)provider.Priority;
                 if (priority > bestPriority || priority == bestPriority)
@@ -125,7 +140,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnStatusEffectChanged(Entity entity, StatusEffectChangedEvent e)
         {
-            if (!entity.TryGetModule<ControlModule>(out var controlModule)) return;
+            if (!entity.TryGetModule<ControlModule>(out var controlModule))
+            {
+                return;
+            }
 
             if (e.Kind == StatusEffectChangeKind.Added && e.StatusEffect.Definition.ControlProvider != null)
             {

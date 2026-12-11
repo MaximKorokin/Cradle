@@ -6,14 +6,16 @@ namespace Assets._Game.Scripts.Entities.Modules
 {
     public sealed class ControlModule : EntityModuleBase
     {
+        public const int ControlMaskCount = 3;
+
+        public readonly IControlProvider[] RawControlProviders = new IControlProvider[ControlMaskCount];
+        public readonly IControlProvider[] UniqueControlProviders = new IControlProvider[ControlMaskCount];
+
         private readonly List<IControlProvider> _providers = new();
         private readonly Dictionary<string, IControlProvider> _providersByKey = new();
         private readonly List<string> _staleKeys = new();
-        public IReadOnlyList<IControlProvider> Providers => _providers;
 
-        public const int ControlMaskCount = 3;
-        public readonly IControlProvider[] RawControlProviders = new IControlProvider[ControlMaskCount];
-        public readonly IControlProvider[] UniqueControlProviders = new IControlProvider[ControlMaskCount];
+        public IReadOnlyList<IControlProvider> Providers => _providers;
 
         protected override void OnAttach()
         {
@@ -43,28 +45,14 @@ namespace Assets._Game.Scripts.Entities.Modules
             }
         }
 
-        private void ForgetKey(IControlProvider p)
-        {
-            _staleKeys.Clear();
-            foreach (var (key, provider) in _providersByKey)
-            {
-                if (provider == p)
-                {
-                    _staleKeys.Add(key);
-                }
-            }
-
-            foreach (var key in _staleKeys)
-            {
-                _providersByKey.Remove(key);
-            }
-        }
-
         public void SetProvider(string key, IControlProvider provider)
         {
             RemoveProvider(key);
 
-            if (provider == null) return;
+            if (provider == null)
+            {
+                return;
+            }
 
             AddProvider(provider);
             _providersByKey.Add(key, provider);
@@ -73,7 +61,9 @@ namespace Assets._Game.Scripts.Entities.Modules
         public bool RemoveProvider(string key)
         {
             if (!_providersByKey.TryGetValue(key, out var provider))
+            {
                 return false;
+            }
 
             _providersByKey.Remove(key);
             RemoveProvider(provider);
@@ -88,6 +78,23 @@ namespace Assets._Game.Scripts.Entities.Modules
                 {
                     _providers[i].Reset();
                 }
+            }
+        }
+
+        private void ForgetKey(IControlProvider p)
+        {
+            _staleKeys.Clear();
+            foreach (var (key, provider) in _providersByKey)
+            {
+                if (provider == p)
+                {
+                    _staleKeys.Add(key);
+                }
+            }
+
+            foreach (var key in _staleKeys)
+            {
+                _providersByKey.Remove(key);
             }
         }
     }
