@@ -19,15 +19,17 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
         [field: SerializeField]
         public SpecialStatusEffectDefinition[] SpecialStatusEffects { get; private set; }
 
-        private Dictionary<StatusEffectCategory, int> _maxAmountPerCategory = new();
+        private Dictionary<StatusEffectCategory, int> _maxAmountPerCategory;
 
         private void OnValidate()
         {
-            if (Categories != null) _maxAmountPerCategory = Categories.ToDictionary(c => c.StatusEffectCategory, c => c.MaxAmount);
+            // Rebuilt lazily on the next lookup
+            _maxAmountPerCategory = null;
         }
 
         public int GetMaxAmountForCategory(StatusEffectCategory category)
         {
+            _maxAmountPerCategory ??= BuildMaxAmountPerCategory();
             if (_maxAmountPerCategory.TryGetValue(category, out var amount))
             {
                 return amount;
@@ -38,6 +40,16 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
         public StatusEffectDefinition GetSpecialStatusEffect(SpecialStatusEffectKind kind)
         {
             return SpecialStatusEffects.FirstOrDefault(x => x.Kind == kind).StatusEffectDefinition;
+        }
+
+        private Dictionary<StatusEffectCategory, int> BuildMaxAmountPerCategory()
+        {
+            if (Categories == null)
+            {
+                return new Dictionary<StatusEffectCategory, int>();
+            }
+
+            return Categories.ToDictionary(c => c.StatusEffectCategory, c => c.MaxAmount);
         }
     }
 
