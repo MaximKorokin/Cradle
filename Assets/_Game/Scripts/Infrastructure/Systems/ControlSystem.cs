@@ -141,23 +141,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest request)
         {
-            if (entity.TryGetModule<IntentModule>(out var intentModule))
-            {
-                intentModule.ClearIntents();
-            }
-
-            if (entity.TryGetModule<ControlModule>(out var controlModule))
-            {
-                controlModule.ResetUnkeyedProviders();
-            }
+            ResetControl(entity, keepKeyedProviders: true);
         }
 
         private void OnEntityAiToggleRequested(Entity entity, EntityAiToggleRequest request)
         {
-            if (entity.TryGetModule<IntentModule>(out var intentModule))
-            {
-                intentModule.ClearIntents();
-            }
+            ResetControl(entity, resetProviders: false);
 
             if (!entity.TryGetModule<ControlModule>(out var controlModule))
             {
@@ -174,13 +163,17 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private static void ResetControl(Entity entity)
+        private static void ResetControl(Entity entity, bool resetProviders = true, bool keepKeyedProviders = false)
         {
             if (entity.TryGetModule<IntentModule>(out var intentModule))
+            {
                 intentModule.ClearIntents();
+            }
 
-            if (entity.TryGetModule<ControlModule>(out var controlModule))
-                controlModule.ResetProviders();
+            if (resetProviders && entity.TryGetModule<ControlModule>(out var controlModule))
+            {
+                controlModule.ResetProviders(keepKeyedProviders);
+            }
         }
     }
 
