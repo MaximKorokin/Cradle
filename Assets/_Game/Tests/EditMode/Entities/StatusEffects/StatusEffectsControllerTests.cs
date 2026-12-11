@@ -264,7 +264,6 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         public void WouldRemoveOtherStatusEffect_SameControlKindInOtherCategory_ReturnsTrue()
         {
             var config = CreateLoadedConfig((StatusEffectCategory.Buff, 2), (StatusEffectCategory.Debuff, 2));
-            EnsureCategoryLimitsLoaded(config);
             var controller = new StatusEffectsController(config);
             var stun = CreateControlEffect("Stun", new StunControlProviderData());
             var curse = CreateEffect("Curse", StatusEffectCategory.Debuff);
