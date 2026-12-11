@@ -188,7 +188,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         }
 
         [Test]
-
         public void ContainsModifier_MissingStat_DoesNotCreateStat()
         {
             _stats.ContainsModifier(_source, CreateAdd(StatId.Strength, 1f));
