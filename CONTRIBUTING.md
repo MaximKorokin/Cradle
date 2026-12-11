@@ -234,5 +234,6 @@ Update project settings reserialized by Unity 6.7
 ### Pull requests
 
 - Open a PR from the branch into `master` and fill in the template.
-- The project owner reviews and merges. Merge method: squash, so `master` gets one commit per task; the squash commit follows the commit format above.
+- The project owner reviews and merges. Pull requests into `master` are squashed, so `master` gets one commit per task; the squash commit follows the commit format above.
+- Pull requests into an intermediate branch use a regular merge when other branches are based on it: a squash would hide their commits and cause conflicts later.
 - Before requesting review: the project compiles in the editor without new errors or warnings, and the changed scenes/prefabs were opened and checked.
