@@ -46,11 +46,11 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
             _control.AddProvider(stun);
 
             stun.Tick(0.5f);
-            var persistedMidway = stun.IsPersisted;
+            var persistedMidway = stun.IsAlive;
             stun.Tick(0.5f);
 
             Assert.IsTrue(persistedMidway);
-            Assert.IsFalse(stun.IsPersisted);
+            Assert.IsFalse(stun.IsAlive);
             Assert.IsFalse(_restrictions.Has(RestrictionState.Stunned));
         }
 
@@ -149,7 +149,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
             _control.ResetProviders();
 
             // Either the restriction is released now or the provider stays to release it later.
-            Assert.IsTrue(!_restrictions.Has(RestrictionState.Stunned) || stun.IsPersisted);
+            Assert.IsTrue(!_restrictions.Has(RestrictionState.Stunned) || stun.IsAlive);
         }
 
         [Test]
@@ -161,7 +161,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
             _control.ResetProviders();
 
             // Either the restriction is released now or the provider stays to release it later.
-            Assert.IsTrue(!_restrictions.Has(RestrictionState.Feared) || fear.IsPersisted);
+            Assert.IsTrue(!_restrictions.Has(RestrictionState.Feared) || fear.IsAlive);
         }
 
         [Test]

@@ -46,7 +46,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             // Iterate backwards so removing a provider does not skip the next one
             for (int i = controlModule.Providers.Count - 1; i >= 0; i--)
             {
-                if (!controlModule.Providers[i].IsPersisted)
+                if (!controlModule.Providers[i].IsAlive)
                 {
                     controlModule.RemoveProvider(controlModule.Providers[i]);
                 }
@@ -80,7 +80,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             for (int i = 0; i < controlModule.Providers.Count; i++)
             {
                 var provider = controlModule.Providers[i];
-                if (!provider.IsPersisted)
+                if (!provider.IsAlive)
                 {
                     continue;
                 }

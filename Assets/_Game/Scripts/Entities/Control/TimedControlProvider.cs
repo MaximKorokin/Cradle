@@ -2,7 +2,7 @@
 {
     public abstract class TimedControlProvider : ControlProviderBase
     {
-        public override bool IsPersisted => _timeLeft > 0f;
+        public override bool IsAlive => _timeLeft > 0f;
 
         private float _timeLeft;
         private bool _isCompleted;
@@ -20,7 +20,7 @@
             }
 
             _timeLeft -= delta;
-            if (IsPersisted)
+            if (IsAlive)
             {
                 OnTick(delta);
             }

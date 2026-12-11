@@ -128,11 +128,11 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             public ControlPriority Priority => ControlPriority.BaseAI;
             public ControlMask Mask => ControlMask.All;
-            public bool IsPersisted { get; }
+            public bool IsAlive { get; }
 
             public StubProvider(bool isPersisted)
             {
-                IsPersisted = isPersisted;
+                IsAlive = isPersisted;
             }
 
             public void Initialize(Entity entity)

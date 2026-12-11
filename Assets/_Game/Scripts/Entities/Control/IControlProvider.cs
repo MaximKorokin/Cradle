@@ -12,7 +12,7 @@ namespace Assets._Game.Scripts.Entities.Control
         /// Use this for providers that expire naturally (e.g. timed stun/fear).
         /// Providers that should remain registered but temporarily yield control should keep this true and return <see cref="ControlMask.None"/> instead.
         /// </summary>
-        bool IsPersisted { get; }
+        bool IsAlive { get; }
         void Initialize(Entity entity);
         void Tick(float delta);
         void Reset();
