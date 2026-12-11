@@ -215,7 +215,8 @@ namespace Assets._Game.Scripts.Shared.Utils
             InventorySlot fromSlot,
             EquipmentModel equipmentModel,
             EquipmentSlotKey? requestedEquipmentSlot,
-            int? amount)
+            int? amount,
+            Func<ItemStackSnapshot, bool> canReturnToSource = null)
         {
             var sourceItem = fromContainer.Get(fromSlot);
             if (sourceItem == null || !sourceItem.Value.IsEquippable())
@@ -243,7 +244,7 @@ namespace Assets._Game.Scripts.Shared.Utils
             if (addableToSlot > 0)
                 return MoveAmount(fromContainer, fromSlot.ToInt64(), equipmentModel, equipmentSlot.ToInt64(), addableToSlot);
 
-            return TryEquipWithSwap(fromContainer, fromSlot, equipmentSlot, equipmentModel, transferItem)
+            return TryEquipWithSwap(fromContainer, fromSlot, equipmentSlot, equipmentModel, transferItem, canReturnToSource: canReturnToSource)
                 ? transferAmount
                 : 0;
         }
@@ -254,7 +255,8 @@ namespace Assets._Game.Scripts.Shared.Utils
             EquipmentSlotKey equipmentSlot,
             EquipmentModel equipmentModel,
             ItemStackSnapshot fromItem,
-            bool removeOnlyDirectConflicts = false)
+            bool removeOnlyDirectConflicts = false,
+            Func<ItemStackSnapshot, bool> canReturnToSource = null)
         {
             if (fromItem.GetEquipmentSlotType() != equipmentSlot.SlotType)
                 return false;
@@ -302,6 +304,12 @@ namespace Assets._Game.Scripts.Shared.Utils
 
             if (conflictingItems.Count == 0)
                 return false;
+
+            // Displaced items go back to the source container, which may not accept some of them
+            if (canReturnToSource != null && conflictingItems.Any(x => !canReturnToSource(x.item)))
+            {
+                return false;
+            }
 
             EquipmentSlotKey? sourceSlotItem = conflictingItems
                 .Where(x => x.slot.Equals(equipmentSlot))

@@ -229,6 +229,22 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
+        public void Equip_FromStorageOverUnstorableItem_KeepsBothInPlace()
+        {
+            var cap = _context.Items.CreateEquipment("Cap", EquipmentSlotType.Helmet);
+            _context.Equipment.AddToSlot(ItemCommandTestContext.HelmetSlot, _context.CreateStack(_cursedHelmet, 1));
+            _context.Storage.AddToSlot(new InventorySlot(0), _context.CreateStack(cap, 1));
+
+            var result = _context.Handler.Handle(new EquipFromContainerCommand(
+                _context.StoragePath, 0, _context.EquipmentPath, ItemCommandTestContext.HelmetSlot.ToInt64()));
+
+            // The swap would put the unstorable helmet into storage
+            Assert.IsFalse(result);
+            Assert.AreEqual(_cursedHelmet, _context.Equipment.Get(ItemCommandTestContext.HelmetSlot).Value.Definition);
+            Assert.AreEqual(cap, _context.Storage.Get(new InventorySlot(0)).Value.Definition);
+        }
+
+        [Test]
         public void Equip_MatchingSlot_MovesItemToEquipment()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_sword, 1));

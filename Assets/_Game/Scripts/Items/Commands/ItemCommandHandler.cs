@@ -94,7 +94,8 @@ namespace Assets._Game.Scripts.Items.Commands
                 if (to is EquipmentModel equipmentModel)
                 {
                     var fromSlot = ContainerSlotConverter.ToInventorySlot(c.FromSlot);
-                    moved = ItemContainerUtils.MoveToEquipmentSlot(from, fromSlot, equipmentModel, null, c.Amount);
+                    moved = ItemContainerUtils.MoveToEquipmentSlot(from, fromSlot, equipmentModel, null, c.Amount,
+                        displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
                     if (moved > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, moved);
                     return moved > 0;
                 }
@@ -119,7 +120,8 @@ namespace Assets._Game.Scripts.Items.Commands
                 {
                     var fromSlot = ContainerSlotConverter.ToInventorySlot(c.FromSlot);
                     var equipmentSlot = ContainerSlotConverter.ToEquipmentSlot(c.ToSlot);
-                    var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventoryModel, fromSlot, equipmentModel, equipmentSlot, c.Amount);
+                    var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventoryModel, fromSlot, equipmentModel, equipmentSlot, c.Amount,
+                        displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
                     if (equipped > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, equipped);
                     return equipped > 0;
                 }
@@ -165,7 +167,8 @@ namespace Assets._Game.Scripts.Items.Commands
                 var equipmentSlot = ContainerSlotConverter.ToEquipmentSlot(c.EquipmentSlot);
 
                 var item = fromContainer.Get(fromSlot);
-                var equipped = ItemContainerUtils.MoveToEquipmentSlot(fromContainer, fromSlot, equipmentModel, equipmentSlot, null);
+                var equipped = ItemContainerUtils.MoveToEquipmentSlot(fromContainer, fromSlot, equipmentModel, equipmentSlot, null,
+                    displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
                 if (equipped > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.Equipment, item?.Definition, equipped);
                 return equipped > 0;
             }
