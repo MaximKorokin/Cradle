@@ -39,30 +39,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             IterateMatchingEntities(entity => TickEntity(entity, delta));
         }
 
-        private void OnEntityCreated(Entity entity)
-        {
-            if (!EntityQuery.Match(entity))
-            {
-                return;
-            }
-
-            entity.SubscribeOnce<EntityViewBoundEvent>(e =>
-            {
-                if (entity.TryGetModule<WanderBehaviourModule>(out var wanderModule))
-                {
-                    wanderModule.AnchorPoint = entity.GetModule<SpatialModule>().Position;
-                }
-            });
-
-            if (entity.TryGetModule<StatusEffectModule>(out var statusEffectModule))
-            {
-                foreach (var statusEffect in statusEffectModule.StatusEffects.GetStatusEffects())
-                {
-                    OnStatusEffectChanged(entity, new StatusEffectChangedEvent(new() { Kind = StatusEffectChangeKind.Added, StatusEffect = statusEffect }));
-                }
-            }
-        }
-
         private void TickEntity(Entity entity, float delta)
         {
             var controlModule = entity.GetModule<ControlModule>();
@@ -123,6 +99,30 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
 
             return best;
+        }
+
+        private void OnEntityCreated(Entity entity)
+        {
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
+
+            entity.SubscribeOnce<EntityViewBoundEvent>(e =>
+            {
+                if (entity.TryGetModule<WanderBehaviourModule>(out var wanderModule))
+                {
+                    wanderModule.AnchorPoint = entity.GetModule<SpatialModule>().Position;
+                }
+            });
+
+            if (entity.TryGetModule<StatusEffectModule>(out var statusEffectModule))
+            {
+                foreach (var statusEffect in statusEffectModule.StatusEffects.GetStatusEffects())
+                {
+                    OnStatusEffectChanged(entity, new StatusEffectChangedEvent(new() { Kind = StatusEffectChangeKind.Added, StatusEffect = statusEffect }));
+                }
+            }
         }
 
         private void OnRestrictionStateChanged(Entity entity, RestrictionStateChangedEvent e)

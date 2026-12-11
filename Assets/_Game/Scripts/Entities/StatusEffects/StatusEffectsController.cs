@@ -72,6 +72,14 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
             return true;
         }
 
+        private void RemoveSameControlKind(StatusEffectDefinition statusEffectDefinition)
+        {
+            foreach (var statusEffect in GetSameControlKind(statusEffectDefinition).ToArray())
+            {
+                RemoveStatusEffect(statusEffect.Definition);
+            }
+        }
+
         public bool WouldRemoveOtherStatusEffect(StatusEffectDefinition definition)
         {
             var category = definition.Category;
@@ -148,14 +156,6 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
                 {
                     RemoveStatusEffect(statusEffect.Definition);
                 }
-            }
-        }
-
-        private void RemoveSameControlKind(StatusEffectDefinition statusEffectDefinition)
-        {
-            foreach (var statusEffect in GetSameControlKind(statusEffectDefinition).ToArray())
-            {
-                RemoveStatusEffect(statusEffect.Definition);
             }
         }
 

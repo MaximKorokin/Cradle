@@ -45,6 +45,23 @@ namespace Assets._Game.Scripts.Entities.Modules
             }
         }
 
+        private void ForgetKey(IControlProvider p)
+        {
+            _staleKeys.Clear();
+            foreach (var (key, provider) in _providersByKey)
+            {
+                if (provider == p)
+                {
+                    _staleKeys.Add(key);
+                }
+            }
+
+            foreach (var key in _staleKeys)
+            {
+                _providersByKey.Remove(key);
+            }
+        }
+
         public void SetProvider(string key, IControlProvider provider)
         {
             RemoveProvider(key);
@@ -78,23 +95,6 @@ namespace Assets._Game.Scripts.Entities.Modules
                 {
                     _providers[i].Reset();
                 }
-            }
-        }
-
-        private void ForgetKey(IControlProvider p)
-        {
-            _staleKeys.Clear();
-            foreach (var (key, provider) in _providersByKey)
-            {
-                if (provider == p)
-                {
-                    _staleKeys.Add(key);
-                }
-            }
-
-            foreach (var key in _staleKeys)
-            {
-                _providersByKey.Remove(key);
             }
         }
     }

@@ -40,7 +40,7 @@ The root `.editorconfig` encodes the formatting and naming rules below; Visual S
 
 - 4 spaces, no tabs. Allman braces (opening brace on its own line) for types, members and blocks.
 - Files are UTF-8 with BOM and CRLF in the working copy (git stores LF via `* text=auto`).
-- One blank line between members; group fields at the top, then properties, constructor, public methods, private methods.
+- One blank line between members; group fields at the top, then properties, constructor, public methods, private methods. Exception: a private helper called from only one method sits directly below that method (e.g. `TickEntity` right under `Tick`).
 - Long constructor or method signatures put each parameter on its own line, with the base call on the last line:
 
 ```csharp
