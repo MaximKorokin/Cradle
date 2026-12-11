@@ -36,7 +36,6 @@ namespace Assets._Game.Scripts.Locations.Markers
                 }
                 else if (!hashSet.Add(entityDefinition.Id))
                 {
-                    // Supported (the slots are combined), but usually a mistake
                     SLog.Warn($"EntitySpawnSpotDefinition {name} has duplicate EntityDefinition '{entityDefinition.name}' at index {i} in its Entities array; their slots are combined.");
                 }
             }
