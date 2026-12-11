@@ -189,7 +189,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         }
 
         [Test]
-        [Ignore("Known bug (possibly intended): several IncludedTargetDeclarations flags are combined with AND, so a query for creatures and loot matches nothing (no asset uses it yet)")]
         public void MatchFromData_CreatureAndLootDeclarations_MatchesEither()
         {
             var query = new EntityQuery(new EntityQueryData { IncludedTargetDeclarations = TargetDeclaration.Creature | TargetDeclaration.LootItem });
@@ -218,7 +217,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         }
 
         [Test]
-        [Ignore("Known bug: the Projectile target declaration is ignored, so a projectile-only query matches any entity")]
+        [Ignore("Not implemented yet: projectiles are planned; until then the Projectile target declaration is ignored and a projectile-only query matches any entity")]
         public void MatchFromData_ProjectileDeclaration_DoesNotMatchCreature()
         {
             var query = new EntityQuery(new EntityQueryData { IncludedTargetDeclarations = TargetDeclaration.Projectile });
