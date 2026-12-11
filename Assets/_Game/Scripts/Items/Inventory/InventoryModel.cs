@@ -89,8 +89,10 @@ namespace Assets._Game.Scripts.Items.Inventory
                 var kind = previousSlots[i] == null
                     ? InventoryChangeKind.Added
                     : _slots[i] == null ? InventoryChangeKind.Removed : InventoryChangeKind.Replaced;
+                // Removed carries the old stack, like Remove and RemoveFromSlot
+                var item = kind == InventoryChangeKind.Removed ? previousSlots[i].Snapshot : _slots[i].Snapshot;
                 var slot = new InventorySlot(i);
-                InventoryChanged?.Invoke(new(slot, kind, _slots[i]?.Snapshot));
+                InventoryChanged?.Invoke(new(slot, kind, item));
                 SlotChanged?.Invoke(slot);
             }
 
