@@ -46,19 +46,19 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         private void ForgetKey(IControlProvider p)
         {
-            string staleKey = null;
+            // One provider may be registered under several keys
+            var staleKeys = new List<string>();
             foreach (var (key, provider) in _providersByKey)
             {
                 if (provider == p)
                 {
-                    staleKey = key;
-                    break;
+                    staleKeys.Add(key);
                 }
             }
 
-            if (staleKey != null)
+            foreach (var key in staleKeys)
             {
-                _providersByKey.Remove(staleKey);
+                _providersByKey.Remove(key);
             }
         }
 
