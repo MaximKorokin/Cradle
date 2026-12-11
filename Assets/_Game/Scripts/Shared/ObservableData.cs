@@ -25,16 +25,24 @@ namespace Assets._Game.Scripts.Shared
 
         public override bool Equals(object obj)
         {
-            return obj is ObservableData<T> observableData && Value.Equals(observableData.Value);
+            // The comparer handles a null value
+            return obj is ObservableData<T> observableData && EqualityComparer<T>.Default.Equals(Value, observableData.Value);
         }
 
         public override int GetHashCode()
         {
-            return Value.GetHashCode();
+            return EqualityComparer<T>.Default.GetHashCode(Value);
         }
 
-        public static bool operator ==(ObservableData<T> left, ObservableData<T> right) => left.Equals(right);
-        public static bool operator !=(ObservableData<T> left, ObservableData<T> right) => !left.Equals(right);
+        public static bool operator ==(ObservableData<T> left, ObservableData<T> right)
+        {
+            return Equals(left, right);
+        }
+
+        public static bool operator !=(ObservableData<T> left, ObservableData<T> right)
+        {
+            return !Equals(left, right);
+        }
     }
 
     public interface IObservableData<T> : IReadOnlyObservableData<T>
