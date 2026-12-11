@@ -216,7 +216,7 @@ namespace Assets._Game.Scripts.Items.Commands
             var removedAmount = from.RemoveFromSlot(c.FromSlot, c.Amount);
             if (removedAmount > 0)
             {
-                _globalEventBus.Publish(new LootItemDropRequest(entity, spatialModule.Position, item.Value.Definition, removedAmount, item.Value.InstanceData));
+                _globalEventBus.Publish(new LootItemDropRequest(entity, spatialModule.Position, item.Value.Definition, removedAmount, item.Value.InstanceData?.Clone()));
                 PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDrop, c.FromContainer, default, item.Value.Definition, removedAmount);
                 return true;
             }
