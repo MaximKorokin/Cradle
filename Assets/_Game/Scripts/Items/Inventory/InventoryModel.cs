@@ -82,7 +82,11 @@ namespace Assets._Game.Scripts.Items.Inventory
         public int Add(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            // A definition with no stack size can never be stored
+            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            {
+                return 0;
+            }
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
             int remaining = snapshot.Amount;
@@ -137,7 +141,11 @@ namespace Assets._Game.Scripts.Items.Inventory
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
             if (!IsValidSlot(slot)) return 0;
-            if (snapshot.Amount <= 0) return 0;
+            // A definition with no stack size can never be stored
+            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            {
+                return 0;
+            }
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
             var s = _slots[slot.Index];
@@ -245,7 +253,11 @@ namespace Assets._Game.Scripts.Items.Inventory
         public int PreviewAdd(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            // A definition with no stack size can never be stored
+            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            {
+                return 0;
+            }
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
             int remaining = snapshot.Amount;
@@ -290,7 +302,11 @@ namespace Assets._Game.Scripts.Items.Inventory
         public int PreviewAddToSlot(InventorySlot slot, ItemStackSnapshot snapshot)
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            // A definition with no stack size can never be stored
+            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            {
+                return 0;
+            }
             if (!IsValidSlot(slot)) return 0;
 
             var existing = _slots[slot.Index];
