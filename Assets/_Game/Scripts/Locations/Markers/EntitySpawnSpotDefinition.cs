@@ -63,18 +63,25 @@ namespace Assets._Game.Scripts.Locations.Markers
         public EntitySpawnSpotRuntime(EntitySpawnSpotDefinition definition, Vector3 center)
         {
             _definition = definition;
-            EntityDefinitions = _definition.Entities.Select(e => e.EntityDefinition).ToList();
+            // Duplicate entries share one list of slots, so each definition is listed once
+            EntityDefinitions = _definition.Entities.Select(e => e.EntityDefinition).Distinct().ToList();
             Center = center;
 
             _respawnCooldowns = new();
             for (int i = 0; i < _definition.Entities.Length; i++)
             {
                 var entry = _definition.Entities[i];
-                _respawnCooldowns[entry.EntityDefinition.Id] = new (CooldownCounter Cooldown, bool IsSpawned, bool WasSpawned)[entry.Count];
+                var slots = new (CooldownCounter Cooldown, bool IsSpawned, bool WasSpawned)[entry.Count];
                 for (int j = 0; j < entry.Count; j++)
                 {
-                    _respawnCooldowns[entry.EntityDefinition.Id][j] = (new CooldownCounter(entry.RespawnTime), false, false);
+                    slots[j] = (new CooldownCounter(entry.RespawnTime), false, false);
                 }
+
+                // Keep the slots of earlier entries for the same definition
+                var id = entry.EntityDefinition.Id;
+                _respawnCooldowns[id] = _respawnCooldowns.TryGetValue(id, out var existing)
+                    ? existing.Concat(slots).ToArray()
+                    : slots;
             }
         }
 

@@ -167,7 +167,6 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
-        [Ignore("Known bug: duplicate entries for one EntityDefinition silently overwrite each other in the runtime, so slots of the earlier entries are lost (OnValidate reports the duplicate only in the editor)")]
         public void CreateRuntime_DuplicateEntries_KeepsAllSlotsOrReportsError()
         {
             var errors = new List<string>();
@@ -186,6 +185,17 @@ namespace Assets._Game.Tests.EditMode.Locations
 
             Application.logMessageReceived -= OnLog;
             Assert.IsTrue(available == 3 || errors.Count > 0, $"Available spawns: {available}, errors: {errors.Count}");
+        }
+
+        [Test]
+        public void CreateRuntime_DuplicateEntries_ListsDefinitionOnceWithAllSlots()
+        {
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 0f), Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
+
+            var available = runtime.GetAvailableSpawnsAmount(_wolf.Id);
+
+            CollectionAssert.AreEqual(new[] { _wolf }, runtime.EntityDefinitions);
+            Assert.AreEqual(3, available);
         }
 
         private EntityDefinition CreateEntityDefinition(string name)
