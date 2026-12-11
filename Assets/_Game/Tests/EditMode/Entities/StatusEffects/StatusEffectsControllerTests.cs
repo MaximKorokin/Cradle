@@ -179,7 +179,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         [Test]
         public void SetCharges_OnActiveEffect_RaisesUpdated()
         {
-            var shield = CreateEffect("Shield", StatusEffectCategory.Buff, StatusEffectBehaviour.Charges, charges: 3);
+            var shield = CreateEffect("Shield", StatusEffectCategory.Buff, StatusEffectBehaviour.Charges, 0f, 3);
             _controller.AddStatusEffect(shield);
             var effect = _controller.GetStatusEffect(shield);
             _changes.Clear();
@@ -194,7 +194,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         [Test]
         public void SetCharges_OnRemovedEffect_DoesNotRaiseUpdated()
         {
-            var shield = CreateEffect("Shield", StatusEffectCategory.Buff, StatusEffectBehaviour.Charges, charges: 3);
+            var shield = CreateEffect("Shield", StatusEffectCategory.Buff, StatusEffectBehaviour.Charges, 0f, 3);
             _controller.AddStatusEffect(shield);
             var effect = _controller.GetStatusEffect(shield);
             _controller.RemoveStatusEffect(shield);
@@ -217,7 +217,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         [Test]
         public void RemainingDuration_NewEffectWithDuration_EqualsDuration()
         {
-            var effect = new StatusEffect(CreateEffect("Haste", StatusEffectCategory.Buff, StatusEffectBehaviour.Duration, duration: 5f));
+            var effect = new StatusEffect(CreateEffect("Haste", StatusEffectCategory.Buff, StatusEffectBehaviour.Duration, 5f));
 
             Assert.IsFalse(effect.IsExpired);
             Assert.AreEqual(5f, effect.RemainingDuration, 0.01f);
