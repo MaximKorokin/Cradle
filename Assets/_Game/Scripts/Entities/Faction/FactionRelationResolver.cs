@@ -36,11 +36,6 @@ namespace Assets._Game.Scripts.Entities.Faction
             return FactionRelation.None;
         }
 
-        private bool IsListed(int factionId)
-        {
-            return factionId >= 0 && factionId < _factionCount;
-        }
-
         public bool IsEnemy(Entity a, Entity b)
         {
             return GetRelation(a, b) == FactionRelation.Enemy;
@@ -59,6 +54,11 @@ namespace Assets._Game.Scripts.Entities.Faction
         public bool IsSelf(Entity a, Entity b)
         {
             return GetRelation(a, b) == FactionRelation.Self;
+        }
+
+        private bool IsListed(int factionId)
+        {
+            return factionId >= 0 && factionId < _factionCount;
         }
     }
 }
