@@ -36,7 +36,16 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         public void AddModifier(StatModifierSource source, StatModifier modifier)
         {
-            _modifiers.Add((source, modifier));
+            // Keep the list sorted by Stage then Priority on insert; equal entries stay in insertion order,
+            // so the winner among equal-priority overrides does not change between recalculations
+            var entry = (source, modifier);
+            var index = _modifiers.Count;
+            while (index > 0 && ModifierComparison(_modifiers[index - 1], entry) > 0)
+            {
+                index--;
+            }
+
+            _modifiers.Insert(index, entry);
         }
 
         public int RemoveBySource(StatModifierSource source)
@@ -47,9 +56,6 @@ namespace Assets._Game.Scripts.Entities.Stats
         public float Calculate()
         {
             float value = BaseValue;
-
-            // Sort by Stage then Priority (Priority used within same stage)
-            _modifiers.Sort(ModifierComparison);
 
             float addAccumulated = 0f;
             float multiplyAccumulated = 0f;
