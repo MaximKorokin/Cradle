@@ -26,7 +26,8 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
 
         public bool Remove(string id)
         {
-            if (_byId.TryGetValue(id, out var e))
+            // Same as TryGet: a null id is simply not found
+            if (id != null && _byId.TryGetValue(id, out var e))
             {
                 _byId.Remove(id);
                 if (_handles.TryGetValue(id, out var handle))
@@ -46,7 +47,11 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
             return _byId.Values.Count;
         }
 
-        public bool Contains(string id) => _byId.ContainsKey(id);
+        public bool Contains(string id)
+        {
+            return id != null && _byId.ContainsKey(id);
+        }
+
         public T Get(string id) => _byId[id];
         public bool TryGet(string id, out T e)
         {
