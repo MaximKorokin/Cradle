@@ -88,7 +88,6 @@ namespace Assets._Game.Scripts.Items.Shop
             }
 
             // When adding items (from player selling), they are finite (not infinite)
-            // Split into stacks of at most MaxAmount, like any other container
             var remaining = snapshot.Amount;
             while (remaining > 0)
             {
