@@ -34,20 +34,29 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
 
         private void OnRecipeActionClicked(CraftingRecipeDefinition recipe)
         {
-            var maxCraftable = _craftingService.CalculateMaxCraftable(recipe, Data.InventoryModel);
-            if (maxCraftable == 0)
+            // The cap goes into the search, so the returned count is always craftable
+            var maxAmount = _craftingService.CalculateMaxCraftable(recipe, Data.InventoryModel, recipe.Result.ItemDefinition.MaxAmount);
+            if (maxAmount == 0)
+            {
                 return;
-
-            var maxResultAmount = recipe.Result.ItemDefinition.MaxAmount;
-            var maxAmount = System.Math.Min(maxCraftable, maxResultAmount);
+            }
 
             WindowUtils.ShowAmountPickerThenConfirmation(
                 _globalEventBus,
                 maxAmount,
                 maxAmount,
                 "Confirm Crafting",
-                amount => $"Craft {amount}x {recipe.Result.ItemDefinition.Name}?",
-                selectedAmount => _globalEventBus.Publish(new CraftRequest(Data.InventoryPath, recipe.Id, selectedAmount)));
+                // A smaller count may not fit: freed space depends on how many ingredients are used
+                amount => _craftingService.CanCraft(recipe, amount, Data.InventoryModel)
+                    ? $"Craft {amount}x {recipe.Result.ItemDefinition.Name}?"
+                    : $"Not enough space to craft {amount}x {recipe.Result.ItemDefinition.Name}",
+                selectedAmount =>
+                {
+                    if (_craftingService.CanCraft(recipe, selectedAmount, Data.InventoryModel))
+                    {
+                        _globalEventBus.Publish(new CraftRequest(Data.InventoryPath, recipe.Id, selectedAmount));
+                    }
+                });
         }
     }
 }

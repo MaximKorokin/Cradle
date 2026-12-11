@@ -167,6 +167,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
             var inventory = CreateInventory(6, (_wood, 10), (_stone, 7));
 
             Assert.AreEqual(2, _service.CalculateMaxCraftable(recipe, inventory));
+            Assert.IsTrue(_service.CanCraftAny(recipe, inventory));
         }
 
         [Test]
@@ -197,6 +198,18 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
             // One craft leaves 2 wood in the only slot; two crafts empty it
             Assert.IsFalse(_service.CanCraft(recipe, 1, inventory));
             Assert.AreEqual(2, _service.CalculateMaxCraftable(recipe, inventory));
+        }
+
+        [Test]
+        public void CalculateMaxCraftable_WithCap_ReturnsCraftableCountWithinCap()
+        {
+            var recipe = CreateRecipe(_plank, 1, (_wood, 1));
+            var inventory = CreateInventory(2, (_wood, 10));
+
+            var max = _service.CalculateMaxCraftable(recipe, inventory, 3);
+
+            Assert.AreEqual(3, max);
+            Assert.IsTrue(_service.CanCraft(recipe, max, inventory));
         }
 
         [Test]
