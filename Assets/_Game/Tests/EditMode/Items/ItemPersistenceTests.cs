@@ -88,7 +88,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: loading a save with an item whose definition no longer exists throws NullReferenceException")]
         public void Apply_InventorySaveWithUnknownDefinition_SkipsThatItem()
         {
             var save = new InventorySave
@@ -105,6 +104,23 @@ namespace Assets._Game.Tests.EditMode.Items
 
             Assert.IsNull(restored.Get(new InventorySlot(0)));
             Assert.AreEqual(2, restored.Get(new InventorySlot(1)).Value.Amount);
+        }
+
+        [Test]
+        public void Apply_EquipmentSaveWithUnknownDefinition_SkipsThatItem()
+        {
+            var save = new EquipmentSave
+            {
+                Items = new[]
+                {
+                    new EquipmentSlotSave { Type = EquipmentSlotType.Weapon, Index = 0, Stack = new ItemStackSave { ItemDefinitionId = "deleted-item", Amount = 1 } },
+                },
+            };
+            LogAssert.ignoreFailingMessages = true;
+
+            var restored = _equipmentModelFactory.Apply(_equipmentModelFactory.Create(new[] { EquipmentSlotType.Weapon }), save);
+
+            Assert.IsNull(restored.Get(new EquipmentSlotKey(EquipmentSlotType.Weapon, 0)));
         }
 
         [Test]

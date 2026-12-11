@@ -13,6 +13,11 @@ namespace Assets._Game.Scripts.Items
             _instanceDataFactory = instanceDataFactory;
         }
 
+        public bool HasDefinition(string definitionId)
+        {
+            return _itemCatalog.TryGet(definitionId, out _);
+        }
+
         public ItemStack Create(string definitionId, int amount)
         {
             var definition = _itemCatalog.Get(definitionId);
