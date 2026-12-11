@@ -541,7 +541,23 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: SortBy compares sorted stacks without empty slots, so it always reports a change")]
+        public void SortBy_ScatteredStacks_ReportsEveryChangedSlot()
+        {
+            var inventory = _context.CreateInventory(4);
+            inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 3));
+            inventory.AddToSlot(new InventorySlot(3), ItemTestContext.CreateSnapshot(_arrow, 7));
+            var changes = new List<InventoryChange>();
+            inventory.InventoryChanged += changes.Add;
+
+            inventory.SortBy(snapshot => snapshot.Definition.Name);
+
+            // Slot-based listeners (e.g. carry weight) must see where every stack went
+            CollectionAssert.AreEquivalent(new[] { 0, 3 }, changes.Select(change => change.Slot.Index));
+            Assert.AreEqual(_arrow, changes.Single(change => change.Slot.Index == 0).Item.Value.Definition);
+            Assert.IsNull(changes.Single(change => change.Slot.Index == 3).Item);
+        }
+
+        [Test]
         public void SortBy_AlreadySortedWithEmptySlots_DoesNotRaiseChanged()
         {
             var inventory = _context.CreateInventory(3);
