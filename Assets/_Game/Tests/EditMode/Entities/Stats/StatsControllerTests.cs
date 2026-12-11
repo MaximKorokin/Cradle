@@ -102,7 +102,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         }
 
         [Test]
-
         public void SetBase_RegulatedToCurrentValue_RaisesNothing()
         {
             _stats.SetBase(StatId.MoveSpeed, 0f);
