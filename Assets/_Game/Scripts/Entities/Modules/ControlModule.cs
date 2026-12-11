@@ -13,7 +13,7 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         private readonly List<IControlProvider> _providers = new();
         private readonly Dictionary<string, IControlProvider> _providersByKey = new();
-        private readonly List<string> _staleKeys = new();
+        private readonly Dictionary<IControlProvider, string> _keysByProvider = new();
 
         public IReadOnlyList<IControlProvider> Providers => _providers;
 
@@ -39,26 +39,12 @@ namespace Assets._Game.Scripts.Entities.Modules
         {
             if (_providers.Remove(p))
             {
-                ForgetKey(p);
+                if (_keysByProvider.Remove(p, out var key))
+                {
+                    _providersByKey.Remove(key);
+                }
 
                 p.Reset();
-            }
-        }
-
-        private void ForgetKey(IControlProvider p)
-        {
-            _staleKeys.Clear();
-            foreach (var (key, provider) in _providersByKey)
-            {
-                if (provider == p)
-                {
-                    _staleKeys.Add(key);
-                }
-            }
-
-            foreach (var key in _staleKeys)
-            {
-                _providersByKey.Remove(key);
             }
         }
 
@@ -73,6 +59,7 @@ namespace Assets._Game.Scripts.Entities.Modules
 
             AddProvider(provider);
             _providersByKey.Add(key, provider);
+            _keysByProvider.Add(provider, key);
         }
 
         public bool RemoveProvider(string key)
@@ -82,7 +69,6 @@ namespace Assets._Game.Scripts.Entities.Modules
                 return false;
             }
 
-            _providersByKey.Remove(key);
             RemoveProvider(provider);
             return true;
         }
