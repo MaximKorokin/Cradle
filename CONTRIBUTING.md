@@ -77,7 +77,7 @@ public void Print()
 ```
 
 - Expression bodies (`=>`) stay allowed for read-only properties and lambdas: `public bool IsBound => Id != null;`
-- Existing code still has one-line `if`s and `=>` methods; convert them when touching the code.
+- Existing code does not follow every rule yet. When a change touches a file, bring the whole file to this style (braces, block-bodied methods, member order), not only the changed lines.
 
 ### Naming
 
