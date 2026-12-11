@@ -101,7 +101,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             _bus.Publish(new InventorySortRequest(InventorySortingType.ByName, _inventory));
 
-            // Overweight checks react to every CarryWeight change, so no intermediate value may exceed the real one
             Assert.AreEqual(17f, _stats.Stats.Get(StatId.CarryWeight), Tolerance);
             foreach (var weight in seenWeights)
             {

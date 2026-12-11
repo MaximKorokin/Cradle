@@ -78,7 +78,6 @@ namespace Assets._Game.Scripts.Items.Inventory
                 SubscribeSlot(i);
             }
 
-            // Slot-based listeners (e.g. carry weight per slot) need to know where every stack went
             for (int i = 0; i < _slots.Length; i++)
             {
                 if (ReferenceEquals(previousSlots[i], _slots[i]))
@@ -89,7 +88,6 @@ namespace Assets._Game.Scripts.Items.Inventory
                 var kind = previousSlots[i] == null
                     ? InventoryChangeKind.Added
                     : _slots[i] == null ? InventoryChangeKind.Removed : InventoryChangeKind.Replaced;
-                // Removed carries the old stack, like Remove and RemoveFromSlot
                 var item = kind == InventoryChangeKind.Removed ? previousSlots[i].Snapshot : _slots[i].Snapshot;
                 var slot = new InventorySlot(i);
                 InventoryChanged?.Invoke(new(slot, kind, item));

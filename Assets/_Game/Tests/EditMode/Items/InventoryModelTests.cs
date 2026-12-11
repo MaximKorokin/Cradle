@@ -553,7 +553,6 @@ namespace Assets._Game.Tests.EditMode.Items
 
             inventory.SortBy(snapshot => snapshot.Definition.Name);
 
-            // Slot-based listeners (e.g. carry weight) must see where every stack went
             CollectionAssert.AreEquivalent(new[] { 0, 3 }, changes.Select(change => change.Slot.Index));
             CollectionAssert.AreEquivalent(new[] { 0, 3 }, changedSlots);
             var added = changes.Single(change => change.Slot.Index == 0);
