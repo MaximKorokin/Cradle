@@ -103,7 +103,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
 
         [Test]
 
-        [Ignore("Known bug: SetBase compares the value before regulation and raises a change for a no-op")]
         public void SetBase_RegulatedToCurrentValue_RaisesNothing()
         {
             _stats.SetBase(StatId.MoveSpeed, 0f);
