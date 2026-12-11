@@ -22,6 +22,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         private ActionDefinition _throwAction;
         private ActionSystem _system;
         private ActionModule _actions;
+        private RestrictionStateModule _restrictions;
         private EquipmentModel _equipment;
         private ItemDefinition _bombs;
 
@@ -42,6 +43,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var entity = new Entity(null);
             _actions = new ActionModule(new List<ActionInstance>(), new Dictionary<SpecialActionKind, ActionInstance>());
             _equipment = _items.CreateEquipmentModel(EquipmentSlotType.Utility);
+            _restrictions = new RestrictionStateModule();
+            entity.AddModule(_restrictions);
             entity.AddModule(_actions);
             entity.AddModule(new StatModule(new StatsController(new[] { (StatId.PhysicalActionDelay, 0f) }, new StatRegulator())));
             entity.AddModule(new IntentModule());
@@ -56,6 +59,20 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _system.Dispose();
             Object.DestroyImmediate(_throwAction);
             _items.Dispose();
+        }
+
+        [TestCase(RestrictionState.Stunned)]
+        [TestCase(RestrictionState.Feared)]
+        [TestCase(RestrictionState.Dead)]
+        public void RestrictionAdded_DuringPreparation_InterruptsAction(RestrictionState state)
+        {
+            _actions.ActiveAction = new ActionInstance(_throwAction);
+            _actions.IsPreparing = true;
+
+            _restrictions.Add(state);
+
+            Assert.IsNull(_actions.ActiveAction);
+            Assert.IsFalse(_actions.IsPreparing);
         }
 
         [Test]

@@ -37,6 +37,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             TrackEntityEvent<EquipmentChangedEvent>(OnEquipmentChanged);
             TrackEntityEvent<EntityRepositionRequest>(OnEntityRepositionRequested);
+            // The default query skips stunned, feared and dead entities, which are exactly the ones to handle here
+            TrackEntityEvent<RestrictionStateChangedEvent>(
+                OnRestrictionStateChanged,
+                new EntityQuery(RestrictionState.Disabled, new[] { typeof(ActionModule), typeof(StatModule) }));
             TrackEntityCreatedEvent(OnEntityCreated);
         }
 
@@ -86,6 +90,23 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             var statModule = entity.GetModule<StatModule>();
             var actionModule = entity.GetModule<ActionModule>();
+            InterruptActiveAction(statModule, actionModule);
+        }
+
+        private void OnRestrictionStateChanged(Entity entity, RestrictionStateChangedEvent e)
+        {
+            // Losing control or dying stops the current swing or cast instead of pausing it
+            const RestrictionState interruptingStates = RestrictionState.Dead | RestrictionState.Stunned | RestrictionState.Feared;
+            if (e.Kind != RestrictionStateChangeKind.Added || (e.State & interruptingStates) == 0)
+            {
+                return;
+            }
+
+            if (!entity.TryGetModule<ActionModule>(out var actionModule) || !entity.TryGetModule<StatModule>(out var statModule))
+            {
+                return;
+            }
+
             InterruptActiveAction(statModule, actionModule);
         }
 
