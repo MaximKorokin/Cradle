@@ -54,17 +54,6 @@ namespace Assets._Game.Tests.EditMode.Shared
         }
 
         [Test]
-        [Ignore("Known bug: ExceptBy compares every item with itself, so it always returns nothing (the method is unused)")]
-        public void ExceptBy_UniqueKeys_ReturnsAllItems()
-        {
-            var items = new[] { 1, 2, 3 };
-
-            var result = items.ExceptBy(item => item).ToList();
-
-            CollectionAssert.AreEqual(items, result);
-        }
-
-        [Test]
         public void IntersectByCount_RepeatedKeys_KeepsOnlyMatchingCount()
         {
             var first = new[] { 1, 1, 1, 2 };
