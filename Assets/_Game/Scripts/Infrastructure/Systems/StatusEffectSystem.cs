@@ -40,22 +40,24 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void Tick(float delta)
         {
-            IterateMatchingEntities(Tick);
+            // One shared tick rate for all entities, so check it once per frame
+            if (!_tickCooldownCounter.TryReset())
+            {
+                return;
+            }
+
+            IterateMatchingEntities(RemoveExpiredStatusEffects);
         }
 
-        public void Tick(Entity entity)
+        private void RemoveExpiredStatusEffects(Entity entity)
         {
             var statusEffectModule = entity.GetModule<StatusEffectModule>();
-
-            if (_tickCooldownCounter.TryReset())
+            var statusEffects = statusEffectModule.StatusEffects.GetStatusEffects().ToArray();
+            foreach (var statusEffect in statusEffects)
             {
-                var statusEffects = statusEffectModule.StatusEffects.GetStatusEffects().ToArray();
-                foreach (var statusEffect in statusEffects)
+                if (statusEffect.IsExpired)
                 {
-                    if (statusEffect.IsExpired)
-                    {
-                        GlobalEventBus.Publish(new StatusEffectRemoveRequest(entity, statusEffect.Definition));
-                    }
+                    GlobalEventBus.Publish(new StatusEffectRemoveRequest(entity, statusEffect.Definition));
                 }
             }
         }
