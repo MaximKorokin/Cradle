@@ -124,6 +124,17 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
+        public void SetLevel_WithExperience_RaisesNoExperiencePopup()
+        {
+            _leveling.AddExperience(50);
+            _experienceEvents.Clear();
+
+            _leveling.SetLevel(3);
+
+            CollectionAssert.IsEmpty(_experienceEvents);
+        }
+
+        [Test]
         public void SetLevel_ValidLevel_SetsLevelAndResetsExperience()
         {
             _leveling.AddExperience(50);
