@@ -10,7 +10,6 @@ using Assets._Game.Scripts.Items.ItemSets;
 using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
@@ -38,7 +37,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             {
                 new StatusEffectCategoryConfig { StatusEffectCategory = StatusEffectCategory.Buff, MaxAmount = 2 },
             });
-            typeof(StatusEffectsConfig).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(statusEffectsConfig, null);
 
             _chargedBuff = CreateObject<StatusEffectDefinition>();
             ItemTestContext.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.Category), StatusEffectCategory.Buff);

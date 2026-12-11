@@ -34,7 +34,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _config = Object.Instantiate(template);
             _createdObjects.Add(template);
             _createdObjects.Add(_config);
-            typeof(StatusEffectsConfig).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_config, null);
 
             _timedBuff = ScriptableObject.CreateInstance<StatusEffectDefinition>();
             ItemTestContext.SetAutoProperty(_timedBuff, nameof(StatusEffectDefinition.Category), StatusEffectCategory.Buff);
