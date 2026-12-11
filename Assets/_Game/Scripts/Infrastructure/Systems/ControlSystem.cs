@@ -159,12 +159,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest request)
         {
-            ResetControl(entity, keepKeyedProviders: true);
+            ResetControl(entity, ProviderReset.ExceptStatusEffects);
         }
 
         private void OnEntityAiToggleRequested(Entity entity, EntityAiToggleRequest request)
         {
-            ResetControl(entity, resetProviders: false);
+            ResetControl(entity, ProviderReset.None);
 
             if (!entity.TryGetModule<ControlModule>(out var controlModule))
             {
@@ -181,17 +181,24 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private static void ResetControl(Entity entity, bool resetProviders = true, bool keepKeyedProviders = false)
+        private static void ResetControl(Entity entity, ProviderReset providerReset = ProviderReset.All)
         {
             if (entity.TryGetModule<IntentModule>(out var intentModule))
             {
                 intentModule.ClearIntents();
             }
 
-            if (resetProviders && entity.TryGetModule<ControlModule>(out var controlModule))
+            if (providerReset != ProviderReset.None && entity.TryGetModule<ControlModule>(out var controlModule))
             {
-                controlModule.ResetProviders(keepKeyedProviders);
+                controlModule.ResetProviders(providerReset == ProviderReset.ExceptStatusEffects);
             }
+        }
+
+        private enum ProviderReset
+        {
+            All,
+            ExceptStatusEffects,
+            None,
         }
     }
 
