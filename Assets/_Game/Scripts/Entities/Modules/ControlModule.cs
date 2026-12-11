@@ -36,8 +36,29 @@ namespace Assets._Game.Scripts.Entities.Modules
         {
             if (_providers.Remove(p))
             {
+                // A keyed provider removed directly (e.g. expired) must not leave its key behind
+                ForgetKey(p);
+
                 // Let the provider undo its effects (e.g. stun) when it is dropped early
                 p.Reset();
+            }
+        }
+
+        private void ForgetKey(IControlProvider p)
+        {
+            string staleKey = null;
+            foreach (var (key, provider) in _providersByKey)
+            {
+                if (provider == p)
+                {
+                    staleKey = key;
+                    break;
+                }
+            }
+
+            if (staleKey != null)
+            {
+                _providersByKey.Remove(staleKey);
             }
         }
 

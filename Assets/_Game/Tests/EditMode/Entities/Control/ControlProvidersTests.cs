@@ -121,6 +121,18 @@ namespace Assets._Game.Tests.EditMode.Entities.Control
         }
 
         [Test]
+        public void RemoveProvider_KeyedProviderRemovedDirectly_ForgetsKey()
+        {
+            var stun = new StunControlProvider(1f);
+            _control.SetProvider("stun", stun);
+
+            _control.RemoveProvider(stun);
+            var removedByKey = _control.RemoveProvider("stun");
+
+            Assert.IsFalse(removedByKey);
+        }
+
+        [Test]
         public void RemoveProvider_UnknownKey_ReturnsFalse()
         {
             var removed = _control.RemoveProvider("missing");
