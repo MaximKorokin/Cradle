@@ -30,7 +30,7 @@ namespace Assets._Game.Scripts.Infrastructure.Services
 
         public bool CanCraftAny(CraftingRecipeDefinition recipe, InventoryModel inventoryModel)
         {
-            // Not CanCraft(1): consuming more ingredients can free a slot that one craft does not
+            // Consuming more ingredients can free a slot that a single craft does not
             return CalculateMaxCraftable(recipe, inventoryModel) > 0;
         }
 
@@ -94,7 +94,6 @@ namespace Assets._Game.Scripts.Infrastructure.Services
             return maxCrafts;
         }
 
-        // Checks space for the result after the ingredients are gone, as Craft does it in that order.
         // The working inventory is overwritten with the source contents first.
         private bool FitsAfterIngredients(CraftingRecipeDefinition recipe, int craftCount, InventoryModel source, InventoryModel working)
         {

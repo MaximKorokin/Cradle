@@ -34,7 +34,6 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
 
         private void OnRecipeActionClicked(CraftingRecipeDefinition recipe)
         {
-            // The cap goes into the search, so the returned count is always craftable
             var maxAmount = _craftingService.CalculateMaxCraftable(recipe, Data.InventoryModel, recipe.Result.ItemDefinition.MaxAmount);
             if (maxAmount == 0)
             {
