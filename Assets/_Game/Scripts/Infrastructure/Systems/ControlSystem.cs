@@ -44,7 +44,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             var controlModule = entity.GetModule<ControlModule>();
 
             // Iterate backwards so removing a provider does not skip the next one
-            for (int i = controlModule.Providers.Count - 1; i >= 0; i--)
+            for (var i = controlModule.Providers.Count - 1; i >= 0; i--)
             {
                 if (!controlModule.Providers[i].IsAlive)
                 {
@@ -61,7 +61,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             OptimizedOperationUtils.CollectUnique(controlModule.RawControlProviders, controlModule.UniqueControlProviders);
 
-            for (int i = 0; i < controlModule.UniqueControlProviders.Length; i++)
+            for (var i = 0; i < controlModule.UniqueControlProviders.Length; i++)
             {
                 if (controlModule.UniqueControlProviders[i] == null)
                 {
@@ -75,9 +75,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private static IControlProvider SelectBestControlProvider(ControlModule controlModule, ControlMask mask)
         {
             IControlProvider best = null;
-            int bestPriority = int.MinValue;
+            var bestPriority = int.MinValue;
 
-            for (int i = 0; i < controlModule.Providers.Count; i++)
+            for (var i = 0; i < controlModule.Providers.Count; i++)
             {
                 var provider = controlModule.Providers[i];
                 if (!provider.IsAlive)

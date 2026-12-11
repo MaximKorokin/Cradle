@@ -27,12 +27,12 @@ namespace Assets._Game.Scripts.Entities.Control
                 return;
             }
 
-            if (!Entity.TryGetModule(out IntentModule intent))
+            if (!Entity.TryGetModule<IntentModule>(out var intent))
             {
                 return;
             }
 
-            if (!Entity.TryGetModule(out SpatialModule spatial))
+            if (!Entity.TryGetModule<SpatialModule>(out var spatial))
             {
                 return;
             }

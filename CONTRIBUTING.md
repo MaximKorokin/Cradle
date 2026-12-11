@@ -50,7 +50,7 @@ public LevelingSystem(
     LevelingConfig levelingConfig) : base(globalEventBus, repository)
 ```
 
-- `var` when the type is obvious from the right side; explicit type for `for (int i = 0; ...)` counters and where it helps reading.
+- Declare local variables with `var` whenever possible, `for` loop counters included. Use an explicit type only where `var` cannot work, e.g. a `null` initializer.
 - Target-typed `new()` for field initializers: `private readonly List<IDisposable> _subscriptions = new();`
 - Avoid named arguments; pass arguments positionally, bare `true` and `false` included.
 - Prefer `for` loops over `foreach`/LINQ in per-frame code (systems, `Tick`). LINQ is fine in setup code, UI data aggregation and editor code.
