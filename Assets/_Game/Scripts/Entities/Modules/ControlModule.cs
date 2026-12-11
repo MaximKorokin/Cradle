@@ -6,13 +6,16 @@ namespace Assets._Game.Scripts.Entities.Modules
 {
     public sealed class ControlModule : EntityModuleBase
     {
-        private readonly List<IControlProvider> _providers = new();
-        private readonly Dictionary<string, IControlProvider> _providersByKey = new();
-        public IReadOnlyList<IControlProvider> Providers => _providers;
-
         public const int ControlMaskCount = 3;
+
         public readonly IControlProvider[] RawControlProviders = new IControlProvider[ControlMaskCount];
         public readonly IControlProvider[] UniqueControlProviders = new IControlProvider[ControlMaskCount];
+
+        private readonly List<IControlProvider> _providers = new();
+        private readonly Dictionary<string, IControlProvider> _providersByKey = new();
+        private readonly Dictionary<IControlProvider, string> _keysByProvider = new();
+
+        public IReadOnlyList<IControlProvider> Providers => _providers;
 
         protected override void OnAttach()
         {
@@ -34,34 +37,51 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void RemoveProvider(IControlProvider p)
         {
-            _providers.Remove(p);
+            if (_providers.Remove(p))
+            {
+                if (_keysByProvider.Remove(p, out var key))
+                {
+                    _providersByKey.Remove(key);
+                }
+
+                p.Reset();
+            }
         }
 
         public void SetProvider(string key, IControlProvider provider)
         {
             RemoveProvider(key);
 
-            if (provider == null) return;
+            if (provider == null)
+            {
+                return;
+            }
 
             AddProvider(provider);
             _providersByKey.Add(key, provider);
+            _keysByProvider.Add(provider, key);
         }
 
         public bool RemoveProvider(string key)
         {
             if (!_providersByKey.TryGetValue(key, out var provider))
+            {
                 return false;
+            }
 
-            _providersByKey.Remove(key);
             RemoveProvider(provider);
             return true;
         }
 
-        public void ResetProviders()
+        public void ResetProviders(bool resetKeyed = true, bool resetUnkeyed = true)
         {
-            for (int i = 0; i < Providers.Count; i++)
+            for (int i = 0; i < _providers.Count; i++)
             {
-                Providers[i].Reset();
+                var isKeyed = _providersByKey.ContainsValue(_providers[i]);
+                if (isKeyed ? resetKeyed : resetUnkeyed)
+                {
+                    _providers[i].Reset();
+                }
             }
         }
     }

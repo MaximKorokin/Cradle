@@ -1,4 +1,5 @@
-﻿using Assets._Game.Scripts.Entities.StatusEffects;
+﻿using Assets._Game.Scripts.Entities.Control;
+using Assets._Game.Scripts.Entities.StatusEffects;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
@@ -182,7 +183,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         [Test]
         public void SetCharges_OnActiveEffect_RaisesUpdated()
         {
-            var shield = CreateEffect("Shield", StatusEffectCategory.Buff, StatusEffectBehaviour.Charges, charges: 3);
+            var shield = CreateEffect("Shield", StatusEffectCategory.Buff, StatusEffectBehaviour.Charges, 0f, 3);
             _controller.AddStatusEffect(shield);
             var effect = _controller.GetStatusEffect(shield);
             _changes.Clear();
@@ -197,7 +198,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         [Test]
         public void SetCharges_OnRemovedEffect_DoesNotRaiseUpdated()
         {
-            var shield = CreateEffect("Shield", StatusEffectCategory.Buff, StatusEffectBehaviour.Charges, charges: 3);
+            var shield = CreateEffect("Shield", StatusEffectCategory.Buff, StatusEffectBehaviour.Charges, 0f, 3);
             _controller.AddStatusEffect(shield);
             var effect = _controller.GetStatusEffect(shield);
             _controller.RemoveStatusEffect(shield);
@@ -220,7 +221,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         [Test]
         public void RemainingDuration_NewEffectWithDuration_EqualsDuration()
         {
-            var effect = new StatusEffect(CreateEffect("Haste", StatusEffectCategory.Buff, StatusEffectBehaviour.Duration, duration: 5f));
+            var effect = new StatusEffect(CreateEffect("Haste", StatusEffectCategory.Buff, StatusEffectBehaviour.Duration, 5f));
 
             Assert.IsFalse(effect.IsExpired);
             Assert.AreEqual(5f, effect.RemainingDuration, 0.01f);
@@ -242,6 +243,69 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
             LogAssert.Expect(LogType.Error, new Regex("does not have charges behaviour"));
 
             effect.SetCharges(2);
+        }
+
+        [Test]
+        public void AddStatusEffect_SameControlKind_ReplacesActiveOne()
+        {
+            var shortStun = CreateControlEffect("ShortStun", new StunControlProviderData());
+            var longStun = CreateControlEffect("LongStun", new StunControlProviderData());
+            _controller.AddStatusEffect(shortStun);
+            _changes.Clear();
+
+            _controller.AddStatusEffect(longStun);
+
+            Assert.IsFalse(_controller.HasStatusEffect(shortStun));
+            Assert.IsTrue(_controller.HasStatusEffect(longStun));
+            // The old stun is removed before the new one is added
+            CollectionAssert.AreEqual(
+                new[] { StatusEffectChangeKind.Removed, StatusEffectChangeKind.Added },
+                _changes.Select(change => change.Kind));
+        }
+
+        [Test]
+        public void WouldRemoveOtherStatusEffect_SameControlKindInOtherCategory_ReturnsTrue()
+        {
+            var config = CreateLoadedConfig((StatusEffectCategory.Buff, 2), (StatusEffectCategory.Debuff, 2));
+            EnsureCategoryLimitsLoaded(config);
+            var controller = new StatusEffectsController(config);
+            var stun = CreateControlEffect("Stun", new StunControlProviderData());
+            var curse = CreateEffect("Curse", StatusEffectCategory.Debuff);
+            ItemTestContext.SetAutoProperty(curse, nameof(StatusEffectDefinition.ControlProvider), new StunControlProviderData());
+            controller.AddStatusEffect(stun);
+
+            Assert.IsTrue(controller.WouldRemoveOtherStatusEffect(curse));
+        }
+
+        [Test]
+        public void WouldRemoveOtherStatusEffect_FullCategoryWithSameControlKind_MatchesAdd()
+        {
+            var oldStun = CreateControlEffect("OldStun", new StunControlProviderData());
+            var haste = CreateEffect("Haste", StatusEffectCategory.Buff);
+            var newStun = CreateControlEffect("NewStun", new StunControlProviderData());
+            _controller.AddStatusEffect(oldStun);
+            _controller.AddStatusEffect(haste);
+
+            var wouldRemove = _controller.WouldRemoveOtherStatusEffect(newStun);
+            _controller.AddStatusEffect(newStun);
+
+            // The answer matches what adding does: the old stun goes, haste stays
+            Assert.IsTrue(wouldRemove);
+            Assert.IsFalse(_controller.HasStatusEffect(oldStun));
+            Assert.IsTrue(_controller.HasStatusEffect(haste));
+        }
+
+        [Test]
+        public void AddStatusEffect_DifferentControlKind_KeepsBoth()
+        {
+            var stun = CreateControlEffect("Stun", new StunControlProviderData());
+            var fear = CreateControlEffect("Fear", new FearControlProviderData());
+
+            _controller.AddStatusEffect(stun);
+            _controller.AddStatusEffect(fear);
+
+            Assert.IsTrue(_controller.HasStatusEffect(stun));
+            Assert.IsTrue(_controller.HasStatusEffect(fear));
         }
 
         /// <summary>
@@ -291,6 +355,13 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
             ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.Duration), duration);
             ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.Charges), charges);
             _createdObjects.Add(definition);
+            return definition;
+        }
+
+        private StatusEffectDefinition CreateControlEffect(string name, ControlProviderData controlProvider)
+        {
+            var definition = CreateEffect(name, StatusEffectCategory.Buff);
+            ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.ControlProvider), controlProvider);
             return definition;
         }
     }
