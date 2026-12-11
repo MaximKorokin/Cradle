@@ -63,6 +63,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             Assert.IsTrue(result);
             Assert.AreEqual(10, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
+            Assert.AreEqual(1, _analytics.Count);
+            Assert.AreEqual(10f, _analytics[0].Value);
         }
 
         [Test]
