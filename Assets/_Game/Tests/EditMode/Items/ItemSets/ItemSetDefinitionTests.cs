@@ -81,7 +81,6 @@ namespace Assets._Game.Tests.EditMode.Items.ItemSets
         }
 
         [Test]
-        [Ignore("Known bug: a missing item in the set list makes GetItemsBonuses throw NullReferenceException, while the set catalog skips such entries")]
         public void GetItemsBonuses_SetWithMissingItem_IgnoresMissingEntry()
         {
             _otherSet = CreateSet(new[] { null, _helmet, _armor }, 2);
