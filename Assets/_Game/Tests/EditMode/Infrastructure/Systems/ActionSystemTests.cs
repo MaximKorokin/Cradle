@@ -76,6 +76,23 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void RestrictionAdded_DuringChanneling_EndsChannelAsCompleted()
+        {
+            var action = new ActionInstance(_throwAction);
+            var completed = new List<ActionInstance>();
+            _actions.Entity.Subscribe<ActionCompletedEvent>(e => completed.Add(e.ActionInstance));
+            _actions.ActiveAction = action;
+            _actions.IsChanneling = true;
+
+            _restrictions.Add(RestrictionState.Stunned);
+
+            // Same as any other interrupt: a started channel counts as used
+            Assert.IsNull(_actions.ActiveAction);
+            Assert.IsFalse(_actions.IsChanneling);
+            CollectionAssert.AreEqual(new[] { action }, completed);
+        }
+
+        [Test]
         public void EquipmentChanged_ItemWithSpecialActionEquipped_GrantsAction()
         {
             _equipment.AddToSlot(UtilitySlot, ItemTestContext.CreateSnapshot(_bombs, 3));
