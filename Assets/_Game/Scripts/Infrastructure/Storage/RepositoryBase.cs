@@ -26,7 +26,6 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
 
         public bool Remove(string id)
         {
-            // Same as TryGet: a null id is simply not found
             if (id != null && _byId.TryGetValue(id, out var e))
             {
                 _byId.Remove(id);
