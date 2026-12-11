@@ -34,7 +34,32 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void RemoveProvider(IControlProvider p)
         {
-            _providers.Remove(p);
+            if (_providers.Remove(p))
+            {
+                // A keyed provider removed directly (e.g. expired) must not leave its key behind
+                ForgetKey(p);
+
+                // Let the provider undo its effects (e.g. stun) when it is dropped early
+                p.Reset();
+            }
+        }
+
+        private void ForgetKey(IControlProvider p)
+        {
+            // One provider may be registered under several keys
+            var staleKeys = new List<string>();
+            foreach (var (key, provider) in _providersByKey)
+            {
+                if (provider == p)
+                {
+                    staleKeys.Add(key);
+                }
+            }
+
+            foreach (var key in staleKeys)
+            {
+                _providersByKey.Remove(key);
+            }
         }
 
         public void SetProvider(string key, IControlProvider provider)
