@@ -28,7 +28,6 @@ namespace Assets._Game.Scripts.Items.ItemSets
             {
                 for (int i = 0; i < _setItems.Length; i++)
                 {
-                    // Skip empty entries, as the set catalog does
                     if (_setItems[i] != null && _setItems[i].Id == item.Definition.Id)
                     {
                         count += item.Amount;
