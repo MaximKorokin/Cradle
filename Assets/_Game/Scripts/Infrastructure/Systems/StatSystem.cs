@@ -61,7 +61,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityCreated(Entity entity)
         {
-            if (!EntityQuery.Match(entity)) return;
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
 
             _derivedStatsCalculator.RecalculateDerivedStats(entity);
 
@@ -70,7 +73,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             {
                 foreach (var (slot, item) in equipmentModule.Equipment.Enumerate())
                 {
-                    if (item == null) continue;
+                    if (item == null)
+                    {
+                        continue;
+                    }
+
                     var equipmentChangedEvent = new EquipmentChangedEvent(slot, item.Value, EquipmentChangeKind.Equipped);
                     OnEquipmentChanged(entity, equipmentChangedEvent);
                 }
@@ -81,7 +88,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             {
                 foreach (var (slot, item) in inventoryModule.Inventory.Enumerate())
                 {
-                    if (item == null) continue;
+                    if (item == null)
+                    {
+                        continue;
+                    }
+
                     var inventoryChangedEvent = new InventoryChangedEvent(inventoryModule.Inventory, slot, item.Value, InventoryChangeKind.Added);
                     OnInventoryChanged(entity, inventoryChangedEvent);
                 }
@@ -144,7 +155,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             foreach (var trait in item.GetFunctionalTraits<StatModifiersTrait>(trigger))
             {
                 if (trait.CanTrigger(triggerContext))
+                {
                     result.AddRange(trait.Modifiers);
+                }
             }
 
             // Extract stat modifiers from EnchantableTrait
@@ -153,9 +166,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 foreach (var trait in item.GetFunctionalTraits<EnchantableTrait>(trigger))
                 {
                     if (trait.CanTrigger(triggerContext))
+                    {
                         result.AddRange(trait.ItemEnchantingDefinition.Levels
                             .Take(enchantInstanceData.Level)
                             .SelectMany(level => level.Bonuses));
+                    }
                 }
             }
 
@@ -172,7 +187,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             statModule.RemoveModifiers(StatModifierSource.ItemSet);
 
             if (!entity.TryGetModule<EquipmentModule>(out var equipmentModule))
+            {
                 return;
+            }
 
             var equippedItems = equipmentModule.Equipment
                 .Enumerate()

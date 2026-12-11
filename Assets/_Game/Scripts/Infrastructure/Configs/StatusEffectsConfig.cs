@@ -9,6 +9,8 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
     [CreateAssetMenu(menuName = "Configs/StatusEffectsConfig")]
     public sealed class StatusEffectsConfig : ScriptableObject
     {
+        private Dictionary<StatusEffectCategory, int> _maxAmountPerCategory;
+
         /// <summary>
         /// Number of update ticks per second.
         /// </summary>
@@ -19,14 +21,6 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
         [field: SerializeField]
         public SpecialStatusEffectDefinition[] SpecialStatusEffects { get; private set; }
 
-        private Dictionary<StatusEffectCategory, int> _maxAmountPerCategory;
-
-        private void OnValidate()
-        {
-            // Rebuilt lazily on the next lookup
-            _maxAmountPerCategory = null;
-        }
-
         public int GetMaxAmountForCategory(StatusEffectCategory category)
         {
             _maxAmountPerCategory ??= BuildMaxAmountPerCategory();
@@ -34,12 +28,19 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
             {
                 return amount;
             }
+
             return 0;
         }
 
         public StatusEffectDefinition GetSpecialStatusEffect(SpecialStatusEffectKind kind)
         {
             return SpecialStatusEffects.FirstOrDefault(x => x.Kind == kind).StatusEffectDefinition;
+        }
+
+        private void OnValidate()
+        {
+            // Rebuilt lazily on the next lookup
+            _maxAmountPerCategory = null;
         }
 
         private Dictionary<StatusEffectCategory, int> BuildMaxAmountPerCategory()

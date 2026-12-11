@@ -44,15 +44,27 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             TrackEntityCreatedEvent(OnEntityCreated);
         }
 
+        public void Tick(float delta)
+        {
+            IterateMatchingEntities(entity => TickEntity(entity, delta));
+        }
+
         private void OnEntityCreated(Entity entity)
         {
-            if (!EntityQuery.Match(entity)) return;
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
 
             if (entity.TryGetModule<EquipmentModule>(out var equipmentModule))
             {
                 foreach (var (slot, item) in equipmentModule.Equipment.Enumerate())
                 {
-                    if (item == null) continue;
+                    if (item == null)
+                    {
+                        continue;
+                    }
+
                     var equipmentChangedEvent = new EquipmentChangedEvent(slot, item.Value, EquipmentChangeKind.Equipped);
                     OnEquipmentChanged(entity, equipmentChangedEvent);
                 }
@@ -63,7 +75,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEquipmentChanged(Entity entity, EquipmentChangedEvent e)
         {
-            if (!e.Item.HasValue) return;
+            if (!e.Item.HasValue)
+            {
+                return;
+            }
 
             // Amount or instance data changes keep the item equipped, so its special action stays
             if (e.Kind == EquipmentChangeKind.Updated)
@@ -77,7 +92,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             foreach (var specialActionTrait in e.Item.Value.GetFunctionalTraits<SpecialActionTrait>(ItemTrigger.WhileEquipped))
             {
-                if (specialActionTrait == null || !specialActionTrait.CanTrigger(context)) continue;
+                if (specialActionTrait == null || !specialActionTrait.CanTrigger(context))
+                {
+                    continue;
+                }
 
                 actionModule.SetSpecialAction(
                     specialActionTrait.Kind,
@@ -110,11 +128,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         }
 
         // ───────────────────────── Tick Loop ─────────────────────────
-
-        public void Tick(float delta)
-        {
-            IterateMatchingEntities(entity => TickEntity(entity, delta));
-        }
 
         private void TickEntity(Entity entity, float delta)
         {
@@ -149,7 +162,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             var intent = entity.GetModule<IntentModule>();
 
             if (!intent.TryConsumeAction(out var actionIntent))
+            {
                 return false;
+            }
 
             var action = actionIntent.ActionInstance;
 
@@ -161,7 +176,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
 
             if (!CanStartAction(actionModule, action, entity, actionIntent))
+            {
                 return false;
+            }
 
             InterruptActiveAction(statModule, actionModule);
             ActivateAction(entity, statModule, actionModule, action, actionIntent);
@@ -174,10 +191,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             // Prevent restarting the same action.
             if (actionModule.ActiveAction?.Definition.Id == action.Definition.Id && actionModule.ActiveContext.Target == actionIntent.Target)
+            {
                 return false;
+            }
 
             if (!actionModule.GlobalCooldown.IsOver())
+            {
                 return false;
+            }
 
             var context = new InteractionContext(entity, actionIntent.Target, actionIntent.Point);
             return action.IsTargetValid(context) && action.CanStartPreparation(context);
@@ -207,7 +228,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void SyncAnimatorSpeed(Entity entity, StatModule statModule, ActionModule actionModule)
         {
             if (!entity.TryGetModule<AppearanceModule>(out var appearanceModule))
+            {
                 return;
+            }
 
             var speedMultiplier = actionModule.ActiveAction.Definition.SpeedMultiplier.GetValue(statModule);
             appearanceModule.RequestSetAnimatorValue(EntityAnimatorParameterName.ActionSpeedMultiplier, speedMultiplier);
@@ -231,7 +254,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             actionModule.RemainingPreparationTime -= delta * speedMultiplier;
 
             if (actionModule.RemainingPreparationTime > 0)
+            {
                 return;
+            }
 
             actionModule.IsPreparing = false;
 
