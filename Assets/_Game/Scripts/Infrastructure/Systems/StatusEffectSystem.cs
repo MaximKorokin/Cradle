@@ -10,7 +10,6 @@ using Assets._Game.Scripts.Items.Traits;
 using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Extensions;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
 {
@@ -19,6 +18,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly StatusEffectsConfig _statusEffectsConfig;
         private readonly CooldownCounter _tickCooldownCounter;
         private readonly List<StatusEffect> _expiredBuffer = new();
+        private readonly List<StatusEffect> _chargedBuffer = new();
 
         protected override EntityQuery EntityQuery { get; } = new(RestrictionState.Disabled, new[] { typeof(StatusEffectModule) });
 
@@ -72,9 +72,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 return;
             }
 
-            var statusEffects = statusEffectModule.StatusEffects.GetStatusEffects().ToArray();
-            foreach (var statusEffect in statusEffects)
+            statusEffectModule.StatusEffects.GetStatusEffects(_chargedBuffer);
+            for (int i = 0; i < _chargedBuffer.Count; i++)
             {
+                var statusEffect = _chargedBuffer[i];
                 if (statusEffect.Definition.Behaviour.HasFlag(StatusEffectBehaviour.Charges))
                 {
                     statusEffect.SetCharges(statusEffect.ChargesAmount - 1);

@@ -143,6 +143,15 @@ namespace Assets._Game.Scripts.Entities.StatusEffects
             }
         }
 
+        public void GetStatusEffects(List<StatusEffect> results)
+        {
+            results.Clear();
+            foreach (var stack in _statusEffects.Values)
+            {
+                results.AddRange(stack);
+            }
+        }
+
         public void GetExpiredStatusEffects(List<StatusEffect> results)
         {
             results.Clear();
