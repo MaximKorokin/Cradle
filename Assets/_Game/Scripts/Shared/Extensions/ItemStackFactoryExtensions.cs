@@ -7,7 +7,6 @@ namespace Assets._Game.Scripts.Shared.Extensions
     {
         public static ItemStack CreateAndApply(this ItemStackFactory factory, string definitionId, ItemStackSave save)
         {
-            // Saves can outlive item definitions, so a removed item is skipped instead of breaking the load
             if (!factory.HasDefinition(definitionId))
             {
                 SLog.Error($"Skipping saved item {definitionId}: its definition no longer exists");
