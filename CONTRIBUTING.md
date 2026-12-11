@@ -54,6 +54,7 @@ public LevelingSystem(
 - Target-typed `new()` for field initializers: `private readonly List<IDisposable> _subscriptions = new();`
 - Prefer `for` loops over `foreach`/LINQ in per-frame code (systems, `Tick`). LINQ is fine in setup code, UI data aggregation and editor code.
 - Comments are rare and explain *why*, not *what*. No `#region`. XML docs only on non-obvious public APIs.
+- A comment explains non-obvious behavior of the code it sits on. It does not describe the change that introduced the code, the bug it fixes or logic that lives elsewhere: that belongs in the commit message and the pull request.
 
 ### Braces
 
