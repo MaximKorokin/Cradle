@@ -143,6 +143,17 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
+        public void Drop_EnchantedItem_KeepsInstanceData()
+        {
+            _context.Inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_sword, 1, new EnchantInstanceData(3)));
+
+            _context.Handler.Handle(new DropItemCommand(_context.InventoryPath, 0, 1));
+
+            Assert.IsTrue(_drops[0].InstanceData.TryGet<EnchantInstanceData>(out var enchant));
+            Assert.AreEqual(3, enchant.Level);
+        }
+
+        [Test]
         public void Drop_MoreThanStack_DropsWholeStack()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_scroll, 3));
