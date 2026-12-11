@@ -122,6 +122,18 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
         }
 
         [Test]
+        public void HealTick_FullTarget_PublishesNothing()
+        {
+            var step = new HealStep(20, _bus);
+            var context = new InteractionContext(_source, _target, null);
+            step.Start(context);
+
+            step.Tick(context, 0f);
+
+            CollectionAssert.IsEmpty(_healEvents);
+        }
+
+        [Test]
         public void ReviveTick_PublishesInPlaceReviveForTarget()
         {
             var requests = new List<EntityReviveRequest>();
