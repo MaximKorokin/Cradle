@@ -87,11 +87,12 @@ namespace Assets._Game.Scripts.Entities.Modules
             return true;
         }
 
-        public void ResetProviders(bool keepKeyedProviders = false)
+        public void ResetProviders(bool resetKeyed = true, bool resetUnkeyed = true)
         {
             for (int i = 0; i < _providers.Count; i++)
             {
-                if (!keepKeyedProviders || !_providersByKey.ContainsValue(_providers[i]))
+                var isKeyed = _providersByKey.ContainsValue(_providers[i]);
+                if (isKeyed ? resetKeyed : resetUnkeyed)
                 {
                     _providers[i].Reset();
                 }
