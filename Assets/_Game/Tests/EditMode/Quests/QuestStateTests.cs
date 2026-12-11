@@ -103,7 +103,6 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        [Ignore("Known bug: QuestState raises ObjectivesCompleted again on every objective update after the objectives are already done, e.g. each extra kill")]
         public void ObjectivesCompleted_ExtraProgressAfterCompletion_NotRaisedAgain()
         {
             var state = new QuestState(_context.CreateQuest("Hunt", false, null, QuestTestContext.CreateKillObjective(_wolf, 1)));

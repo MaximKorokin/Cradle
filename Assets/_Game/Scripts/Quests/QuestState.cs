@@ -40,15 +40,15 @@ namespace Assets._Game.Scripts.Quests
 
         private void OnObjectiveUpdated()
         {
-            if (Objectives.All(o => o.IsCompleted))
+            var wereObjectivesCompleted = AreObjectivesCompleted;
+            AreObjectivesCompleted = Objectives.All(o => o.IsCompleted);
+
+            // Raise only when the objectives become done, not on every extra progress after that
+            if (AreObjectivesCompleted && !wereObjectivesCompleted)
             {
-                AreObjectivesCompleted = true;
                 ObjectivesCompleted?.Invoke(this);
             }
-            else
-            {
-                AreObjectivesCompleted = false;
-            }
+
             Updated?.Invoke(this);
         }
     }
