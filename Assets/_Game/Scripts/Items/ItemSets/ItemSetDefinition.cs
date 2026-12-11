@@ -22,7 +22,8 @@ namespace Assets._Game.Scripts.Items.ItemSets
 
         public IEnumerable<ItemSetBonus> GetItemsBonuses(IEnumerable<ItemStackSnapshot> items)
         {
-            var count = 0;
+            // Each set item counts once, however many copies are worn
+            var wornSetItems = new HashSet<int>();
 
             foreach (var item in items)
             {
@@ -31,13 +32,13 @@ namespace Assets._Game.Scripts.Items.ItemSets
                     // Skip empty entries, as the set catalog does
                     if (_setItems[i] != null && _setItems[i].Id == item.Definition.Id)
                     {
-                        count += item.Amount;
+                        wornSetItems.Add(i);
                         break;
                     }
                 }
             }
 
-            return GetBonuses(count);
+            return GetBonuses(wornSetItems.Count);
         }
 
         public IEnumerable<ItemSetBonus> GetBonuses(int itemCount)

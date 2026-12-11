@@ -70,7 +70,6 @@ namespace Assets._Game.Tests.EditMode.Items.ItemSets
         }
 
         [Test]
-        [Ignore("Known bug (possibly intended): GetItemsBonuses counts copies of one set item, so two identical set rings give the two-piece bonus")]
         public void GetItemsBonuses_TwoCopiesOfOneItem_CountAsOnePiece()
         {
             var items = new[] { Stack(_ring), Stack(_ring) };
