@@ -95,7 +95,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnRestrictionStateChanged(Entity entity, RestrictionStateChangedEvent e)
         {
-            // Losing control or dying stops the current swing or cast instead of pausing it
             const RestrictionState interruptingStates = RestrictionState.Dead | RestrictionState.Stunned | RestrictionState.Feared;
             if (e.Kind != RestrictionStateChangeKind.Added || (e.State & interruptingStates) == 0)
             {
