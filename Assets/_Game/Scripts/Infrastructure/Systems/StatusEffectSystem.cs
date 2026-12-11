@@ -9,6 +9,7 @@ using Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics;
 using Assets._Game.Scripts.Items.Traits;
 using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Extensions;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -17,6 +18,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly StatusEffectsConfig _statusEffectsConfig;
         private readonly CooldownCounter _tickCooldownCounter;
+        private readonly List<StatusEffect> _expiredBuffer = new();
 
         protected override EntityQuery EntityQuery { get; } = new(RestrictionState.Disabled, new[] { typeof(StatusEffectModule) });
 
@@ -51,13 +53,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void RemoveExpiredStatusEffects(Entity entity)
         {
             var statusEffectModule = entity.GetModule<StatusEffectModule>();
-            var statusEffects = statusEffectModule.StatusEffects.GetStatusEffects().ToArray();
-            foreach (var statusEffect in statusEffects)
+            statusEffectModule.StatusEffects.GetExpiredStatusEffects(_expiredBuffer);
+            for (int i = 0; i < _expiredBuffer.Count; i++)
             {
-                if (statusEffect.IsExpired)
-                {
-                    GlobalEventBus.Publish(new StatusEffectRemoveRequest(entity, statusEffect.Definition));
-                }
+                GlobalEventBus.Publish(new StatusEffectRemoveRequest(entity, _expiredBuffer[i].Definition));
             }
         }
 
