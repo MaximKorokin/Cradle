@@ -167,6 +167,18 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             Assert.IsTrue(saved == null || saved.EntitySaves == null || saved.EntitySaves.Count == 0);
         }
 
+        [Test]
+        public void ResetGameSave_LoadedSaveWithWindow_KeepsWindowPosition()
+        {
+            StoreSave("slot", withWindow: true);
+            var service = CreateService();
+            service.LoadGameSave("slot");
+
+            service.ResetGameSave();
+
+            Assert.AreEqual(new Vector2(5f, 6f), service.LoadWindow(WindowId.Stats));
+        }
+
         private void StoreSave(string slot, bool withWindow, int version = 1, long savedAtUtc = 1)
         {
             var windows = new Dictionary<WindowId, WindowSave>();
