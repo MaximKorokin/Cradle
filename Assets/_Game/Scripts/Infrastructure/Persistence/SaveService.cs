@@ -87,7 +87,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
 
             _currentSave = _gameSaveRepository.Load(saveName);
-            // A save without entities is still a save: it may hold window positions
             if (_currentSave == null)
             {
                 SLog.Info("No save found, starting new game.");
