@@ -56,14 +56,14 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Assert.AreEqual(7, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
         }
 
-        [Test]
-        [Ignore("Known bug: buying zero items passes the space check, so the price is charged and nothing is delivered")]
-        public void Buy_ZeroAmount_ChangesNothing()
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void Buy_NonPositiveAmount_ChangesNothing(int amount)
         {
             GiveGold(100);
             _context.Shop.Add(_context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 0, price: 10));
+            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: amount, price: 10));
 
             Assert.IsFalse(result);
             Assert.AreEqual(100, GoldAmount());
@@ -124,7 +124,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: buying more than the shop has delivers only the stock but charges the full price")]
         public void Buy_MoreThanInStock_ChargesOnlyForDeliveredItems()
         {
             GiveGold(100);
@@ -186,7 +185,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: selling more than the stack has removes only the stack but pays the full price")]
         public void Sell_MoreThanStack_PaysOnlyForSoldItems()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 3));
@@ -199,7 +197,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: selling part of a stack from a full inventory without a gold stack removes the items but the gold does not fit and is lost")]
         public void Sell_PartOfStackFromFullInventory_DoesNotLoseGold()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 5));
