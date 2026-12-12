@@ -66,9 +66,13 @@ namespace Assets._Game.Scripts.Entities.Stats
         public void SetBase(StatId id, float value)
         {
             var s = GetOrCreate(id);
-            if (Math.Abs(s.BaseValue - value) < 0.0001f) return;
 
+            // Compare after regulation, otherwise a clamped value counts as a change
             _statRegulator.RegulateBeforeChange(this, id, ref value);
+            if (Math.Abs(s.BaseValue - value) < 0.0001f)
+            {
+                return;
+            }
 
             s.SetBase(value);
 
