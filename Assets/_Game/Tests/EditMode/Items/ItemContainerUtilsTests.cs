@@ -319,7 +319,7 @@ namespace Assets._Game.Tests.EditMode.Items
             int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _offHandSlot, null);
 
             Assert.AreEqual(0, equipped);
-            Assert.IsNotNull(inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(inventory.Get(new InventorySlot(0)), _sword, 1);
             Assert.IsNull(equipment.Get(_offHandSlot));
         }
 

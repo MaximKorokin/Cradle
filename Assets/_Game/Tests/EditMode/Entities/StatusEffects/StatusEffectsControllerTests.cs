@@ -144,11 +144,13 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         }
 
         [Test]
-        public void RemoveStatusEffect_CategoryNeverUsed_DoesNotThrow()
+        public void RemoveStatusEffect_CategoryNeverUsed_RaisesNothing()
         {
             var haste = CreateEffect("Haste", StatusEffectCategory.Buff);
 
-            Assert.DoesNotThrow(() => _controller.RemoveStatusEffect(haste));
+            _controller.RemoveStatusEffect(haste);
+
+            CollectionAssert.IsEmpty(_changes);
         }
 
         [Test]

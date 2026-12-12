@@ -159,11 +159,13 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
         }
 
         [Test]
-        public void ParallelCancel_BeforeStart_DoesNotThrow()
+        public void ParallelCancel_BeforeStart_CancelsNothing()
         {
             var parallel = new ParallelStep(Step("a", StepStatus.Running));
 
-            Assert.DoesNotThrow(() => parallel.Cancel(_context));
+            parallel.Cancel(_context);
+
+            CollectionAssert.IsEmpty(_log);
         }
 
         [TestCase(0f)]

@@ -106,7 +106,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             Assert.IsFalse(result);
             Assert.AreEqual(MaxLevel, SwordLevel());
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(0)), _scroll, 1);
         }
 
         [Test]
@@ -120,7 +120,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             Assert.IsFalse(result);
             Assert.AreEqual(0, SwordLevel());
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(0)), _stone, 1);
         }
 
         [Test]
@@ -133,7 +133,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             var result = _context.Handler.Handle(EnchantCommand());
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(0)), _scroll, 1);
         }
 
         [Test]
