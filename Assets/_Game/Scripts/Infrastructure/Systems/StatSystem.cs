@@ -25,7 +25,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly LevelingConfig _levelingConfig;
         private readonly ItemSetDefinitionCatalog _itemSetCatalog;
 
-        // Stat sources also change while an entity is dead, e.g. death clears its status effects
+        // Includes dead entities, so their stats follow equipment and status effect changes
         private static readonly EntityQuery StatSourcesQuery =
             new EntityQuery(
                 RestrictionState.Disabled,
