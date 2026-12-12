@@ -111,9 +111,13 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
             var sequence = new SequenceStep(new WaitStep(1f), new WaitStep(1f));
             sequence.Start(_context);
 
-            var status = sequence.Tick(_context, 1.5f);
+            var afterLongTick = sequence.Tick(_context, 1.5f);
+            var beforeSecondWaitEnds = sequence.Tick(_context, 0.75f);
+            var afterSecondWaitEnds = sequence.Tick(_context, 0.25f);
 
-            Assert.AreEqual(StepStatus.Running, status);
+            Assert.AreEqual(StepStatus.Running, afterLongTick);
+            Assert.AreEqual(StepStatus.Running, beforeSecondWaitEnds);
+            Assert.AreEqual(StepStatus.Completed, afterSecondWaitEnds);
         }
 
         [Test]

@@ -38,6 +38,7 @@ namespace Assets._Game.Tests.EditMode.Shared
             var data = new ObservableData<string>(null);
 
             Assert.IsFalse(data == null);
+            Assert.IsFalse(null == data);
             Assert.IsTrue(data == new ObservableData<string>(null));
         }
 
@@ -54,11 +55,11 @@ namespace Assets._Game.Tests.EditMode.Shared
         }
 
         [Test]
-        public void Equals_NullValue_DoesNotThrow()
+        public void Equals_BothValuesNull_ReturnsTrue()
         {
             var data = new ObservableData<string>(null);
 
-            Assert.DoesNotThrow(() => data.Equals(new ObservableData<string>(null)));
+            Assert.IsTrue(data.Equals(new ObservableData<string>(null)));
         }
 
         [Test]

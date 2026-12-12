@@ -155,6 +155,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
             var resolver = new FactionRelationResolver(_relations);
 
             Assert.AreEqual(FactionRelation.Neutral, resolver.GetRelation(stranger, CreateEntity(0)));
+            Assert.AreEqual(FactionRelation.Neutral, resolver.GetRelation(CreateEntity(0), stranger));
         }
 
         private FactionRelations CreateRelations(int factionCount)

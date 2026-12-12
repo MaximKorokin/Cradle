@@ -36,7 +36,6 @@ namespace Assets._Game.Scripts.Infrastructure.Querying
             _excludedModules = new Type[0];
             _predicates = new();
 
-            // Several declared target types match an entity of any of them
             // TODO: handle TargetDeclaration.Projectile once projectiles exist
             var includeCreatures = data.IncludedTargetDeclarations.HasFlag(TargetDeclaration.Creature);
             var includeLoot = data.IncludedTargetDeclarations.HasFlag(TargetDeclaration.LootItem);

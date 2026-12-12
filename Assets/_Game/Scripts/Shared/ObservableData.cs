@@ -25,7 +25,6 @@ namespace Assets._Game.Scripts.Shared
 
         public override bool Equals(object obj)
         {
-            // The comparer handles a null value
             return obj is ObservableData<T> observableData && EqualityComparer<T>.Default.Equals(Value, observableData.Value);
         }
 
