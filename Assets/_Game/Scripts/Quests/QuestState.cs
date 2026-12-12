@@ -26,6 +26,8 @@ namespace Assets._Game.Scripts.Quests
             {
                 objective.Updated += OnObjectiveUpdated;
             }
+
+            AreObjectivesCompleted = Objectives.All(objective => objective.IsCompleted);
         }
 
         public void SetCompleted(bool isCompleted, bool silent = false)

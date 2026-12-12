@@ -3,7 +3,6 @@ using Assets._Game.Scripts.Infrastructure.Persistence.Codecs;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Quests;
 using Assets._Game.Scripts.Quests.Objectives;
-using Assets._Game.Scripts.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,11 +41,6 @@ namespace Assets._Game.Scripts.Entities.Modules
         public void AddQuest(QuestDefinition questDefinition)
         {
             if (HasQuest(questDefinition.Id)) return;
-
-            if (questDefinition.Objectives == null || questDefinition.Objectives.Length == 0)
-            {
-                SLog.Warn($"Quest {questDefinition.Id} has no objectives, so it can never be completed");
-            }
 
             var questState = new QuestState(questDefinition);
             AddQuestState(questState);

@@ -223,16 +223,16 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        public void AddRequest_QuestWithoutObjectives_LogsWarning()
+        public void CompleteRequest_QuestWithoutObjectives_Completes()
         {
-            var quest = _context.CreateQuest("Empty", false, null);
+            var quest = _context.CreateQuest("Talk", false, null);
             _catalog.Register(quest);
             var player = CreatePlayer(4, out var quests, out _);
-            LogAssert.Expect(LogType.Warning, new Regex("has no objectives"));
-
             player.Publish(new QuestAddRequest(quest.Id));
 
-            Assert.IsTrue(quests.HasQuest(quest.Id));
+            player.Publish(new QuestCompleteRequest(quest.Id));
+
+            Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
         }
 
         private QuestDefinition RegisterQuest(bool isAutoCompletable, QuestReward reward, int requiredKills)
