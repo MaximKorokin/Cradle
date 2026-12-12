@@ -6,16 +6,16 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Items.Commands;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.ItemSets;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
+namespace Assets._Game.Tests.EditMode.Items.Commands
 {
-    public sealed class InventorySystemTests
+    public sealed class SortInventoryCommandTests
     {
         private const float Tolerance = 0.0001f;
 
@@ -24,7 +24,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         private ItemTestContext _items;
         private GlobalEventBus _bus;
         private StatSystem _statSystem;
-        private InventorySystem _inventorySystem;
+        private ItemCommandHandler _handler;
+        private ItemContainerPath _inventoryPath;
         private StatModule _stats;
         private InventoryModel _inventory;
         private ItemDefinition _potion;
@@ -43,7 +44,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var entities = new EntityRepository();
             _bus = new GlobalEventBus();
             _statSystem = new StatSystem(_bus, entities, new DerivedStatsCalculator(), statsConfig, CreateObject<LevelingConfig>(), new ItemSetDefinitionCatalog());
-            _inventorySystem = new InventorySystem(_bus, entities);
+            _handler = new ItemCommandHandler(_bus, entities, _items.Catalog, new ItemContainerResolver(entities), CreateObject<ItemsConfig>());
 
             var entity = new Entity(null);
             _stats = new StatModule(new StatsController(new[]
@@ -68,6 +69,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             entities.Add(entity);
             entity.MarkCreated();
+            _inventoryPath = ItemContainerPath.Inventory(entity.Id);
 
             _inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 3));
             _inventory.AddToSlot(new InventorySlot(3), ItemTestContext.CreateSnapshot(_arrow, 7));
@@ -76,7 +78,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         [TearDown]
         public void TearDown()
         {
-            _inventorySystem.Dispose();
             _statSystem.Dispose();
             _items.Dispose();
             foreach (var createdObject in _createdObjects)
@@ -88,7 +89,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void SortRequest_StacksMove_CarryWeightNeverCountsStackTwice()
+        public void Handle_SortMovesStacks_CarryWeightStaysTheSame()
         {
             var seenWeights = new List<float>();
             _stats.Stats.StatChanged += id =>
@@ -99,7 +100,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 }
             };
 
-            _bus.Publish(new InventorySortRequest(InventorySortingType.ByName, _inventory));
+            _handler.Handle(new SortInventoryCommand(_inventoryPath, InventorySortingType.ByName));
 
             Assert.AreEqual(17f, _stats.Stats.Get(StatId.CarryWeight), Tolerance);
             foreach (var weight in seenWeights)
@@ -109,13 +110,21 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void SortRequest_ThenRemoveMovedStack_CarryWeightKeepsOnlyTheRest()
+        public void Handle_SortThenRemoveMovedStack_CarryWeightKeepsOnlyTheRest()
         {
-            _bus.Publish(new InventorySortRequest(InventorySortingType.ByName, _inventory));
+            _handler.Handle(new SortInventoryCommand(_inventoryPath, InventorySortingType.ByName));
 
             _inventory.RemoveFromSlot(new InventorySlot(0), 7);
 
             Assert.AreEqual(3f, _stats.Stats.Get(StatId.CarryWeight), Tolerance);
+        }
+
+        [Test]
+        public void Handle_ContainerNotFound_ReturnsFalse()
+        {
+            var result = _handler.Handle(new SortInventoryCommand(ItemContainerPath.Inventory("missing"), InventorySortingType.ByName));
+
+            Assert.IsFalse(result);
         }
 
         private ItemDefinition CreateItem(string name, int weight)
