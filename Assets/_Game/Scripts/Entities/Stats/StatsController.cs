@@ -38,7 +38,9 @@ namespace Assets._Game.Scripts.Entities.Stats
         public IEnumerable<(StatId Id, float Base, float Final)> Enumerate()
         {
             foreach (var (id, stat) in _stats)
-                yield return (id, stat.BaseValue, stat.Calculate());
+            {
+                yield return (id, stat.BaseValue, _statRegulator.RegulateFinalValue(this, id, stat.Calculate()));
+            }
         }
 
         public bool Has(StatId id) => _stats.ContainsKey(id);
@@ -46,8 +48,12 @@ namespace Assets._Game.Scripts.Entities.Stats
         public float Get(StatId id)
         {
             if (!_stats.TryGetValue(id, out var s))
+            {
                 throw new KeyNotFoundException($"Stat not found: {id}");
-            return s.Calculate();
+            }
+
+            // Restrictions apply to the final value too, so modifiers cannot push it out of range
+            return _statRegulator.RegulateFinalValue(this, id, s.Calculate());
         }
 
         public float GetBase(StatId id)

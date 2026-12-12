@@ -156,7 +156,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        [Ignore("Known bug: a modifier that makes HpMax negative makes the health setter call Math.Clamp with min > max, which throws (follows from the base-only NonNegative restriction)")]
         public void AddModifiers_HpMaxBelowZero_DoesNotThrowAndHealthIsZero()
         {
             Assert.DoesNotThrow(() => _stats.AddModifiers(_source, new[] { new StatModifier(StatId.HpMax, StatStage.Add, StatOperation.Add, -150f) }));
