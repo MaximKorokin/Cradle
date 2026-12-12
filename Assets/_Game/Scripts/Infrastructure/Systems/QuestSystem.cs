@@ -114,8 +114,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             var questState = entity.GetModule<QuestModule>().GetQuestState(e.QuestState.Definition.Id);
             InitializeQuest(questState, entity);
 
-            // A quest without objectives raises no objectives completion event, so auto-complete it here
-            if (questState.Definition.IsAutoCompletable && questState.Objectives.Length == 0 && !questState.IsCompleted)
+            // Objectives done from the start raise no objectives completion event, so auto-complete the quest here
+            if (questState.Definition.IsAutoCompletable && questState.AreObjectivesCompleted && !questState.IsCompleted)
             {
                 entity.Publish(new QuestCompleteRequest(questState.Definition.Id));
             }
