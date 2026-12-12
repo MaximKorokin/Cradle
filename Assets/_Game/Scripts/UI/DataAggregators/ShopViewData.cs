@@ -48,10 +48,26 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 
         private string FormatPriceText(int price)
         {
-            if (price == 0) return string.Empty;
-            if (price > 1_000) return $"{price / 1_000.0:F1}k";
-            if (price > 1_000_000) return $"{price / 1_000_000.0:F1}M";
-            if (price > 1_000_000_000) return $"{price / 1_000_000_000.0:F1}B";
+            if (price == 0)
+            {
+                return string.Empty;
+            }
+
+            if (price > 1_000_000_000)
+            {
+                return $"{price / 1_000_000_000.0:F1}B";
+            }
+
+            if (price > 1_000_000)
+            {
+                return $"{price / 1_000_000.0:F1}M";
+            }
+
+            if (price > 1_000)
+            {
+                return $"{price / 1_000.0:F1}k";
+            }
+
             return price.ToString();
         }
 
