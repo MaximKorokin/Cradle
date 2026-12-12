@@ -36,9 +36,10 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 
         private void OnStatusEffectChanged(StatusEffectChange statusEffectChange)
         {
-            // flex :D
             if (statusEffectChange.Kind is StatusEffectChangeKind.Added or StatusEffectChangeKind.Removed)
+            {
                 NotifyChanged();
+            }
         }
 
         public override void Dispose()

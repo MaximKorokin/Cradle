@@ -106,7 +106,10 @@ namespace Assets._Game.Scripts.UI.Systems.DragDrop
 
         private void HandleItemSlotToNonUIDrop(ItemStackWidget itemSlot)
         {
-            if (!TryGetContainerAndItemStack(itemSlot, out var container, out var itemStack)) return;
+            if (!TryGetContainerAndItemStack(itemSlot, out _, out var itemStack))
+            {
+                return;
+            }
 
             WindowUtils.ShowConfirmationOrAmountPicker(_globalEventBus, itemStack.Value.Amount, itemStack.Value.Amount, "Drop Item", $"Are you sure you want to drop {itemStack.Value.Definition.Name}?", (selectedAmount) =>
             {
@@ -119,7 +122,10 @@ namespace Assets._Game.Scripts.UI.Systems.DragDrop
 
         private void HandleItemSlotToDropAreaDrop(ItemStackWidget itemSlot, DropArea dropArea)
         {
-            if (!TryGetContainerAndItemStack(itemSlot, out var container, out var itemStack)) return;
+            if (!TryGetContainerAndItemStack(itemSlot, out _, out var itemStack))
+            {
+                return;
+            }
 
             switch (dropArea.Type)
             {
@@ -133,8 +139,8 @@ namespace Assets._Game.Scripts.UI.Systems.DragDrop
                     });
                     break;
                 case DropAreaType.ItemEnchant:
-                    if (!itemStack.Value.Definition.TryGetTrait<EnchantableTrait>(out var enchantableTrait) || 
-                        !itemStack.Value.InstanceData.TryGet<EnchantInstanceData>(out var enchantInstanceData))
+                    if (!itemStack.Value.Definition.TryGetTrait<EnchantableTrait>(out _) ||
+                        !itemStack.Value.InstanceData.TryGet<EnchantInstanceData>(out _))
                     {
                         return;
                     }
@@ -150,8 +156,11 @@ namespace Assets._Game.Scripts.UI.Systems.DragDrop
 
         private void HandleItemSlotToShopViewDrop(ItemStackWidget itemSlot, ShopView shopView)
         {
-            if (!TryGetContainerAndItemStack(itemSlot, out var container, out var itemStack) ||
-                !itemStack.Value.Definition.TryGetSellPrice(shopView.Data.SellCoefficient, out var sellPricePerUnit)) return;
+            if (!TryGetContainerAndItemStack(itemSlot, out _, out var itemStack) ||
+                !itemStack.Value.Definition.TryGetSellPrice(shopView.Data.SellCoefficient, out var sellPricePerUnit))
+            {
+                return;
+            }
 
             WindowUtils.ShowAmountPickerThenConfirmation(
                 _globalEventBus,
@@ -186,8 +195,8 @@ namespace Assets._Game.Scripts.UI.Systems.DragDrop
                 return;
             }
 
-            // Allow to buy to empty slot
-            if (TryGetContainerAndItemStack(itemSlot, out var container, out var itemStack) && itemStack != null)
+            // Buying needs an empty target slot
+            if (TryGetContainerAndItemStack(itemSlot, out _, out _))
             {
                 return;
             }

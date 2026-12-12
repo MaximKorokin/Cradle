@@ -57,9 +57,6 @@ namespace Assets._Game.Scripts.Shared.Utils
             {
                 var rolledBack = from.AddToSlot(fromSlot, new(fromSnapshot.Definition, fromSnapshot.InstanceData, remainder));
 
-                // If rollback also couldn't fit (shouldn't happen unless capacity changed),
-                // we "lose" items - in production you'd drop to world or keep an overflow buffer.
-                // Here we enforce correctness:
                 if (rolledBack != remainder)
                 {
                     throw new InvalidOperationException($"Rollback failed. Expected {remainder}, rolled back {rolledBack}.");
@@ -123,9 +120,6 @@ namespace Assets._Game.Scripts.Shared.Utils
             {
                 var rolledBack = from.AddToSlot(fromSlot, new(fromSnapshot.Definition, fromSnapshot.InstanceData, remainder));
 
-                // If rollback also couldn't fit (shouldn't happen unless capacity changed),
-                // we "lose" items - in production you'd drop to world or keep an overflow buffer.
-                // Here we enforce correctness:
                 if (rolledBack != remainder)
                 {
                     throw new InvalidOperationException($"Rollback failed. Expected {remainder}, rolled back {rolledBack}.");

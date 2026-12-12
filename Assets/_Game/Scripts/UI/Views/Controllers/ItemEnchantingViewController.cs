@@ -24,13 +24,11 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
             base.Initialize(view);
 
             View.EnchantButtonClicked += OnEnchantButtonClicked;
-            View.CancelButtonClicked += OnCancelButtonClicked;
         }
 
         public override void Dispose()
         {
             View.EnchantButtonClicked -= OnEnchantButtonClicked;
-            View.CancelButtonClicked -= OnCancelButtonClicked;
 
             base.Dispose();
         }
@@ -41,11 +39,6 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
             
             _globalEventBus.Publish(new ItemCommandRequest(new EnchantItemCommand(Data.EnchantingItemPath, Data.EnchantableItemPath)));
             Data.RequestNotifyChanged();
-        }
-
-        private void OnCancelButtonClicked()
-        {
-
         }
     }
 }

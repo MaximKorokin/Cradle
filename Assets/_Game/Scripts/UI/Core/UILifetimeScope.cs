@@ -127,7 +127,6 @@ namespace Assets._Game.Scripts.UI.Core
             builder.Register<ItemUseSettingsViewController>(Lifetime.Transient);
             builder.Register<ItemStackPreviewViewController>(Lifetime.Transient);
             builder.Register<StatusEffectListViewController>(Lifetime.Transient);
-            builder.Register<CompactEntityStatusViewController>(Lifetime.Transient);
             builder.Register<ItemEnchantingViewController>(Lifetime.Transient);
         }
 

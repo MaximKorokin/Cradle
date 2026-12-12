@@ -74,9 +74,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 .OrderBy(stack => keySelector(stack.Snapshot))
                 .ToArray();
 
-            // sortedStacks skips empty slots, so pad it to the slot count before comparing with _slots
-            var sortedSlots = new ItemStack[_slots.Length];
-            Array.Copy(sortedStacks, sortedSlots, sortedStacks.Length);
+            var sortedSlots = PadToSlotCount(sortedStacks);
             if (sortedSlots.SequenceEqual(_slots))
             {
                 return;
@@ -113,6 +111,13 @@ namespace Assets._Game.Scripts.Items.Inventory
             }
 
             Changed?.Invoke();
+        }
+
+        private ItemStack[] PadToSlotCount(ItemStack[] stacks)
+        {
+            var slots = new ItemStack[_slots.Length];
+            Array.Copy(stacks, slots, stacks.Length);
+            return slots;
         }
 
         public int Count(ItemKey key)
@@ -469,7 +474,6 @@ namespace Assets._Game.Scripts.Items.Inventory
             return PreviewAddToSlot(inventorySlot, snapshot);
         }
 
-        // Utility: swap stacks (UI drag-drop inside inventory)
         public bool Swap(InventorySlot a, InventorySlot b)
         {
             if (!IsValidSlot(a) || !IsValidSlot(b) || a.Index == b.Index)

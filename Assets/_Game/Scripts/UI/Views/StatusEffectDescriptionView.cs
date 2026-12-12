@@ -29,9 +29,6 @@ namespace Assets._Game.Scripts.UI.Views
 
         private StatusEffectFormatter _statusEffectFormatter;
 
-        public StatusEffectCategory StatusEffectCategory { get; private set; }
-        public int StatusEffectIndex { get; private set; }
-
         [Inject]
         private void Construct(StatusEffectFormatter statusEffectFormatter)
         {
@@ -41,12 +38,6 @@ namespace Assets._Game.Scripts.UI.Views
         private void Update()
         {
             RenderTimeLeft();
-        }
-
-        public void Bind(StatusEffectCategory statusEffectCategory, int statusEffectIndex)
-        {
-            StatusEffectCategory = statusEffectCategory;
-            StatusEffectIndex = statusEffectIndex;
         }
 
         protected override void Render(StatusEffectViewData data)

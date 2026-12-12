@@ -51,8 +51,8 @@ namespace Assets._Game.Scripts.UI.Views
             EnchantableItemWidget.BindChanged += OnBindChanged;
             EnchantingItemWidget.BindChanged += OnBindChanged;
 
-            _enchantButton.onClick.AddListener(OnEnchantButtonCicked);
-            _cancelButton.onClick.AddListener(OnCancelButtonCicked);
+            _enchantButton.onClick.AddListener(OnEnchantButtonClicked);
+            _cancelButton.onClick.AddListener(OnCancelButtonClicked);
         }
 
         private void OnBindChanged()
@@ -61,12 +61,12 @@ namespace Assets._Game.Scripts.UI.Views
             Data.SetEnchantingItem(EnchantingItemWidget.ItemStackPath);
         }
 
-        private void OnEnchantButtonCicked()
+        private void OnEnchantButtonClicked()
         {
             EnchantButtonClicked?.Invoke();
         }
 
-        private void OnCancelButtonCicked()
+        private void OnCancelButtonClicked()
         {
             CancelButtonClicked?.Invoke();
         }

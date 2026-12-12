@@ -34,7 +34,7 @@ namespace Assets._Game.Scripts.UI.DataFormatters
             var enchantableDisplayData = _enchantableTraitFormatter.FormatData((itemStackSnapshot.Definition, itemStackSnapshot.InstanceData));
             var itemSetDisplayData = equipmentModel != null ? _itemSetFormatter.FormatData((itemStackSnapshot.Definition, equipmentModel)) : definitionData.ItemSetDisplayData;
 
-            var prefix = GetPrefixText(itemStackSnapshot, enchantableDisplayData);
+            var prefix = GetPrefixText(enchantableDisplayData);
 
             return new ItemStackDisplayData(
                 prefix,
@@ -59,9 +59,12 @@ namespace Assets._Game.Scripts.UI.DataFormatters
                 provideFullData ? definitionData.RestrictionsText : default);
         }
 
-        private string GetPrefixText(ItemStackSnapshot itemStackSnapshot, EnchantDisplayData enchantDisplayData)
+        private string GetPrefixText(EnchantDisplayData enchantDisplayData)
         {
-            if (enchantDisplayData.CurrentLevel == 0) return string.Empty;
+            if (enchantDisplayData.CurrentLevel == 0)
+            {
+                return string.Empty;
+            }
             return $"+{enchantDisplayData.CurrentLevel} ";
         }
 
