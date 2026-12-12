@@ -56,6 +56,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void Tick(float delta)
         {
+            if (!_tickController.TryStartTick())
+            {
+                return;
+            }
+
             IterateMatchingEntities(_tickController.Tick);
         }
 
