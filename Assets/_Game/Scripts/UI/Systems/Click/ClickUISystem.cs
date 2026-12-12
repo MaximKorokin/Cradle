@@ -8,8 +8,6 @@ namespace Assets._Game.Scripts.UI.Systems.Click
 {
     public sealed class ClickUISystem : UISystemBase
     {
-        private const int ClickThreshold = 20;
-
         private ClickHandlerService _clickHandlerService;
 
         private IClickTarget _currentClickTarget;
@@ -25,7 +23,6 @@ namespace Assets._Game.Scripts.UI.Systems.Click
 
             TrackGlobalEvent<PointerDownEvent>(OnPointerDown);
             TrackGlobalEvent<PointerUpEvent>(OnPointerUp);
-            TrackGlobalEvent<PointerMoveEvent>(OnPointerMove);
         }
 
         private void OnPointerDown(PointerDownEvent e)
@@ -45,11 +42,6 @@ namespace Assets._Game.Scripts.UI.Systems.Click
             {
                 _clickHandlerService.Handle(_currentClickTarget);
             }
-        }
-
-        private void OnPointerMove(PointerMoveEvent e)
-        {
-
         }
     }
 }

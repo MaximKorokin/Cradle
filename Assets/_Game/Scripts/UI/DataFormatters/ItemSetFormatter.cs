@@ -25,7 +25,10 @@ namespace Assets._Game.Scripts.UI.DataFormatters
             var (itemDefinition, equipmentModel) = data;
 
             var set = _itemSetCatalog.GetSetByItem(itemDefinition);
-            if (set == null) return new();
+            if (set == null)
+            {
+                return new();
+            }
 
             var setItems = set.SetItems
                 .Where(item => item != null)
@@ -35,7 +38,11 @@ namespace Assets._Game.Scripts.UI.DataFormatters
             {
                 foreach (var (_, snapshot) in equipmentModel.Enumerate())
                 {
-                    if (!snapshot.HasValue) continue;
+                    if (!snapshot.HasValue)
+                    {
+                        continue;
+                    }
+
                     var index = Array.FindIndex(setItems, item => item.Name == snapshot.Value.Definition.Name);
                     if (index >= 0)
                     {

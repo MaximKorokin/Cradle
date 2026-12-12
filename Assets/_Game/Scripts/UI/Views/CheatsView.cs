@@ -53,10 +53,8 @@ namespace Assets._Game.Scripts.UI.Views
             _statusEffectDefinitions = data.StatusEffectDefinitions.ToDictionary(d => d.Id, d => d);
             _questDefinitions = data.QuestDefinitions.ToDictionary(d => d.Id, d => d);
 
-            // Control tab
             _cheatsTabsController.AddTab(new TabData(ControlTabId, "Control", GameControlTabContent.transform as RectTransform));
 
-            // Items tab
             _tabbedListViews.AddTab(ItemsTabId, "Items", data.ItemDefinitions.Select(d => new SimpleListItemData()
             {
                 Identifier = d.Id,
@@ -64,29 +62,26 @@ namespace Assets._Game.Scripts.UI.Views
                 Text = d.Name
             }), OnItemDefinitionInfoClicked, OnItemDefinitionActionClicked);
 
-            // Buffs tab
             _tabbedListViews.AddTab(BuffsTabId, "Buffs", data.StatusEffectDefinitions.Where(d => d.Category == StatusEffectCategory.Buff).Select(d => new SimpleListItemData()
             {
                 Identifier = d.Id,
                 Sprite = d.Icon,
                 Text = d.Name
-            }), actionClicked: OnStatusEffectDefinitionClicked);
+            }), null, OnStatusEffectDefinitionClicked);
 
-            // Debuffs tab
             _tabbedListViews.AddTab(DebuffsTabId, "Debuffs", data.StatusEffectDefinitions.Where(d => d.Category == StatusEffectCategory.Debuff).Select(d => new SimpleListItemData()
             {
                 Identifier = d.Id,
                 Sprite = d.Icon,
                 Text = d.Name
-            }), actionClicked: OnStatusEffectDefinitionClicked);
+            }), null, OnStatusEffectDefinitionClicked);
 
-            // Quests tab
             _tabbedListViews.AddTab(QuestsTabId, "Quests", data.QuestDefinitions.Select(d => new SimpleListItemData()
             {
                 Identifier = d.Id,
                 Sprite = null,
                 Text = d.Title
-            }), actionClicked: OnQuestDefinitionClicked);
+            }), null, OnQuestDefinitionClicked);
         }
 
         private void Clear()

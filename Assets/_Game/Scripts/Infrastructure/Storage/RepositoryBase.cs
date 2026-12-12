@@ -19,7 +19,10 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
         public void Add(T e)
         {
             if (string.IsNullOrWhiteSpace(e.Id))
+            {
                 e.GenerateId();
+            }
+
             _byId.Add(e.Id, e);
             Added?.Invoke(e);
         }
@@ -51,7 +54,11 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
             return id != null && _byId.ContainsKey(id);
         }
 
-        public T Get(string id) => _byId[id];
+        public T Get(string id)
+        {
+            return _byId[id];
+        }
+
         public bool TryGet(string id, out T e)
         {
             if (id == null)
@@ -66,7 +73,10 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
         public T Get(EntryRef entryRef)
         {
             if (!entryRef.Exists)
+            {
                 throw new KeyNotFoundException($"Entry '{entryRef.Id}' does not exist.");
+            }
+
             return _byId[entryRef.Id];
         }
 
@@ -79,10 +89,14 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
         public IReadOnlyObservableData<EntryRef> Observe(string id)
         {
             if (id == null)
+            {
                 return _unboundHandle;
+            }
 
             if (!_byId.ContainsKey(id))
+            {
                 return new EntryHandle(new EntryRef(id, false));
+            }
 
             if (!_handles.TryGetValue(id, out var handle))
             {
@@ -105,7 +119,10 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
 
             public void Kill()
             {
-                if (!Value.Exists) return;
+                if (!Value.Exists)
+                {
+                    return;
+                }
 
                 Value = new EntryRef(Value.Id, false);
                 ValueChanged?.Invoke(Value);

@@ -9,7 +9,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 {
     public sealed class EntityPlacementSystem : EntitySystemBase
     {
-        protected override EntityQuery EntityQuery { get; } = new(requiredModules: new Type[] { typeof(SpatialModule) });
+        protected override EntityQuery EntityQuery { get; } = new(RestrictionState.None, new Type[] { typeof(SpatialModule) });
 
         public EntityPlacementSystem(
             IGlobalEventBus globalEventBus,

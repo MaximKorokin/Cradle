@@ -40,7 +40,10 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void AddQuest(QuestDefinition questDefinition)
         {
-            if (HasQuest(questDefinition.Id)) return;
+            if (HasQuest(questDefinition.Id))
+            {
+                return;
+            }
 
             var questState = new QuestState(questDefinition);
             AddQuestState(questState);
@@ -61,7 +64,10 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void RemoveQuest(QuestState questState)
         {
-            if (!HasQuest(questState.Definition.Id)) return;
+            if (!HasQuest(questState.Definition.Id))
+            {
+                return;
+            }
 
             _allQuestStates.Remove(questState);
             questState.Updated -= OnQuestUpdated;
@@ -132,14 +138,20 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Apply(Entity entity, EntitySave entitySave)
         {
-            if (!entity.TryGetModule<QuestModule>(out var questModule) || entitySave.QuestSaves == null) return;
+            if (!entity.TryGetModule<QuestModule>(out var questModule) || entitySave.QuestSaves == null)
+            {
+                return;
+            }
 
             for (int i = 0; i < entitySave.QuestSaves.Length; i++)
             {
                 var questSave = entitySave.QuestSaves[i];
 
                 if (questModule.HasQuest(questSave.DefinitionId) ||
-                    !_questDefinitionCatalog.TryGet(questSave.DefinitionId, out var questDefinition)) continue;
+                    !_questDefinitionCatalog.TryGet(questSave.DefinitionId, out var questDefinition))
+                {
+                    continue;
+                }
 
                 var questState = new QuestState(questDefinition);
 
@@ -152,9 +164,17 @@ namespace Assets._Game.Scripts.Entities.Modules
                 for (int j = 0; j < questSave.ProgressSaves.Length; j++)
                 {
                     var progressSave = questSave.ProgressSaves[j];
-                    if (progressSave == null) continue;
+                    if (progressSave == null)
+                    {
+                        continue;
+                    }
+
                     var data = _codecRegistry.DecodeOrNull(progressSave);
-                    if (data == null) continue;
+                    if (data == null)
+                    {
+                        continue;
+                    }
+
                     foreach (var objective in questState.Objectives.OfType<ILoadableObjectiveProgress>())
                     {
                         if (!loadedObjectives.Contains(objective) && objective.TryLoad(data))
@@ -171,7 +191,10 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Save(Entity entity, EntitySave entitySave)
         {
-            if (!entity.TryGetModule<QuestModule>(out var questModule)) return;
+            if (!entity.TryGetModule<QuestModule>(out var questModule))
+            {
+                return;
+            }
 
             var quests = questModule.AllQuestStates;
             entitySave.QuestSaves = new QuestStateSave[quests.Count];

@@ -44,7 +44,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(2, (0, _potion, 6));
             var to = _context.CreateInventory(2);
 
-            int moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 6);
+            var moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 6);
 
             Assert.AreEqual(6, moved);
             Assert.IsNull(from.Get(new InventorySlot(0)));
@@ -57,7 +57,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(2, (0, _potion, 6));
             var to = _context.CreateInventory(2);
 
-            int moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 2);
+            var moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 2);
 
             Assert.AreEqual(2, moved);
             Assert.AreEqual(4, from.Get(new InventorySlot(0)).Value.Amount);
@@ -70,7 +70,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(2, (0, _potion, 6));
             var to = _context.CreateInventory(2);
 
-            int moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 100);
+            var moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 100);
 
             Assert.AreEqual(6, moved);
             Assert.IsNull(from.Get(new InventorySlot(0)));
@@ -82,7 +82,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 6));
             var to = CreateInventoryWith(1, (0, _arrow, 1));
 
-            int moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 6);
+            var moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 6);
 
             Assert.AreEqual(0, moved);
             Assert.AreEqual(6, from.Get(new InventorySlot(0)).Value.Amount);
@@ -95,7 +95,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 6));
             var to = CreateInventoryWith(1, (0, _potion, 8));
 
-            int moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 6);
+            var moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, 6);
 
             Assert.AreEqual(2, moved);
             Assert.AreEqual(4, from.Get(new InventorySlot(0)).Value.Amount);
@@ -109,7 +109,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 6));
             var to = _context.CreateInventory(1);
 
-            int moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, amount);
+            var moved = ItemContainerUtils.MoveAmount(from, new InventorySlot(0), to, amount);
 
             Assert.AreEqual(0, moved);
             Assert.AreEqual(6, from.Get(new InventorySlot(0)).Value.Amount);
@@ -131,7 +131,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 6));
             var to = CreateInventoryWith(2, (1, _arrow, 3));
 
-            int moved = ItemContainerUtils.MoveAmount(from, 0L, to, 1L, 6);
+            var moved = ItemContainerUtils.MoveAmount(from, 0L, to, 1L, 6);
 
             Assert.AreEqual(0, moved);
             Assert.AreEqual(6, from.Get(new InventorySlot(0)).Value.Amount);
@@ -144,7 +144,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 6));
             var to = CreateInventoryWith(3, (0, _arrow, 3));
 
-            int moved = ItemContainerUtils.MoveAmount(from, 0L, to, -1L, 6);
+            var moved = ItemContainerUtils.MoveAmount(from, 0L, to, -1L, 6);
 
             Assert.AreEqual(6, moved);
             Assert.AreEqual(6, to.Get(new InventorySlot(1)).Value.Amount);
@@ -155,7 +155,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = CreateInventoryWith(2, (0, _potion, 6));
 
-            int moved = ItemContainerUtils.MoveAmount(inventory, 0L, 1L, 2);
+            var moved = ItemContainerUtils.MoveAmount(inventory, 0L, 1L, 2);
 
             Assert.AreEqual(2, moved);
             Assert.AreEqual(4, inventory.Get(new InventorySlot(0)).Value.Amount);
@@ -181,7 +181,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 6));
             var to = CreateInventoryWith(1, (0, _arrow, 30));
 
-            bool swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 0L);
+            var swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 0L);
 
             Assert.IsTrue(swapped);
             Assert.AreEqual(_arrow, from.Get(new InventorySlot(0)).Value.Definition);
@@ -196,7 +196,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 3));
             var to = CreateInventoryWith(1, (0, _potion, 5));
 
-            bool swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 0L);
+            var swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 0L);
 
             Assert.IsTrue(swapped);
             Assert.IsNull(from.Get(new InventorySlot(0)));
@@ -209,7 +209,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 7));
             var to = CreateInventoryWith(1, (0, _potion, 5));
 
-            bool swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 0L);
+            var swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 0L);
 
             Assert.IsTrue(swapped);
             Assert.AreEqual(5, from.Get(new InventorySlot(0)).Value.Amount);
@@ -221,7 +221,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = CreateInventoryWith(2, (0, _potion, 3), (1, _arrow, 9));
 
-            bool swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(inventory, 0L, inventory, 1L);
+            var swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(inventory, 0L, inventory, 1L);
 
             Assert.IsTrue(swapped);
             Assert.AreEqual(_arrow, inventory.Get(new InventorySlot(0)).Value.Definition);
@@ -234,7 +234,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 3));
             var to = _context.CreateInventory(2);
 
-            bool swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 1L);
+            var swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 1L);
 
             Assert.IsTrue(swapped);
             Assert.IsNull(from.Get(new InventorySlot(0)));
@@ -260,7 +260,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var from = CreateInventoryWith(1, (0, _potion, 3));
             var to = _context.CreateInventory(1);
 
-            bool swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 5L);
+            var swapped = ItemContainerUtils.TrySwapBetweenContainerSlots(from, 0L, to, 5L);
 
             Assert.IsFalse(swapped);
             Assert.AreEqual(3, from.Get(new InventorySlot(0)).Value.Amount);
@@ -282,7 +282,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = CreateInventoryWith(2, (0, _sword, 1));
             var equipment = CreateEquipment();
 
-            int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, null, null);
+            var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, null, null);
 
             Assert.AreEqual(1, equipped);
             Assert.IsNull(inventory.Get(new InventorySlot(0)));
@@ -295,7 +295,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = CreateInventoryWith(1, (0, _potion, 3));
             var equipment = CreateEquipment();
 
-            int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, null, null);
+            var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, null, null);
 
             Assert.AreEqual(0, equipped);
             Assert.AreEqual(3, inventory.Get(new InventorySlot(0)).Value.Amount);
@@ -316,7 +316,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = CreateInventoryWith(1, (0, _sword, 1));
             var equipment = CreateEquipment();
 
-            int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _offHandSlot, null);
+            var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _offHandSlot, null);
 
             Assert.AreEqual(0, equipped);
             ItemAssert.Stack(inventory.Get(new InventorySlot(0)), _sword, 1);
@@ -330,7 +330,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var equipment = CreateEquipment();
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_sword, 1));
 
-            int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
+            var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
 
             Assert.AreEqual(1, equipped);
             Assert.AreEqual(_axe, equipment.Get(_weaponSlot).Value.Definition);
@@ -344,7 +344,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var equipment = CreateEquipment();
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_sword, 1));
 
-            int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
+            var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
 
             Assert.AreEqual(1, equipped);
             Assert.AreEqual(_axe, equipment.Get(_weaponSlot).Value.Definition);
@@ -359,7 +359,7 @@ namespace Assets._Game.Tests.EditMode.Items
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_sword, 1));
             equipment.AddToSlot(_offHandSlot, ItemTestContext.CreateSnapshot(_shield, 1));
 
-            int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
+            var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
 
             Assert.AreEqual(1, equipped);
             Assert.AreEqual(_greatsword, equipment.Get(_weaponSlot).Value.Definition);
@@ -377,7 +377,7 @@ namespace Assets._Game.Tests.EditMode.Items
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_sword, 1));
             equipment.AddToSlot(_offHandSlot, ItemTestContext.CreateSnapshot(_shield, 1));
 
-            int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
+            var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
 
             Assert.AreEqual(0, equipped);
             Assert.AreEqual(_greatsword, inventory.Get(new InventorySlot(0)).Value.Definition);
@@ -392,7 +392,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var equipment = CreateEquipment();
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_greatsword, 1));
 
-            int equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _offHandSlot, null);
+            var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _offHandSlot, null);
 
             Assert.AreEqual(1, equipped);
             Assert.AreEqual(_shield, equipment.Get(_offHandSlot).Value.Definition);
@@ -408,8 +408,8 @@ namespace Assets._Game.Tests.EditMode.Items
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_sword, 1));
             equipment.AddToSlot(_offHandSlot, ItemTestContext.CreateSnapshot(_shield, 1));
 
-            int firstEquipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
-            int secondEquipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(1), equipment, _weaponSlot, null);
+            var firstEquipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(0), equipment, _weaponSlot, null);
+            var secondEquipped = ItemContainerUtils.MoveToEquipmentSlot(inventory, new InventorySlot(1), equipment, _weaponSlot, null);
 
             Assert.AreEqual(1, firstEquipped);
             Assert.AreEqual(1, secondEquipped);
@@ -429,7 +429,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var equipment = CreateEquipment();
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_sword, 1));
 
-            int moved = ItemContainerUtils.MoveAmount(equipment, _weaponSlot, inventory, 1);
+            var moved = ItemContainerUtils.MoveAmount(equipment, _weaponSlot, inventory, 1);
 
             Assert.AreEqual(0, moved);
             Assert.AreEqual(_sword, equipment.Get(_weaponSlot).Value.Definition);
@@ -442,7 +442,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var equipment = CreateEquipment();
             equipment.AddToSlot(_weaponSlot, ItemTestContext.CreateSnapshot(_greatsword, 1));
 
-            int moved = ItemContainerUtils.MoveAmount(equipment, _weaponSlot, inventory, 1);
+            var moved = ItemContainerUtils.MoveAmount(equipment, _weaponSlot, inventory, 1);
 
             Assert.AreEqual(1, moved);
             CollectionAssert.IsEmpty(equipment.EnumerateBlockedSlots().ToList());

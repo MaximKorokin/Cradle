@@ -57,8 +57,15 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityDied(EntityDiedEvent e)
         {
-            if (!EntityQuery.Match(e.Killer)) return;
-            if (!e.Killer.TryGetModule<QuestModule>(out var questModule)) return;
+            if (!EntityQuery.Match(e.Killer))
+            {
+                return;
+            }
+
+            if (!e.Killer.TryGetModule<QuestModule>(out var questModule))
+            {
+                return;
+            }
 
             HandleEvent(questModule, e);
         }
@@ -69,9 +76,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             {
                 var quest = questModule.AllQuestStates[i];
 
-                if (quest.IsCompleted) continue;
+                if (quest.IsCompleted)
+                {
+                    continue;
+                }
 
-                // Handle the event for each objective in the quest
                 for (int j = 0; j < quest.Objectives.Length; j++)
                 {
                     var objective = quest.Objectives[j];
@@ -136,7 +145,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void OnQuestCompleted(Entity entity, QuestCompletedEvent e)
         {
             var reward = e.QuestState.Definition.Reward;
-            if (reward == null) return;
+            if (reward == null)
+            {
+                return;
+            }
 
             if (reward.Experience > 0 && entity.TryGetModule<LevelingModule>(out var levelingModule))
             {
@@ -155,10 +167,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
                     var remaining = snapshot.Amount;
                     if (inventoryModule != null)
+                    {
                         remaining -= inventoryModule.Inventory.Add(snapshot);
+                    }
 
                     if (remaining > 0 && spatialModule != null)
+                    {
                         GlobalEventBus.Publish(new LootItemDropRequest(entity, spatialModule.Position, itemDefinition, remaining));
+                    }
                 }
             }
         }

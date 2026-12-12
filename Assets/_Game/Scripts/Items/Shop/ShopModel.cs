@@ -27,19 +27,29 @@ namespace Assets._Game.Scripts.Items.Shop
                     if (itemDefinition != null)
                     {
                         var stack = _itemStackFactory.Create(itemDefinition.Id, itemDefinition.MaxAmount);
-                        _slots.Add(new ShopSlotData(stack, isInfinite: true));
+                        _slots.Add(new ShopSlotData(stack, true));
                     }
                 }
             }
         }
 
-        public bool IsValidSlot(ShopSlot slot) => slot.Index >= 0 && slot.Index < _slots.Count;
+        public bool IsValidSlot(ShopSlot slot)
+        {
+            return slot.Index >= 0 && slot.Index < _slots.Count;
+        }
 
         public ItemStackSnapshot? Get(ShopSlot slot)
         {
-            if (!IsValidSlot(slot)) return null;
+            if (!IsValidSlot(slot))
+            {
+                return null;
+            }
+
             var slotData = _slots[slot.Index];
-            if (slotData?.Stack is null) return null;
+            if (slotData?.Stack is null)
+            {
+                return null;
+            }
 
             // For infinite items, always return MaxAmount
             if (slotData.IsInfinite)
@@ -69,21 +79,33 @@ namespace Assets._Game.Scripts.Items.Shop
 
         public int Count(ItemKey key)
         {
-            int total = 0;
+            var total = 0;
             foreach (var (_, snapshot) in Enumerate())
+            {
                 if (snapshot != null && snapshot.Value.Key.Equals(key))
+                {
                     total += snapshot.Value.Amount;
+                }
+            }
+
             return total;
         }
 
         public int Add(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
 
-            // When adding items (from player selling), they are finite (not infinite)
+            if (snapshot.Amount <= 0)
+            {
+                return 0;
+            }
+
             var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, snapshot.Amount);
-            _slots.Add(new ShopSlotData(newStack, isInfinite: false));
+            var isInfinite = false;
+            _slots.Add(new ShopSlotData(newStack, isInfinite));
 
             var slot = new ShopSlot(_slots.Count - 1);
             ShopChanged?.Invoke(new(slot, ShopChangeKind.Added, newStack.Snapshot));
@@ -95,20 +117,31 @@ namespace Assets._Game.Scripts.Items.Shop
 
         public int Remove(ItemKey key, int amount)
         {
-            if (amount <= 0) return 0;
-            int remaining = amount;
-            int removed = 0;
+            if (amount <= 0)
+            {
+                return 0;
+            }
+
+            var remaining = amount;
+            var removed = 0;
 
             for (int i = _slots.Count - 1; i >= 0 && remaining > 0; i--)
             {
                 var slotData = _slots[i];
-                if (slotData?.Stack is null) continue;
-                if (!slotData.Stack.Key.Equals(key)) continue;
+                if (slotData?.Stack is null)
+                {
+                    continue;
+                }
+
+                if (!slotData.Stack.Key.Equals(key))
+                {
+                    continue;
+                }
 
                 // For infinite items, we don't actually remove anything
                 if (slotData.IsInfinite)
                 {
-                    int toRemove = Math.Min(remaining, slotData.Stack.Definition.MaxAmount);
+                    var toRemove = Math.Min(remaining, slotData.Stack.Definition.MaxAmount);
                     remaining -= toRemove;
                     removed += toRemove;
 
@@ -120,8 +153,7 @@ namespace Assets._Game.Scripts.Items.Shop
                     continue;
                 }
 
-                // For finite items, remove normally
-                int r = slotData.Stack.RemoveUpTo(remaining);
+                var r = slotData.Stack.RemoveUpTo(remaining);
                 remaining -= r;
                 removed += r;
 
@@ -160,8 +192,16 @@ namespace Assets._Game.Scripts.Items.Shop
 
         public int AddToSlot(ShopSlot slot, ItemStackSnapshot snapshot)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (snapshot.Amount <= 0)
+            {
+                return 0;
+            }
+
             if (slot.Index < 0)
             {
                 return 0;
@@ -177,9 +217,9 @@ namespace Assets._Game.Scripts.Items.Shop
 
             if (slotData?.Stack is null)
             {
-                int put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
+                var put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
                 var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
-                _slots[slot.Index] = new ShopSlotData(newStack, isInfinite: false);
+                _slots[slot.Index] = new ShopSlotData(newStack, false);
                 ShopChanged?.Invoke(new(slot, ShopChangeKind.Added, _slots[slot.Index].Stack.Snapshot));
                 SlotChanged?.Invoke(slot);
                 Changed?.Invoke();
@@ -197,16 +237,26 @@ namespace Assets._Game.Scripts.Items.Shop
 
         public int RemoveFromSlot(ShopSlot slot, int amount)
         {
-            if (!IsValidSlot(slot)) return 0;
-            if (amount <= 0) return 0;
+            if (!IsValidSlot(slot))
+            {
+                return 0;
+            }
+
+            if (amount <= 0)
+            {
+                return 0;
+            }
 
             var slotData = _slots[slot.Index];
-            if (slotData?.Stack is null) return 0;
+            if (slotData?.Stack is null)
+            {
+                return 0;
+            }
 
             // For infinite items, we don't actually remove anything
             if (slotData.IsInfinite)
             {
-                int removed = Math.Min(amount, slotData.Stack.Definition.MaxAmount);
+                var removed = Math.Min(amount, slotData.Stack.Definition.MaxAmount);
                 // Notify updated but item stays at MaxAmount
                 ShopChanged?.Invoke(new(slot, ShopChangeKind.Updated, Get(slot)));
                 SlotChanged?.Invoke(slot);
@@ -214,9 +264,11 @@ namespace Assets._Game.Scripts.Items.Shop
                 return removed;
             }
 
-            // For finite items, remove normally
-            int actualRemoved = slotData.Stack.RemoveUpTo(amount);
-            if (actualRemoved <= 0) return 0;
+            var actualRemoved = slotData.Stack.RemoveUpTo(amount);
+            if (actualRemoved <= 0)
+            {
+                return 0;
+            }
 
             if (slotData.Stack.Amount <= 0)
             {
@@ -254,8 +306,15 @@ namespace Assets._Game.Scripts.Items.Shop
 
         public int PreviewAdd(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
-            if (snapshot.Definition == null) return 0;
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                return 0;
+            }
+
+            if (snapshot.Amount <= 0)
+            {
+                return 0;
+            }
 
             // Shop always accepts all items (infinite capacity)
             return snapshot.Amount;
@@ -263,18 +322,26 @@ namespace Assets._Game.Scripts.Items.Shop
 
         public int PreviewAddToSlot(ShopSlot slot, ItemStackSnapshot snapshot)
         {
-            if (snapshot.Definition == null) return 0;
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                return 0;
+            }
+
+            if (snapshot.Amount <= 0)
+            {
+                return 0;
+            }
+
             if (slot.Index < 0)
             {
                 return 0;
             }
 
-            // If slot exists and is occupied, can't add
             if (IsValidSlot(slot) && _slots[slot.Index]?.Stack != null)
+            {
                 return 0;
+            }
 
-            // Otherwise can add full amount
             return Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
         }
 
@@ -303,7 +370,11 @@ namespace Assets._Game.Scripts.Items.Shop
 
         public bool IsInfinite(ShopSlot slot)
         {
-            if (!IsValidSlot(slot)) return false;
+            if (!IsValidSlot(slot))
+            {
+                return false;
+            }
+
             var slotData = _slots[slot.Index];
             return slotData?.IsInfinite == true;
         }
@@ -330,12 +401,25 @@ namespace Assets._Game.Scripts.Items.Shop
             Index = index;
         }
 
-        public long ToInt64() => Index;
+        public long ToInt64()
+        {
+            return Index;
+        }
 
-        public static ShopSlot FromInt64(long value) => new((int)value);
+        public static ShopSlot FromInt64(long value)
+        {
+            return new((int)value);
+        }
 
-        public override bool Equals(object obj) => obj is ShopSlot other && Index == other.Index;
-        public override int GetHashCode() => Index.GetHashCode();
+        public override bool Equals(object obj)
+        {
+            return obj is ShopSlot other && Index == other.Index;
+        }
+
+        public override int GetHashCode()
+        {
+            return Index.GetHashCode();
+        }
     }
 
     public readonly struct ShopChange

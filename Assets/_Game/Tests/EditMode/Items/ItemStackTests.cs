@@ -29,7 +29,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var stack = new ItemStack(_potion, null, 3);
 
-            int added = stack.AddUpTo(4);
+            var added = stack.AddUpTo(4);
 
             Assert.AreEqual(4, added);
             Assert.AreEqual(7, stack.Amount);
@@ -40,7 +40,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var stack = new ItemStack(_potion, null, 8);
 
-            int added = stack.AddUpTo(5);
+            var added = stack.AddUpTo(5);
 
             Assert.AreEqual(2, added);
             Assert.AreEqual(10, stack.Amount);
@@ -51,7 +51,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var stack = new ItemStack(_potion, null, 10);
 
-            int added = stack.AddUpTo(1);
+            var added = stack.AddUpTo(1);
 
             Assert.AreEqual(0, added);
             Assert.AreEqual(10, stack.Amount);
@@ -63,7 +63,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var stack = new ItemStack(_potion, null, 5);
 
-            int added = stack.AddUpTo(amount);
+            var added = stack.AddUpTo(amount);
 
             Assert.AreEqual(0, added);
             Assert.AreEqual(5, stack.Amount);
@@ -74,7 +74,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var stack = new ItemStack(_potion, null, 4);
 
-            int removed = stack.RemoveUpTo(10);
+            var removed = stack.RemoveUpTo(10);
 
             Assert.AreEqual(4, removed);
             Assert.AreEqual(0, stack.Amount);
@@ -86,7 +86,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var stack = new ItemStack(_potion, null, 4);
 
-            int removed = stack.RemoveUpTo(amount);
+            var removed = stack.RemoveUpTo(amount);
 
             Assert.AreEqual(0, removed);
             Assert.AreEqual(4, stack.Amount);
@@ -166,7 +166,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var oldData = new EnchantInstanceData(0);
             var stack = new ItemStack(_potion, oldData, 1);
             stack.InstanceData = new EnchantInstanceData(5);
-            int raisedCount = 0;
+            var raisedCount = 0;
             stack.InstanceDataChanged += _ => raisedCount++;
 
             oldData.Level = 3;
@@ -179,7 +179,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var data = new EnchantInstanceData(0);
             var stack = new ItemStack(_potion, data, 1);
-            int raisedCount = 0;
+            var raisedCount = 0;
             stack.InstanceDataChanged += _ => raisedCount++;
 
             data.Level = 1;

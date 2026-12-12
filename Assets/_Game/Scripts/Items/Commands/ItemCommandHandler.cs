@@ -95,30 +95,29 @@ namespace Assets._Game.Scripts.Items.Commands
             {
                 var from = _itemContainerResolver.ResolveContainer<InventoryModel>(c.FromContainer);
                 var to = _itemContainerResolver.ResolveContainer(c.ToContainer);
-                var item = from.Get(ContainerSlotConverter.ToInventorySlot(c.FromSlot));
-                if (item != null && !CanBeMovedTo(item.Value, c.ToContainer))
+                var fromSlot = ContainerSlotConverter.ToInventorySlot(c.FromSlot);
+                var item = from.Get(fromSlot);
+                if (item == null || !CanBeMovedTo(item.Value, c.ToContainer))
                 {
                     return false;
                 }
 
-                int moved;
                 if (to is EquipmentModel equipmentModel)
                 {
-                    var fromSlot = ContainerSlotConverter.ToInventorySlot(c.FromSlot);
-                    moved = ItemContainerUtils.MoveToEquipmentSlot(from, fromSlot, equipmentModel, null, c.Amount,
+                    var equipped = ItemContainerUtils.MoveToEquipmentSlot(from, fromSlot, equipmentModel, null, c.Amount,
                         displaced => CanBeMovedTo(displaced, c.FromContainer));
-                    if (moved > 0)
+                    if (equipped > 0)
                     {
-                        PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, moved);
+                        PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item.Value.Definition, equipped);
                     }
 
-                    return moved > 0;
+                    return equipped > 0;
                 }
 
-                moved = ItemContainerUtils.MoveAmount(from, ContainerSlotConverter.ToInventorySlot(c.FromSlot), to, c.Amount);
+                var moved = ItemContainerUtils.MoveAmount(from, fromSlot, to, c.Amount);
                 if (moved > 0)
                 {
-                    PublishGameAnalyticsEvent(AnalyticsEntryType.ItemTransfer, c.FromContainer, c.ToContainer, item?.Definition, moved);
+                    PublishGameAnalyticsEvent(AnalyticsEntryType.ItemTransfer, c.FromContainer, c.ToContainer, item.Value.Definition, moved);
                 }
 
                 return moved > 0;
@@ -172,7 +171,6 @@ namespace Assets._Game.Scripts.Items.Commands
                 var movedAmount = c.Amount;
                 if (item != null && item.Value.Amount == c.Amount)
                 {
-                    // If the entire stack is being moved, try to swap the items instead of moving them
                     success = ItemContainerUtils.TrySwapBetweenContainerSlots(from, c.FromSlot, to, c.ToSlot);
                 }
                 else
@@ -232,8 +230,6 @@ namespace Assets._Game.Scripts.Items.Commands
                     return false;
                 }
 
-                // Move the item to container
-                // Secondary slots are automatically unblocked once the item is removed
                 var unequipped = ItemContainerUtils.MoveAmount(equipmentModel, equipmentSlot, toContainer, item.Value.Amount);
                 if (unequipped > 0)
                 {
@@ -338,29 +334,32 @@ namespace Assets._Game.Scripts.Items.Commands
                 item = container.Get(ContainerSlotConverter.ToInventorySlot(c.Slot));
             }
 
-            // Check if the item exists and has the Usable trait.
             if (item == null || !item.Value.Definition.TryGetTrait<UsableTrait>(out var usableTrait))
             {
                 return false;
             }
 
-            // Check cooldown and reset it if the item can be used.
             if (!item.Value.InstanceData.TryGet<CooldownInstanceData>(out var cooldownData) || !cooldownData.CooldownCounter.IsOver())
             {
                 return false;
             }
 
-            // Check for allowed and limiting RestrictionState
             var entity = _entityRepository.Get(c.Container.EntityId);
             if (entity.TryGetModule<RestrictionStateModule>(out var restrictionStateModule))
             {
                 if (usableTrait.LimitingRestrictionState != RestrictionState.None &&
-                    restrictionStateModule.Has(usableTrait.LimitingRestrictionState)) return false;
+                    restrictionStateModule.Has(usableTrait.LimitingRestrictionState))
+                {
+                    return false;
+                }
+
                 if (usableTrait.RequiredRestrictionState != RestrictionState.None &&
-                    !restrictionStateModule.Has(usableTrait.RequiredRestrictionState)) return false;
+                    !restrictionStateModule.Has(usableTrait.RequiredRestrictionState))
+                {
+                    return false;
+                }
             }
 
-            // Check if all functional traits allow triggering with the given context.
             var equipmentModule = entity.GetModule<EquipmentModule>();
             var itemUseSettings = c.IsManual ? equipmentModule.ManualItemUseSettings : equipmentModule.AutoItemUseSettings;
             var triggerContext = new ItemTriggerContext(entity, ItemTrigger.OnUse, item.Value, itemUseSettings);
@@ -369,12 +368,10 @@ namespace Assets._Game.Scripts.Items.Commands
                 return false;
             }
 
-            // All checks passed, trigger the item use.
             cooldownData.CooldownCounter.Reset();
             entity.Publish(new ItemUseStartedEvent(item.Value, itemUseSettings));
             PublishGameAnalyticsEvent(AnalyticsEntryType.ItemUse, c.Container, default, item?.Definition, 1);
 
-            // If the item is consumable, remove one from the stack.
             if (usableTrait.Consumable)
             {
                 if (c.Container.ContainerId == ItemContainerId.Equipment)
@@ -417,7 +414,6 @@ namespace Assets._Game.Scripts.Items.Commands
                 return false;
             }
 
-            // Try to add to inventory
             var amountToTransfer = c.Amount;
             var preview = itemContainerModel.PreviewAddToSlot(
                 c.InventorySlot,
@@ -431,15 +427,12 @@ namespace Assets._Game.Scripts.Items.Commands
                 return false;
             }
 
-            // Remove gold from inventory
             goldInventoryModel.Remove(goldKey, c.Price);
 
             PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDisappear, c.GoldInventoryModelPath, c.ShopModelPath, goldDefinition, c.Price);
 
-            // Remove item from shop
             shopModel.RemoveFromSlot(ShopSlot.FromInt64(c.ShopSlot), preview);
 
-            // Add item to inventory
             itemContainerModel.AddToSlot(
                 c.InventorySlot,
                 new ItemStackSnapshot(
@@ -474,7 +467,6 @@ namespace Assets._Game.Scripts.Items.Commands
                 return false;
             }
 
-            // Remove item from inventory
             var removed = itemContainerModel.RemoveFromSlot(c.InventorySlot, c.Amount);
             if (removed <= 0)
             {
@@ -499,7 +491,7 @@ namespace Assets._Game.Scripts.Items.Commands
 
             PublishGameAnalyticsEvent(AnalyticsEntryType.ItemAppear, c.ShopModelPath, c.GoldInventoryModelPath, goldDefinition, c.Price);
 
-            // Add item back to shop (buyback feature)
+            // Sold items stay in the shop so the player can buy them back
             shopModel.Add(new ItemStackSnapshot(
                 item.Value.Definition,
                 item.Value.InstanceData,
@@ -547,7 +539,6 @@ namespace Assets._Game.Scripts.Items.Commands
                 return false;
             }
 
-            // Checks passed, remove enchanting item from inventory and perform enchantment
             enchantingItemContainer.RemoveFromSlot(c.EnchantingItem.Slot, 1);
             PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDisappear, c.EnchantingItem.ContainerPath, default, enchantingItem.Value.Definition, 1);
 
@@ -559,7 +550,6 @@ namespace Assets._Game.Scripts.Items.Commands
                 return true;
             }
 
-            // Enchant failed, apply failure rules
             PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEnchantFail, c.EnchantableItem.ContainerPath, default, itemSnapshot?.Definition, 1, enchantingMethod.Rules[enchantInstanceData.Level].Failure.Type.ToString());
             switch (enchantingMethod.Rules[enchantInstanceData.Level].Failure.Type)
             {

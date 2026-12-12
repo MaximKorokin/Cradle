@@ -87,7 +87,7 @@ namespace Assets._Game.Scripts.Items.Equipment
 
         public int Count(ItemKey key)
         {
-            int total = 0;
+            var total = 0;
             foreach (var (_, snapshot) in Enumerate())
                 if (snapshot != null && snapshot.Value.Key.Equals(key))
                     total += snapshot.Value.Amount;
@@ -101,8 +101,8 @@ namespace Assets._Game.Scripts.Items.Equipment
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
             if (snapshot.Amount <= 0) return 0;
 
-            int remaining = snapshot.Amount;
-            int added = 0;
+            var remaining = snapshot.Amount;
+            var added = 0;
 
             // If stacking is allowed, stack into existing matching stacks first:
             if (policy is AddPolicy.StackThenEmpty or AddPolicy.StackOnly)
@@ -116,7 +116,7 @@ namespace Assets._Game.Scripts.Items.Equipment
                     if (!_rules.CanPlace(slot, snapshot, this)) continue;
                     if (!s.CanStackWith(key)) continue;
 
-                    int a = s.AddUpTo(remaining);
+                    var a = s.AddUpTo(remaining);
                     if (a > 0)
                     {
                         remaining -= a;
@@ -137,7 +137,7 @@ namespace Assets._Game.Scripts.Items.Equipment
                 if (_slots[slot] is not null) continue;
                 if (!_rules.CanPlace(slot, snapshot, this)) continue;
 
-                int put = Math.Min(snapshot.Definition.MaxAmount, remaining);
+                var put = Math.Min(snapshot.Definition.MaxAmount, remaining);
                 UnsubscribeSlot(slot);
                 _slots[slot] = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
                 SubscribeSlot(slot);
@@ -163,7 +163,7 @@ namespace Assets._Game.Scripts.Items.Equipment
 
             if (existing is null)
             {
-                int put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
+                var put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
                 UnsubscribeSlot(slot);
                 _slots[slot] = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
                 SubscribeSlot(slot);
@@ -175,7 +175,7 @@ namespace Assets._Game.Scripts.Items.Equipment
 
             // Only stacking into same item
             if (!existing.CanStackWith(key)) return 0;
-            int added = existing.AddUpTo(snapshot.Amount);
+            var added = existing.AddUpTo(snapshot.Amount);
             if (added > 0)
             {
                 EquipmentChanged?.Invoke(new(slot, EquipmentChangeKind.Updated, existing.Snapshot));
@@ -194,8 +194,8 @@ namespace Assets._Game.Scripts.Items.Equipment
         {
             if (amount <= 0) return 0;
 
-            int remaining = amount;
-            int removed = 0;
+            var remaining = amount;
+            var removed = 0;
 
             foreach (var slot in _slots.Keys.ToArray())
             {
@@ -204,7 +204,7 @@ namespace Assets._Game.Scripts.Items.Equipment
                 if (s is null) continue;
                 if (!s.Key.Equals(key)) continue;
 
-                int r = s.RemoveUpTo(remaining);
+                var r = s.RemoveUpTo(remaining);
                 if (r > 0)
                 {
                     remaining -= r;
@@ -236,7 +236,7 @@ namespace Assets._Game.Scripts.Items.Equipment
             var s = _slots[slot];
             if (s is null) return 0;
 
-            int removed = s.RemoveUpTo(amount);
+            var removed = s.RemoveUpTo(amount);
             if (removed > 0)
             {
                 if (s.Amount == 0)
@@ -266,8 +266,8 @@ namespace Assets._Game.Scripts.Items.Equipment
             if (snapshot.Amount <= 0) return 0;
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
-            int remaining = snapshot.Amount;
-            int canAdd = 0;
+            var remaining = snapshot.Amount;
+            var canAdd = 0;
 
             // 1) Stack into existing stacks (if allowed by policy + rules)
             if (policy is AddPolicy.StackThenEmpty or AddPolicy.StackOnly)
@@ -285,10 +285,10 @@ namespace Assets._Game.Scripts.Items.Equipment
                     // Must be same stack key
                     if (!s.CanStackWith(key)) continue;
 
-                    int space = Math.Max(0, s.Definition.MaxAmount - s.Amount);
+                    var space = Math.Max(0, s.Definition.MaxAmount - s.Amount);
                     if (space <= 0) continue;
 
-                    int take = Math.Min(space, remaining);
+                    var take = Math.Min(space, remaining);
                     remaining -= take;
                     canAdd += take;
                 }
@@ -308,7 +308,7 @@ namespace Assets._Game.Scripts.Items.Equipment
 
                     if (!_rules.CanPlace(slot, snapshot, this)) continue;
 
-                    int take = Math.Min(snapshot.Definition.MaxAmount, remaining);
+                    var take = Math.Min(snapshot.Definition.MaxAmount, remaining);
                     remaining -= take;
                     canAdd += take;
                 }
@@ -356,7 +356,7 @@ namespace Assets._Game.Scripts.Items.Equipment
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
             if (!existing.CanStackWith(key)) return 0;
 
-            int space = Math.Max(0, existing.Definition.MaxAmount - existing.Amount);
+            var space = Math.Max(0, existing.Definition.MaxAmount - existing.Amount);
             return Math.Min(space, snapshot.Amount);
         }
 

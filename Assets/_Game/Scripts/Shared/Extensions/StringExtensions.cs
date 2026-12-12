@@ -20,7 +20,7 @@ namespace Assets._Game.Scripts.Shared.Extensions
                     continue;
                 }
 
-                int end = format.IndexOf('}', i + 1);
+                var end = format.IndexOf('}', i + 1);
 
                 // If there's no closing brace, we treat the opening brace as a literal character and append it to the result
                 if (end == -1)

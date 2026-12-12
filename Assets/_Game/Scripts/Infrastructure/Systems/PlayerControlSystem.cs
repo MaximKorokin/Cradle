@@ -10,7 +10,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly ICameraService _cameraService;
         private readonly PlayerControlProvider _playerControlProvider;
-        private readonly MoveTargetIndicatorView _moveTragetIndicatorView;
+        private readonly MoveTargetIndicatorView _moveTargetIndicatorView;
 
         private bool _isMoving = false;
 
@@ -23,8 +23,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _cameraService = cameraService;
             _playerControlProvider = playerControlProvider;
 
-            _moveTragetIndicatorView = Object.Instantiate(moveTargetIndicatorConfig.Prefab);
-            _moveTragetIndicatorView.gameObject.SetActive(false);
+            _moveTargetIndicatorView = Object.Instantiate(moveTargetIndicatorConfig.Prefab);
+            _moveTargetIndicatorView.gameObject.SetActive(false);
 
             TrackGlobalEvent<PointerDownEvent>(OnPointerDown);
             TrackGlobalEvent<PointerUpEvent>(OnPointerUp);
@@ -41,7 +41,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _isMoving = true;
             var worldPosition = (Vector2)_cameraService.Camera.ScreenToWorldPoint(e.Context.ScreenPosition);
             _playerControlProvider.SetMoveTarget(worldPosition);
-            _moveTragetIndicatorView.PlayAt(worldPosition);
+            _moveTargetIndicatorView.PlayAt(worldPosition);
         }
 
         private void OnPointerUp(PointerUpEvent e)

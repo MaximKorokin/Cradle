@@ -32,7 +32,9 @@ namespace Assets._Game.Scripts.Entities.Modules
         public float GetNormalizedExperience()
         {
             if (Level >= _experienceTable.MaxLevel)
+            {
                 return 1f;
+            }
 
             var experienceForNextLevel = _experienceTable.GetExperienceForLevel(Level + 1);
             return (float)Experience / experienceForNextLevel;
@@ -40,7 +42,10 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void AddExperience(long amount)
         {
-            if (amount <= 0) return;
+            if (amount <= 0)
+            {
+                return;
+            }
 
             Experience += amount;
             InvokeExperienceChanged(amount);
@@ -148,14 +153,20 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Apply(Entity entity, EntitySave entitySave)
         {
-            if (!entity.TryGetModule<LevelingModule>(out var levelingModule) || entitySave.LevelingSave == null) return;
+            if (!entity.TryGetModule<LevelingModule>(out var levelingModule) || entitySave.LevelingSave == null)
+            {
+                return;
+            }
 
             levelingModule.Restore(entitySave.LevelingSave.Level, entitySave.LevelingSave.Experience);
         }
 
         public void Save(Entity entity, EntitySave entitySave)
         {
-            if (!entity.TryGetModule<LevelingModule>(out var levelingModule)) return;
+            if (!entity.TryGetModule<LevelingModule>(out var levelingModule))
+            {
+                return;
+            }
 
             entitySave.LevelingSave = new()
             {

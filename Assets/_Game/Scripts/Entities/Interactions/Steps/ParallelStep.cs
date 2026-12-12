@@ -5,7 +5,10 @@
         private readonly IInteractionStep[] _steps;
         private bool[] _done;
 
-        public ParallelStep(params IInteractionStep[] steps) => _steps = steps;
+        public ParallelStep(params IInteractionStep[] steps)
+        {
+            _steps = steps;
+        }
 
         public void Start(in InteractionContext context)
         {
@@ -21,12 +24,25 @@
             var allDone = true;
             for (int i = 0; i < _steps.Length; i++)
             {
-                if (_done[i]) continue;
+                if (_done[i])
+                {
+                    continue;
+                }
 
                 var stepStatus = _steps[i].Tick(context, delta);
-                if (stepStatus == StepStatus.Failed) return StepStatus.Failed;
-                if (stepStatus == StepStatus.Completed) _done[i] = true;
-                else allDone = false;
+                if (stepStatus == StepStatus.Failed)
+                {
+                    return StepStatus.Failed;
+                }
+
+                if (stepStatus == StepStatus.Completed)
+                {
+                    _done[i] = true;
+                }
+                else
+                {
+                    allDone = false;
+                }
             }
             return allDone ? StepStatus.Completed : StepStatus.Running;
         }

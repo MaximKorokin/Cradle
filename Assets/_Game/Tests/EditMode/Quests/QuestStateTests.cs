@@ -144,7 +144,7 @@ namespace Assets._Game.Tests.EditMode.Quests
             var completed = 0;
             state.Completed += _ => completed++;
 
-            state.SetCompleted(true, silent: true);
+            state.SetCompleted(true, true);
 
             Assert.AreEqual(0, completed);
             Assert.IsTrue(state.IsCompleted);

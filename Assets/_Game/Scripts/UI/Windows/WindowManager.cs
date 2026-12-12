@@ -157,7 +157,7 @@ namespace Assets._Game.Scripts.UI.Windows
             var element = _windowStack.FirstOrDefault(e => e.Window == window);
             if (!element.HasData)
             {
-                SLog.Warn($"Trying to close window {window} wih name {window.name} that is not tracked inside WinowManager");
+                SLog.Warn($"Trying to close window {window} with name {window.name} that is not tracked inside WindowManager");
                 return;
             }
 

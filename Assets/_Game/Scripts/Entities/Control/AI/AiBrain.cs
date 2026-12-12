@@ -17,7 +17,7 @@ namespace Assets._Game.Scripts.Entities.Control.AI
         {
             IAiBehaviour bestBehaviour = null;
             IBehaviourContext bestContext = null;
-            float bestScore = float.MinValue;
+            var bestScore = float.MinValue;
 
             var behaviours = _behaviours;
             var count = behaviours.Count;

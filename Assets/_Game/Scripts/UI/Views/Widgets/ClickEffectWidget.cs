@@ -34,7 +34,7 @@ namespace Assets._Game.Scripts.UI.Views.Widgets
                 return;
 
             _elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(_elapsed / _duration);
+            var t = Mathf.Clamp01(_elapsed / _duration);
 
             transform.localScale = Vector3.one * Mathf.Lerp(0.1f, _maxScale, t);
             _image.color = new Color(_image.color.r, _image.color.g, _image.color.b, Mathf.Lerp(1f, 0f, t));

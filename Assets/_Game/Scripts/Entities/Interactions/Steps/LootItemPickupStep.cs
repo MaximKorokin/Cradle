@@ -8,14 +8,14 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
     public sealed class LootItemPickupStep : IInteractionStep
     {
         private readonly IGlobalEventBus _globalEventBus;
-        private readonly ItemStackFactory _itemInstanceDataFactory;
+        private readonly ItemStackFactory _itemStackFactory;
 
         private bool _done;
 
-        public LootItemPickupStep(IGlobalEventBus globalEventBus, ItemStackFactory itemInstanceDataFactory)
+        public LootItemPickupStep(IGlobalEventBus globalEventBus, ItemStackFactory itemStackFactory)
         {
             _globalEventBus = globalEventBus;
-            _itemInstanceDataFactory = itemInstanceDataFactory;
+            _itemStackFactory = itemStackFactory;
         }
 
         public void Start(in InteractionContext context)
@@ -38,8 +38,8 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
             var lootItemModule = context.Target.GetModule<LootItemModule>();
             var inventory = context.Source.GetModule<InventoryModule>().Inventory;
             var item = lootItemModule.InstanceData != null
-                ? _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.InstanceData, lootItemModule.Amount)
-                : _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.Amount);
+                ? _itemStackFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.InstanceData, lootItemModule.Amount)
+                : _itemStackFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.Amount);
             var added = inventory.Add(item.Snapshot);
 
             if (added <= 0)

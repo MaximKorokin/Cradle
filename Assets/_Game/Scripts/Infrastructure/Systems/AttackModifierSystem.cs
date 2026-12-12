@@ -10,7 +10,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 {
     public sealed class AttackModifierSystem : EntitySystemBase
     {
-        protected override EntityQuery EntityQuery => new(RestrictionState.Disabled);
+        protected override EntityQuery EntityQuery { get; } = new(RestrictionState.Disabled);
 
         public AttackModifierSystem(
             IGlobalEventBus globalEventBus,

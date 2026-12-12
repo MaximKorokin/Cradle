@@ -9,13 +9,17 @@ namespace Assets._Game.Scripts.Entities.Faction
 
         public FactionRelationResolver(FactionRelations factionRelations)
         {
-            int n = factionRelations.Count;
+            var n = factionRelations.Count;
             _factionCount = n;
             var matrix = new FactionRelation[n, n];
 
             for (int y = 0; y < n; y++)
+            {
                 for (int x = 0; x < n; x++)
+                {
                     matrix[x, y] = factionRelations.Get(x, y);
+                }
+            }
 
             _matrix = new(matrix);
         }

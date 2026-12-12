@@ -70,22 +70,22 @@ namespace Assets._Game.Scripts.Entities.Units
             {
                 var u = toRemove[i];
 
-                // Remove from maps
                 _byPath.Remove(u.Path);
                 _roots.Remove(u);
                 _pendingByParentPath.Remove(u.Path);
 
-                // Break hierarchy links in memory
                 u.Parent = null;
                 u.Children.Clear();
 
-                // Break transform hierarchy
                 if (u.gameObject != null)
-                    u.gameObject.transform.SetParent(null, worldPositionStays: false);
+                {
+                    u.gameObject.transform.SetParent(null, false);
+                }
 
-                // Remove GameObject from scene hierarchy
                 if (destroyGameObjects && u.gameObject != null)
+                {
                     UnityEngine.Object.Destroy(u.gameObject);
+                }
             }
 
             return toRemove;
@@ -142,7 +142,7 @@ namespace Assets._Game.Scripts.Entities.Units
             child.Parent = parent;
             parent.Children.Add(child);
 
-            child.gameObject.transform.SetParent(parent.gameObject.transform, worldPositionStays: false);
+            child.gameObject.transform.SetParent(parent.gameObject.transform, false);
             child.gameObject.transform.localPosition = Vector3.zero;
         }
 
@@ -151,7 +151,7 @@ namespace Assets._Game.Scripts.Entities.Units
             unit.Parent = null;
             _roots.Add(unit);
 
-            unit.gameObject.transform.SetParent(_unitsRoot, worldPositionStays: false);
+            unit.gameObject.transform.SetParent(_unitsRoot, false);
             unit.gameObject.transform.localPosition = Vector3.zero;
         }
 
@@ -204,7 +204,7 @@ namespace Assets._Game.Scripts.Entities.Units
         private static void ApplyOrderRecursive(UnitView unit, int parentOrder)
         {
             // Order is relative to the immediate parent
-            int myOrder = parentOrder + unit.RelativeOrderInLayer;
+            var myOrder = parentOrder + unit.RelativeOrderInLayer;
             unit.SpriteRenderer.sortingOrder = myOrder;
 
             for (int i = 0; i < unit.Children.Count; i++)

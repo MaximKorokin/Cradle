@@ -64,38 +64,48 @@ namespace Assets._Game.Scripts.Infrastructure.Querying
         public bool Match(Entity entity, Entity self = null)
         {
             if (entity == null)
+            {
                 return false;
+            }
 
             if (entity.TryGetModule<RestrictionStateModule>(out var restrictionModule))
             {
                 if ((restrictionModule.State & _excludedRestrictions) != 0)
+                {
                     return false;
+                }
             }
 
             if (_requiredModules != null)
             {
-                for (var i = 0; i < _requiredModules.Length; i++)
+                for (int i = 0; i < _requiredModules.Length; i++)
                 {
                     if (!entity.HasModule(_requiredModules[i]))
+                    {
                         return false;
+                    }
                 }
             }
 
             if (_excludedModules != null)
             {
-                for (var i = 0; i < _excludedModules.Length; i++)
+                for (int i = 0; i < _excludedModules.Length; i++)
                 {
                     if (entity.HasModule(_excludedModules[i]))
+                    {
                         return false;
+                    }
                 }
             }
 
             if (_predicates != null)
             {
-                for (var i = 0; i < _predicates.Count; i++)
+                for (int i = 0; i < _predicates.Count; i++)
                 {
                     if (!_predicates[i](entity, self))
+                    {
                         return false;
+                    }
                 }
             }
 

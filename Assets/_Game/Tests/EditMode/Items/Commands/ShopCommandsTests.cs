@@ -17,7 +17,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [SetUp]
         public void SetUp()
         {
-            _context = new ItemCommandTestContext(inventoryCapacity: 3);
+            _context = new ItemCommandTestContext(3);
             _potion = _context.Items.CreateItem("Potion", 10);
             _sword = _context.Items.CreateItem("Sword", 1);
             _relic = _context.Items.CreateItem("Relic", 1, ItemTestContext.CreateRestrictionTrait(ItemRestrictions.Unsellable));
@@ -35,7 +35,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             GiveGold(100);
             _context.Shop.Add(_context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 3, price: 30));
+            var result = _context.Handler.Handle(Buy(0, 1, 3, 30));
 
             Assert.IsTrue(result);
             Assert.AreEqual(70, GoldAmount());
@@ -50,7 +50,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_potion, 4));
             _context.Shop.Add(_context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 3, price: 30));
+            var result = _context.Handler.Handle(Buy(0, 1, 3, 30));
 
             Assert.IsTrue(result);
             Assert.AreEqual(7, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
@@ -76,7 +76,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             GiveGold(20);
             _context.Shop.Add(_context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 3, price: 30));
+            var result = _context.Handler.Handle(Buy(0, 1, 3, 30));
 
             Assert.IsFalse(result);
             Assert.AreEqual(20, GoldAmount());
@@ -91,7 +91,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_sword, 1));
             _context.Shop.Add(_context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 3, price: 30));
+            var result = _context.Handler.Handle(Buy(0, 1, 3, 30));
 
             Assert.IsFalse(result);
             Assert.AreEqual(100, GoldAmount());
@@ -103,7 +103,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         {
             GiveGold(100);
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 5, inventorySlot: 1, amount: 1, price: 10));
+            var result = _context.Handler.Handle(Buy(5, 1, 1, 10));
 
             Assert.IsFalse(result);
             Assert.AreEqual(100, GoldAmount());
@@ -142,7 +142,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Sell(inventorySlot: 0, amount: 2, price: 20));
+            var result = _context.Handler.Handle(Sell(0, 2, 20));
 
             Assert.IsTrue(result);
             Assert.AreEqual(20, GoldAmount());
@@ -155,7 +155,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_relic, 1));
 
-            var result = _context.Handler.Handle(Sell(inventorySlot: 0, amount: 1, price: 100));
+            var result = _context.Handler.Handle(Sell(0, 1, 100));
 
             Assert.IsFalse(result);
             Assert.AreEqual(0, GoldAmount());
@@ -168,7 +168,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Sell(inventorySlot: 0, amount: amount, price: 10));
+            var result = _context.Handler.Handle(Sell(0, amount, 10));
 
             Assert.IsFalse(result);
             Assert.AreEqual(0, GoldAmount());
@@ -178,7 +178,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [Test]
         public void Sell_EmptySlot_ReturnsFalse()
         {
-            var result = _context.Handler.Handle(Sell(inventorySlot: 0, amount: 1, price: 10));
+            var result = _context.Handler.Handle(Sell(0, 1, 10));
 
             Assert.IsFalse(result);
             Assert.AreEqual(0, GoldAmount());

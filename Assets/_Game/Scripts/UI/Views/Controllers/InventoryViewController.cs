@@ -48,10 +48,25 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
                 : item => item != null && item.Value.GetPurpose() == purpose);
         }
 
-        private void OnFilterByClothingButtonClicked(bool isOn) => OnFilterButtonClicked(isOn, ItemStackPurpose.Clothing);
-        private void OnFilterByWeaponButtonClicked(bool isOn) => OnFilterButtonClicked(isOn, ItemStackPurpose.Weapon);
-        private void OnFilterByUtilityButtonClicked(bool isOn) => OnFilterButtonClicked(isOn, ItemStackPurpose.Utility);
-        private void OnFilterByResourceButtonClicked(bool isOn) => OnFilterButtonClicked(isOn, ItemStackPurpose.Resource);
+        private void OnFilterByClothingButtonClicked(bool isOn)
+        {
+            OnFilterButtonClicked(isOn, ItemStackPurpose.Clothing);
+        }
+
+        private void OnFilterByWeaponButtonClicked(bool isOn)
+        {
+            OnFilterButtonClicked(isOn, ItemStackPurpose.Weapon);
+        }
+
+        private void OnFilterByUtilityButtonClicked(bool isOn)
+        {
+            OnFilterButtonClicked(isOn, ItemStackPurpose.Utility);
+        }
+
+        private void OnFilterByResourceButtonClicked(bool isOn)
+        {
+            OnFilterButtonClicked(isOn, ItemStackPurpose.Resource);
+        }
 
         private void OnOrderByNameButtonClicked()
         {

@@ -10,13 +10,22 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
 
         private bool _done;
 
-        public HealStep(int amount, IGlobalEventBus globalEventBus) => (_amount, _globalEventBus) = (amount, globalEventBus);
+        public HealStep(int amount, IGlobalEventBus globalEventBus)
+        {
+            (_amount, _globalEventBus) = (amount, globalEventBus);
+        }
 
-        public void Start(in InteractionContext context) => _done = false;
+        public void Start(in InteractionContext context)
+        {
+            _done = false;
+        }
 
         public StepStatus Tick(in InteractionContext context, float delta)
         {
-            if (_done) return StepStatus.Completed;
+            if (_done)
+            {
+                return StepStatus.Completed;
+            }
 
             if (context.Target.TryGetModule(out HealthModule healthModule))
             {

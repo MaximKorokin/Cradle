@@ -21,7 +21,7 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Add(RestrictionState state)
         {
-            int index = BitIndex(state);
+            var index = BitIndex(state);
 
             _counts[index]++;
 
@@ -33,7 +33,7 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Remove(RestrictionState state)
         {
-            int index = BitIndex(state);
+            var index = BitIndex(state);
 
             if (_counts[index] == 0)
                 return;
@@ -48,8 +48,8 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         private static int BitIndex(RestrictionState state)
         {
-            int value = (int)state;
-            int index = 0;
+            var value = (int)state;
+            var index = 0;
 
             while ((value >>= 1) != 0)
                 index++;

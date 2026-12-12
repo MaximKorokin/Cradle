@@ -15,7 +15,7 @@ namespace Assets._Game.Scripts.Entities.Faction
 
         public void Resize()
         {
-            int size = Count * (Count - 1) / 2;
+            var size = Count * (Count - 1) / 2;
 
             while (Relations.Count < size)
                 Relations.Add(FactionRelation.Neutral);
