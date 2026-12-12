@@ -25,6 +25,13 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly LevelingConfig _levelingConfig;
         private readonly ItemSetDefinitionCatalog _itemSetCatalog;
 
+        // Includes dead entities, so modifiers from equipment and status effects that change while dead are applied
+        private static readonly EntityQuery StatSourcesQuery =
+            new EntityQuery(
+                RestrictionState.Disabled,
+                new[] { typeof(StatModule), typeof(HealthModule), typeof(RestrictionStateModule), }
+            );
+
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
                 RestrictionState.Disabled | RestrictionState.Dead,
@@ -44,11 +51,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _levelingConfig = levelingConfig;
             _itemSetCatalog = itemSetCatalog;
 
-            TrackEntityEvent<EquipmentChangedEvent>(OnEquipmentChanged);
-            TrackEntityEvent<InventoryChangedEvent>(OnInventoryChanged);
-            TrackEntityEvent<StatusEffectChangedEvent>(OnStatusEffectChanged);
-            TrackEntityEvent<StatChangedEvent>(OnStatChanged);
-            TrackEntityEvent<LevelChangedEvent>(OnLevelChanged);
+            TrackEntityEvent<EquipmentChangedEvent>(OnEquipmentChanged, StatSourcesQuery);
+            TrackEntityEvent<InventoryChangedEvent>(OnInventoryChanged, StatSourcesQuery);
+            TrackEntityEvent<StatusEffectChangedEvent>(OnStatusEffectChanged, StatSourcesQuery);
+            TrackEntityEvent<StatChangedEvent>(OnStatChanged, StatSourcesQuery);
+            TrackEntityEvent<LevelChangedEvent>(OnLevelChanged, StatSourcesQuery);
             TrackEntityCreatedEvent(OnEntityCreated);
 
             TrackGlobalEvent<DamageAppliedEvent>(OnDamageApplied);
@@ -56,6 +63,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void Tick(float delta)
         {
+            if (!_tickController.TryStartTick())
+            {
+                return;
+            }
+
             IterateMatchingEntities(_tickController.Tick);
         }
 

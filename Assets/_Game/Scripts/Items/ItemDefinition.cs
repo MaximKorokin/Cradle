@@ -15,8 +15,8 @@ namespace Assets._Game.Scripts.Items
         public Sprite Icon { get; private set; }
         [field: SerializeField]
         public Sprite Sprite { get; private set; }
-        [field: SerializeField]
-        public int MaxAmount { get; private set; }
+        [field: SerializeField, Min(1)]
+        public int MaxAmount { get; private set; } = 1;
         [field: SerializeField]
         public int Weight { get; private set; }
         [field: SerializeReference]
@@ -51,6 +51,29 @@ namespace Assets._Game.Scripts.Items
                     yield return t;
                 }
             }
+        }
+
+        protected override void OnValidate()
+        {
+            base.OnValidate();
+            EnsurePositiveMaxAmount();
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            EnsurePositiveMaxAmount();
+        }
+
+        private void EnsurePositiveMaxAmount()
+        {
+            if (MaxAmount >= 1)
+            {
+                return;
+            }
+
+            SLog.Error($"Item definition {name} has MaxAmount {MaxAmount}, set to 1");
+            MaxAmount = 1;
         }
     }
 }

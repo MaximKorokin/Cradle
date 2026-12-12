@@ -98,6 +98,17 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
+        public void AutoCompletableQuest_ObjectivesDoneFromStart_CompletesOnAdd()
+        {
+            var quest = RegisterQuest(true, null, 0);
+            var player = CreatePlayer(4, out var quests, out _);
+
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
+        }
+
+        [Test]
         public void AutoCompletableQuest_WithoutObjectives_CompletesOnAdd()
         {
             var quest = _context.CreateQuest("Talk", true, new QuestReward(0, new[] { _potion }));

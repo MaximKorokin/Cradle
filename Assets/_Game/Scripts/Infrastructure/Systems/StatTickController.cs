@@ -16,13 +16,17 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _cooldownCounter.Reset();
         }
 
+        public bool TryStartTick()
+        {
+            return _cooldownCounter.TryReset();
+        }
+
         public void Tick(Entity entity)
         {
             var stats = entity.GetModule<StatModule>().Stats;
             var healthModule = entity.GetModule<HealthModule>();
 
-            // HP regeneration
-            if (_cooldownCounter.TryReset() && stats.Has(StatId.HpRegeneration))
+            if (stats.Has(StatId.HpRegeneration))
             {
                 var hpRegeneration = stats.Get(StatId.HpRegeneration);
 
