@@ -62,7 +62,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
             if (_statistics.TryGetValue(key, out var entry))
             {
                 entry.Count++;
-                entry.Total = step.Value;
+                entry.Total += step.Value;
             }
             else
             {
