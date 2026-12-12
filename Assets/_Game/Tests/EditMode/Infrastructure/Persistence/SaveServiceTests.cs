@@ -141,7 +141,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        [Ignore("Known bug: ResetGameSave always wipes Save_0 instead of the loaded slot")]
         public void ResetGameSave_OtherSlotLoaded_WipesLoadedSlot()
         {
             StoreSave("slot", withWindow: true);
@@ -154,7 +153,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        [Ignore("Known bug: ResetGameSave keeps the loaded save in memory, so the next flush writes the old progress back")]
         public void ResetGameSave_ThenFlush_DoesNotRestoreOldSave()
         {
             StoreSave(DefaultSlot, withWindow: true);
@@ -166,6 +164,18 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             var saved = _repository.Load(DefaultSlot);
             Assert.IsTrue(saved == null || saved.EntitySaves == null || saved.EntitySaves.Count == 0);
+        }
+
+        [Test]
+        public void ResetGameSave_LoadedSaveWithWindow_KeepsWindowPosition()
+        {
+            StoreSave("slot", withWindow: true);
+            var service = CreateService();
+            service.LoadGameSave("slot");
+
+            service.ResetGameSave();
+
+            Assert.AreEqual(new Vector2(5f, 6f), service.LoadWindow(WindowId.Stats));
         }
 
         private void StoreSave(string slot, bool withWindow, int version = 1, long savedAtUtc = 1)

@@ -35,6 +35,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         private readonly EntityFactory _entityFactory;
 
         private GameSave _currentSave;
+        private string _currentSaveName = DefaultSaveKey;
 
         public SaveService(
             GameSaveRepository gameSaveRepository,
@@ -85,6 +86,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         public void LoadGameSave(string saveName)
         {
             if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
+            _currentSaveName = saveName;
 
             _currentSave = _gameSaveRepository.Load(saveName);
             if (_currentSave == null)
@@ -106,7 +108,16 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void ResetGameSave()
         {
-            _gameSaveRepository.Save(DefaultSaveKey, null);
+            // Wipe the loaded slot and drop the progress in memory, so the next flush does not write it back.
+            // Window positions are layout, not progress, so they are kept
+            _gameSaveRepository.Save(_currentSaveName, null);
+            _currentSave = new GameSave
+            {
+                EntitySaves = new(),
+                WindowSaves = _currentSave?.WindowSaves ?? new(),
+                Version = 1,
+                SavedAtUtc = System.DateTime.UtcNow.Ticks
+            };
         }
 
         public void SaveWindow(WindowId windowId, Vector2 position)
