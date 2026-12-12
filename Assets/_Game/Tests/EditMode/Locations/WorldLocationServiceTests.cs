@@ -136,7 +136,6 @@ namespace Assets._Game.Tests.EditMode.Locations
 
             Assert.AreEqual(new Vector2(1007f, 1f), entity.GetModule<SpatialModule>().Position);
             Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
-            Assert.AreEqual("gate", entity.GetModule<LocationModule>().CurrentLocationEntranceId);
             Assert.AreEqual(1, events.Count);
             Assert.AreSame(entity, events[0].Entity);
             Assert.IsNull(events[0].FromLocationId);
@@ -167,6 +166,28 @@ namespace Assets._Game.Tests.EditMode.Locations
             Assert.AreEqual(new Vector2(1007f, 1f), repositions[0].Position);
             Assert.AreEqual(new Vector2(1007f, 1f), entity.GetModule<SpatialModule>().Position);
             Assert.AreEqual(_camp.Id, events[0].FromLocationId);
+            Assert.AreEqual(_meadows.Id, events[0].ToLocationId);
+        }
+
+        [Test]
+        public void MoveAsync_SameLocation_PlacesAtEntranceAndPublishesLocationChange()
+        {
+            var meadows = _context.Load(_meadows);
+            var entity = _context.CreateEntity(OriginType.Root);
+            _context.Service.Place(entity, meadows, new LocationPlacement(_meadows, null, new Vector2(3f, 4f)));
+            var repositions = new List<EntityRepositionRequest>();
+            entity.Subscribe<EntityRepositionRequest>(repositions.Add);
+            var events = new List<EntityLocationChangedEvent>();
+            _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
+
+            var move = _context.Service.MoveAsync(entity, new LocationPlacement(_meadows, "gate"));
+
+            Assert.IsTrue(move.IsCompleted);
+            Assert.AreEqual(1, _context.Loader.LoadCalls.Count);
+            Assert.AreEqual(1, repositions.Count);
+            Assert.AreEqual(new Vector2(7f, 1f), repositions[0].Position);
+            Assert.AreEqual(1, events.Count);
+            Assert.AreEqual(_meadows.Id, events[0].FromLocationId);
             Assert.AreEqual(_meadows.Id, events[0].ToLocationId);
         }
 

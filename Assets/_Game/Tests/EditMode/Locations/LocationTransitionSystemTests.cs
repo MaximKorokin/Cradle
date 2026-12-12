@@ -218,10 +218,44 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Loader.HoldLoads = true;
 
             _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
-            LogAssert.Expect(LogType.Error, new Regex("could not move to location"));
+            LogAssert.Expect(LogType.Warning, new Regex("is already transitioning"));
             _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
             _context.Loader.CompleteLoad(_location);
 
+            Assert.AreEqual(1, _itemCommands.Count);
+            AssertDestroysKeys(_itemCommands[0], 1);
+        }
+
+        [Test]
+        public void Transition_ItemsGoneWhileLoading_StaysAndConsumesNothing()
+        {
+            var player = CreatePlayer(1, 1);
+            _context.Loader.HoldLoads = true;
+
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
+            player.GetModule<InventoryModule>().Inventory.Remove(new ItemKey(_key.Id), 1);
+            LogAssert.Expect(LogType.Warning, new Regex("does not meet the requirements"));
+            _context.Loader.CompleteLoad(_location);
+
+            Assert.AreEqual(0, _itemCommands.Count);
+            Assert.IsNull(player.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Transition_SameLocation_PlacesAtEntranceAndConsumesItems()
+        {
+            var player = CreatePlayer(1, 1);
+            var location = _context.Load(_location);
+            _context.Service.Place(player, location, new LocationPlacement(_location, null, new Vector2(3f, 4f)));
+            var events = new List<EntityLocationChangedEvent>();
+            _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
+
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
+
+            Assert.AreEqual(Vector2.zero, player.GetModule<SpatialModule>().Position);
+            Assert.AreEqual(1, events.Count);
+            Assert.AreEqual(_location.Id, events[0].FromLocationId);
+            Assert.AreEqual(_location.Id, events[0].ToLocationId);
             Assert.AreEqual(1, _itemCommands.Count);
             AssertDestroysKeys(_itemCommands[0], 1);
         }

@@ -18,6 +18,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
     {
         private readonly EntityRepository _entityRepository;
         private readonly WorldLocationService _locationService;
+        private readonly HashSet<string> _transitioningEntityIds = new();
 
         public LocationTransitionSystem(
             IGlobalEventBus globalEventBus,
@@ -60,7 +61,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             _ = HandleTransitionAsync(request);
         }
 
-        /// <summary>Required items are consumed only after the entity arrives, so a failed move costs nothing.</summary>
         private async Task HandleTransitionAsync(LocationTransitionRequest request)
         {
             var entity = _entityRepository.Get(request.EntityId);
@@ -73,9 +73,42 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                 SLog.Warn($"Entity '{request.EntityId}' does not meet the requirements to transition to location '{location.Id}'. Doing nothing.");
                 return;
             }
+            if (!_transitioningEntityIds.Add(entity.Id))
+            {
+                SLog.Warn($"Entity '{entity.Id}' is already transitioning to a location; ignoring the transition to location '{location.name}'.");
+                return;
+            }
 
             try
             {
+                await TransitionAsync(entity, transitionData, itemTotals);
+            }
+            finally
+            {
+                _transitioningEntityIds.Remove(entity.Id);
+            }
+        }
+
+        /// <summary>
+        /// Checks the requirements again once the destination is loaded, because items can leave the inventory while it loads.
+        /// Required items are consumed only after the entity arrives, so a failed move costs nothing.
+        /// </summary>
+        private async Task TransitionAsync(Entity entity, LocationTransitionData transitionData, List<(ItemDefinition Definition, int Amount)> itemTotals)
+        {
+            var location = transitionData.LocationDefinition;
+            try
+            {
+                await _locationService.EnsureLoadedAsync(location);
+                if (!_entityRepository.Contains(entity.Id))
+                {
+                    return;
+                }
+                if (!MeetsRequirements(entity, transitionData.RequirementsData.Level, itemTotals))
+                {
+                    SLog.Warn($"Entity '{entity.Id}' does not meet the requirements to transition to location '{location.Id}' after it loaded. Doing nothing.");
+                    return;
+                }
+
                 await _locationService.MoveAsync(entity, LocationPlacement.FromTransition(transitionData));
             }
             catch (Exception exception)
@@ -86,9 +119,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 
             if (entity.TryGetModule<InventoryModule>(out _))
             {
-                foreach (var itemTotal in itemTotals)
+                for (int i = 0; i < itemTotals.Count; i++)
                 {
-                    GlobalEventBus.Publish(new ItemCommandRequest(new DestroyItemCommand(ItemContainerPath.Inventory(entity.Id), itemTotal.Definition.Id, itemTotal.Amount)));
+                    GlobalEventBus.Publish(new ItemCommandRequest(new DestroyItemCommand(ItemContainerPath.Inventory(entity.Id), itemTotals[i].Definition.Id, itemTotals[i].Amount)));
                 }
             }
         }
