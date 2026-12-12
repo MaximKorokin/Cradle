@@ -98,6 +98,19 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
+        public void AutoCompletableQuest_WithoutObjectives_CompletesOnAdd()
+        {
+            var quest = _context.CreateQuest("Talk", true, new QuestReward(0, new[] { _potion }));
+            _catalog.Register(quest);
+            var player = CreatePlayer(4, out var quests, out var inventory);
+
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
+            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+        }
+
+        [Test]
         public void ManualQuest_ObjectivesDone_WaitsForCompleteRequest()
         {
             var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 1);
