@@ -22,7 +22,7 @@ namespace Assets._Game.Scripts.UI.DataAggregators
         protected override void OnBoundEntityChanged()
         {
             var giverEntity = Entity;
-            QuestGiverName = giverEntity.Definition.DisplayName;
+            QuestGiverName = giverEntity?.Definition.DisplayName;
 
             _questGiverModule = null;
 

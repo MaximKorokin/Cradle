@@ -29,7 +29,12 @@ namespace Assets._Game.Scripts.UI.DataAggregators
                 _statusEffectModule.StatusEffects.StatusEffectChanged -= OnStatusEffectChanged;
             }
 
-            if (Entity == null || !Entity.TryGetModule<StatusEffectModule>(out _statusEffectModule)) return;
+            _statusEffectModule = null;
+
+            if (Entity == null || !Entity.TryGetModule<StatusEffectModule>(out _statusEffectModule))
+            {
+                return;
+            }
 
             _statusEffectModule.StatusEffects.StatusEffectChanged += OnStatusEffectChanged;
         }
@@ -43,7 +48,10 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 
         public override void Dispose()
         {
-            _statusEffectModule.StatusEffects.StatusEffectChanged -= OnStatusEffectChanged;
+            if (_statusEffectModule != null)
+            {
+                _statusEffectModule.StatusEffects.StatusEffectChanged -= OnStatusEffectChanged;
+            }
             base.Dispose();
         }
 

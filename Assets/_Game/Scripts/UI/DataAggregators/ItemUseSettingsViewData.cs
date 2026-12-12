@@ -6,7 +6,7 @@ namespace Assets._Game.Scripts.UI.DataAggregators
     public sealed class ItemUseSettingsViewData : EntityBoundDataAggregatorBase
     {
         private EquipmentModule _equipmentModule;
-        public ItemUseSettings ItemUseSettings => _equipmentModule.AutoItemUseSettings;
+        public ItemUseSettings ItemUseSettings => _equipmentModule?.AutoItemUseSettings ?? default;
 
         public ItemUseSettingsViewData(EntityRepository entityRepository) : base(entityRepository)
         {
@@ -14,7 +14,7 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 
         protected override void OnBoundEntityChanged()
         {
-            _equipmentModule = Entity.GetModule<EquipmentModule>();
+            _equipmentModule = Entity?.GetModule<EquipmentModule>();
         }
     }
 }
