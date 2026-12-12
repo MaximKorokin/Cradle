@@ -164,7 +164,6 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        [Ignore("Known bug: Apply gives each saved kill progress to the first objective that accepts it, so two kill objectives on the same entity load into the first one")]
         public void SaveAndApply_TwoKillObjectivesOnSameEntity_RestoresEachObjective()
         {
             var doubleHunt = _context.CreateQuest("DoubleHunt", false, null,

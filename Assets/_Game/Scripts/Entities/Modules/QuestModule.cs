@@ -147,6 +147,8 @@ namespace Assets._Game.Scripts.Entities.Modules
                 // If quest was completed but now is not, we should not allow to complete it again
                 questState.SetCompleted(questSave.IsCompleted, true);
 
+                // Saves follow objective order, so a save belongs to the first matching objective not loaded yet
+                var loadedObjectives = new HashSet<ILoadableObjectiveProgress>();
                 for (int j = 0; j < questSave.ProgressSaves.Length; j++)
                 {
                     var progressSave = questSave.ProgressSaves[j];
@@ -154,8 +156,13 @@ namespace Assets._Game.Scripts.Entities.Modules
                     var data = _codecRegistry.DecodeOrNull(progressSave);
                     if (data == null) continue;
                     foreach (var objective in questState.Objectives.OfType<ILoadableObjectiveProgress>())
-                        if (objective.TryLoad(data))
+                    {
+                        if (!loadedObjectives.Contains(objective) && objective.TryLoad(data))
+                        {
+                            loadedObjectives.Add(objective);
                             break;
+                        }
+                    }
                 }
 
                 questModule.AddQuestState(questState);

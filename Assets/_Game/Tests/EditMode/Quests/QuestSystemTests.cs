@@ -98,6 +98,19 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
+        public void AutoCompletableQuest_WithoutObjectives_CompletesOnAdd()
+        {
+            var quest = _context.CreateQuest("Talk", true, new QuestReward(0, new[] { _potion }));
+            _catalog.Register(quest);
+            var player = CreatePlayer(4, out var quests, out var inventory);
+
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
+            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+        }
+
+        [Test]
         public void ManualQuest_ObjectivesDone_WaitsForCompleteRequest()
         {
             var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 1);
@@ -191,7 +204,6 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        [Ignore("Known bug (possibly intended): QuestCompleteRequest completes the quest and gives the reward without checking that the objectives are done; only the quest giver UI checks it")]
         public void CompleteRequest_ObjectivesNotDone_DoesNotComplete()
         {
             var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 2);
@@ -205,24 +217,35 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        [Ignore("Known bug: QuestAddRequest with an id missing from the catalog throws NullReferenceException")]
         public void AddRequest_UnknownQuestId_DoesNotThrow()
         {
             var player = CreatePlayer(4, out var quests, out _);
-            LogAssert.ignoreFailingMessages = true;
+            LogAssert.Expect(LogType.Error, new Regex("Cannot add quest missing"));
 
             Assert.DoesNotThrow(() => player.Publish(new QuestAddRequest("missing")));
             Assert.AreEqual(0, quests.AllQuestStates.Count);
         }
 
         [Test]
-        [Ignore("Known bug: QuestCompleteRequest with an id missing from the catalog throws NullReferenceException while building the error message")]
         public void CompleteRequest_UnknownQuestId_DoesNotThrow()
         {
             var player = CreatePlayer(4, out _, out _);
-            LogAssert.ignoreFailingMessages = true;
+            LogAssert.Expect(LogType.Error, new Regex("Cannot complete quest missing"));
 
             Assert.DoesNotThrow(() => player.Publish(new QuestCompleteRequest("missing")));
+        }
+
+        [Test]
+        public void CompleteRequest_QuestWithoutObjectives_Completes()
+        {
+            var quest = _context.CreateQuest("Talk", false, null);
+            _catalog.Register(quest);
+            var player = CreatePlayer(4, out var quests, out _);
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            player.Publish(new QuestCompleteRequest(quest.Id));
+
+            Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
         }
 
         private QuestDefinition RegisterQuest(bool isAutoCompletable, QuestReward reward, int requiredKills)

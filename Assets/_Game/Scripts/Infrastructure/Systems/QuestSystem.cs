@@ -82,19 +82,29 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnQuestAddRequested(Entity entity, QuestAddRequest e)
         {
-            var questDefinition = _questDefinitionCatalog.Get(e.QuestDefinitionId);
+            if (!_questDefinitionCatalog.TryGet(e.QuestDefinitionId, out var questDefinition))
+            {
+                SLog.Error($"Cannot add quest {e.QuestDefinitionId} to entity {entity} because it is missing from the catalog");
+                return;
+            }
+
             entity.GetModule<QuestModule>().AddQuest(questDefinition);
         }
 
         private void OnQuestCompleteRequested(Entity entity, QuestCompleteRequest e)
         {
-            var questDefinition = _questDefinitionCatalog.Get(e.QuestDefinitionId);
             if (!entity.GetModule<QuestModule>().HasQuest(e.QuestDefinitionId))
             {
-                SLog.Error($"Cannot complete quest with name {questDefinition.Title} because entity {entity} does not contain it");
+                SLog.Error($"Cannot complete quest {e.QuestDefinitionId} because entity {entity} does not contain it");
                 return;
             }
             var questState = entity.GetModule<QuestModule>().GetQuestState(e.QuestDefinitionId);
+
+            if (!questState.AreObjectivesCompleted)
+            {
+                SLog.Warn($"Cannot complete quest {e.QuestDefinitionId} because its objectives are not done");
+                return;
+            }
 
             questState.SetCompleted(true);
         }
@@ -103,6 +113,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             var questState = entity.GetModule<QuestModule>().GetQuestState(e.QuestState.Definition.Id);
             InitializeQuest(questState, entity);
+
+            // A quest without objectives raises no objectives completion event, so auto-complete it here
+            if (questState.Definition.IsAutoCompletable && questState.Objectives.Length == 0 && !questState.IsCompleted)
+            {
+                entity.Publish(new QuestCompleteRequest(questState.Definition.Id));
+            }
         }
 
         private void OnQuestUpdated(Entity entity, QuestUpdatedEvent e)

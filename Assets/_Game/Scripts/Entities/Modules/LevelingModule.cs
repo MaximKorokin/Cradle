@@ -43,7 +43,7 @@ namespace Assets._Game.Scripts.Entities.Modules
             if (amount <= 0) return;
 
             Experience += amount;
-            InvokeExperienceChanged(Experience - amount, Experience);
+            InvokeExperienceChanged(amount);
             Changed?.Invoke();
 
             while (Level < _experienceTable.MaxLevel && Experience >= _experienceTable.GetExperienceForLevel(Level + 1))
@@ -51,7 +51,8 @@ namespace Assets._Game.Scripts.Entities.Modules
                 Experience -= _experienceTable.GetExperienceForLevel(Level + 1);
                 Level++;
 
-                InvokeChanged(Experience + amount, Experience, Level - 1, Level);
+                InvokeLevelChanged(Level - 1, Level);
+                Changed?.Invoke();
             }
         }
 
@@ -65,12 +66,24 @@ namespace Assets._Game.Scripts.Entities.Modules
             }
 
             var oldLevel = Level;
-            var oldExperience = Experience;
 
             Level = level;
             Experience = 0;
 
-            InvokeChanged(oldExperience, Experience, oldLevel, Level);
+            InvokeLevelChanged(oldLevel, Level);
+            Changed?.Invoke();
+        }
+
+        public void Restore(int level, long experience)
+        {
+            SetLevel(level);
+            if (Level != level)
+            {
+                return;
+            }
+
+            Experience = experience;
+            Changed?.Invoke();
         }
 
         public void Reset()
@@ -78,9 +91,9 @@ namespace Assets._Game.Scripts.Entities.Modules
             SetLevel(_initialLevel);
         }
 
-        private void InvokeExperienceChanged(long oldExperience, long newExperience)
+        private void InvokeExperienceChanged(long gained)
         {
-            var e = new ExperienceChangedEvent(oldExperience, newExperience);
+            var e = new ExperienceChangedEvent(gained);
             ExperienceChanged?.Invoke(e);
             Publish(e);
         }
@@ -90,13 +103,6 @@ namespace Assets._Game.Scripts.Entities.Modules
             var e = new LevelChangedEvent(oldLevel, newLevel);
             LevelChanged?.Invoke(e);
             Publish(e);
-        }
-
-        private void InvokeChanged(long oldExperience, long newExperience, int oldLevel, int newLevel)
-        {
-            InvokeExperienceChanged(oldExperience, newExperience);
-            InvokeLevelChanged(oldLevel, newLevel);
-            Changed?.Invoke();
         }
     }
 
@@ -114,13 +120,11 @@ namespace Assets._Game.Scripts.Entities.Modules
 
     public readonly struct ExperienceChangedEvent : IEntityEvent
     {
-        public readonly long OldAmount;
-        public readonly long NewAmount;
+        public readonly long Gained;
 
-        public ExperienceChangedEvent(long oldAmount, long newAmount)
+        public ExperienceChangedEvent(long gained)
         {
-            OldAmount = oldAmount;
-            NewAmount = newAmount;
+            Gained = gained;
         }
     }
 
@@ -146,8 +150,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         {
             if (!entity.TryGetModule<LevelingModule>(out var levelingModule) || entitySave.LevelingSave == null) return;
 
-            levelingModule.SetLevel(entitySave.LevelingSave.Level);
-            levelingModule.AddExperience(entitySave.LevelingSave.Experience);
+            levelingModule.Restore(entitySave.LevelingSave.Level, entitySave.LevelingSave.Experience);
         }
 
         public void Save(Entity entity, EntitySave entitySave)

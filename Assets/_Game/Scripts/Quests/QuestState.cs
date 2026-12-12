@@ -26,6 +26,8 @@ namespace Assets._Game.Scripts.Quests
             {
                 objective.Updated += OnObjectiveUpdated;
             }
+
+            AreObjectivesCompleted = Objectives.All(objective => objective.IsCompleted);
         }
 
         public void SetCompleted(bool isCompleted, bool silent = false)
@@ -40,15 +42,15 @@ namespace Assets._Game.Scripts.Quests
 
         private void OnObjectiveUpdated()
         {
-            if (Objectives.All(o => o.IsCompleted))
+            var wereObjectivesCompleted = AreObjectivesCompleted;
+            AreObjectivesCompleted = Objectives.All(o => o.IsCompleted);
+
+            // Raise only on the transition to done
+            if (AreObjectivesCompleted && !wereObjectivesCompleted)
             {
-                AreObjectivesCompleted = true;
                 ObjectivesCompleted?.Invoke(this);
             }
-            else
-            {
-                AreObjectivesCompleted = false;
-            }
+
             Updated?.Invoke(this);
         }
     }

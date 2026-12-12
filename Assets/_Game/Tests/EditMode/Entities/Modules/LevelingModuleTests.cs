@@ -107,21 +107,39 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
             _leveling.AddExperience(40);
 
             Assert.AreEqual(1, _experienceEvents.Count);
-            Assert.AreEqual(0, _experienceEvents[0].OldAmount);
-            Assert.AreEqual(40, _experienceEvents[0].NewAmount);
+            Assert.AreEqual(40, _experienceEvents[0].Gained);
         }
 
         [Test]
-        [Ignore("Known bug: on level-up AddExperience raises ExperienceChanged with OldAmount = Experience + amount, so the \"X XP\" popup shows a negative gain")]
-        public void AddExperience_LevelUp_PopupsShowOnlyTheGainedExperience()
+        public void AddExperience_LevelUp_ReportsOnlyTheGain()
         {
-            // FloatingTextSystem shows NewAmount - OldAmount of every ExperienceChanged event as an "X XP" popup,
-            // so a single gain must produce popups that add up to the gain and are never negative.
             _leveling.AddExperience(150);
 
-            var shownGains = _experienceEvents.Select(experienceEvent => experienceEvent.NewAmount - experienceEvent.OldAmount).ToList();
-            Assert.IsTrue(shownGains.All(gain => gain > 0));
-            Assert.AreEqual(150L, shownGains.Sum());
+            Assert.AreEqual(1, _experienceEvents.Count);
+            Assert.AreEqual(150, _experienceEvents[0].Gained);
+            Assert.AreEqual(2, _leveling.Level);
+            Assert.AreEqual(50, _leveling.Experience);
+        }
+
+        [Test]
+        public void SetLevel_WithExperience_RaisesNoExperiencePopup()
+        {
+            _leveling.AddExperience(50);
+            _experienceEvents.Clear();
+
+            _leveling.SetLevel(3);
+
+            CollectionAssert.IsEmpty(_experienceEvents);
+        }
+
+        [Test]
+        public void Restore_LevelAndExperience_SetsBothWithoutExperienceEvent()
+        {
+            _leveling.Restore(3, 70);
+
+            Assert.AreEqual(3, _leveling.Level);
+            Assert.AreEqual(70, _leveling.Experience);
+            CollectionAssert.IsEmpty(_experienceEvents);
         }
 
         [Test]
