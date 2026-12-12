@@ -50,6 +50,17 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
+        public void TryLoad_SavedStackAboveMaxAmount_KeepsAmountAndLogsWarning()
+        {
+            var save = _context.ItemStackFactory.Save(ItemTestContext.CreateSnapshot(_potion, 15, new EmptyInstanceData()));
+            LogAssert.Expect(LogType.Warning, new Regex("Saved stack of Potion has amount 15 above its MaxAmount 10"));
+
+            Assert.IsTrue(_context.ItemStackFactory.TryLoad(save, out var restored));
+
+            Assert.AreEqual(15, restored.Amount);
+        }
+
+        [Test]
         public void TryLoad_SavedEnchantedStack_RestoresEnchantLevel()
         {
             var instanceData = _context.InstanceDataFactory.Create(_enchantableSword.Id);
