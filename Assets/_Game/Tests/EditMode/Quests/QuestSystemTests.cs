@@ -207,7 +207,7 @@ namespace Assets._Game.Tests.EditMode.Quests
         public void AddRequest_UnknownQuestId_DoesNotThrow()
         {
             var player = CreatePlayer(4, out var quests, out _);
-            LogAssert.ignoreFailingMessages = true;
+            LogAssert.Expect(LogType.Error, new Regex("Cannot add quest missing"));
 
             Assert.DoesNotThrow(() => player.Publish(new QuestAddRequest("missing")));
             Assert.AreEqual(0, quests.AllQuestStates.Count);
@@ -217,9 +217,22 @@ namespace Assets._Game.Tests.EditMode.Quests
         public void CompleteRequest_UnknownQuestId_DoesNotThrow()
         {
             var player = CreatePlayer(4, out _, out _);
-            LogAssert.ignoreFailingMessages = true;
+            LogAssert.Expect(LogType.Error, new Regex("Cannot complete quest missing"));
 
             Assert.DoesNotThrow(() => player.Publish(new QuestCompleteRequest("missing")));
+        }
+
+        [Test]
+        public void AddRequest_QuestWithoutObjectives_LogsWarning()
+        {
+            var quest = _context.CreateQuest("Empty", false, null);
+            _catalog.Register(quest);
+            var player = CreatePlayer(4, out var quests, out _);
+            LogAssert.Expect(LogType.Warning, new Regex("has no objectives"));
+
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            Assert.IsTrue(quests.HasQuest(quest.Id));
         }
 
         private QuestDefinition RegisterQuest(bool isAutoCompletable, QuestReward reward, int requiredKills)

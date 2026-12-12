@@ -3,6 +3,7 @@ using Assets._Game.Scripts.Infrastructure.Persistence.Codecs;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Quests;
 using Assets._Game.Scripts.Quests.Objectives;
+using Assets._Game.Scripts.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,6 +42,11 @@ namespace Assets._Game.Scripts.Entities.Modules
         public void AddQuest(QuestDefinition questDefinition)
         {
             if (HasQuest(questDefinition.Id)) return;
+
+            if (questDefinition.Objectives == null || questDefinition.Objectives.Length == 0)
+            {
+                SLog.Warn($"Quest {questDefinition.Id} has no objectives, so it can never be completed");
+            }
 
             var questState = new QuestState(questDefinition);
             AddQuestState(questState);
@@ -147,7 +153,7 @@ namespace Assets._Game.Scripts.Entities.Modules
                 // If quest was completed but now is not, we should not allow to complete it again
                 questState.SetCompleted(questSave.IsCompleted, true);
 
-                // Saves keep objective order, so each objective takes at most one save
+                // Saves follow objective order, so a save belongs to the first matching objective not loaded yet
                 var loadedObjectives = new HashSet<ILoadableObjectiveProgress>();
                 for (int j = 0; j < questSave.ProgressSaves.Length; j++)
                 {
