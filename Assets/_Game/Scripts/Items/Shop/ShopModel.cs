@@ -93,7 +93,7 @@ namespace Assets._Game.Scripts.Items.Shop
             {
                 var put = Math.Min(maxAmount, remaining);
                 var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
-                _slots.Add(new ShopSlotData(newStack, isInfinite: false));
+                _slots.Add(new ShopSlotData(newStack, false));
                 remaining -= put;
 
                 var slot = new ShopSlot(_slots.Count - 1);

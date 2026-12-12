@@ -63,7 +63,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             GiveGold(100);
             _context.Shop.Add(_context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: amount, price: 10));
+            var result = _context.Handler.Handle(Buy(0, 1, amount, 10));
 
             Assert.IsFalse(result);
             Assert.AreEqual(100, GoldAmount());

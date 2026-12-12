@@ -486,13 +486,14 @@ namespace Assets._Game.Scripts.Items.Commands
             var goldAdded = goldInventoryModel.Add(goldSnapshot);
             if (goldAdded < c.Price)
             {
-                // No room for the gold: undo the sale instead of losing the payment
+                // The payment does not fit: undo the sale so the player keeps the items
                 goldInventoryModel.Remove(ItemKey.From(goldDefinition, null), goldAdded);
                 var restored = itemContainerModel.AddToSlot(c.InventorySlot, new ItemStackSnapshot(item.Value.Definition, item.Value.InstanceData, removed));
                 if (restored < removed)
                 {
                     SLog.Error($"Failed to restore {removed - restored} sold items to slot {c.InventorySlot} after the sale was undone");
                 }
+
                 return false;
             }
 
