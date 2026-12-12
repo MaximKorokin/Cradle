@@ -29,9 +29,17 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
         {
             try
             {
-                if (!File.Exists(_statisticsFilePath)) return;
+                if (!File.Exists(_statisticsFilePath))
+                {
+                    return;
+                }
+
                 var data = JsonUtility.FromJson<StatisticsContainer>(File.ReadAllText(_statisticsFilePath));
-                if (data?.Entries == null) return;
+                if (data?.Entries == null)
+                {
+                    return;
+                }
+
                 foreach (var entry in data.Entries)
                 {
                     var key = GetEntryKey(entry);
@@ -80,9 +88,20 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
             SaveStatistics();
         }
 
-        private int GetEntryKey(StatisticsEntry entry) => GetKey(entry.Type, entry.Place, entry.Source, entry.Target);
-        private int GetEntryStepKey(StatisticsEntryStep step) => GetKey(step.Type, step.Place, step.Source, step.Target);
-        private int GetKey(AnalyticsEntryType type, string place, string source, string target) => HashCode.Combine(type, place, source, target);
+        private int GetEntryKey(StatisticsEntry entry)
+        {
+            return GetKey(entry.Type, entry.Place, entry.Source, entry.Target);
+        }
+
+        private int GetEntryStepKey(StatisticsEntryStep step)
+        {
+            return GetKey(step.Type, step.Place, step.Source, step.Target);
+        }
+
+        private int GetKey(AnalyticsEntryType type, string place, string source, string target)
+        {
+            return HashCode.Combine(type, place, source, target);
+        }
 
         [Serializable]
         private sealed class StatisticsContainer

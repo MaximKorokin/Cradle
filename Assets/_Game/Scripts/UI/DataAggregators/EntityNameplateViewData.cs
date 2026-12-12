@@ -58,7 +58,10 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 
         private void OnHealthChanged(float previous, float current)
         {
-            if (_healthModule == null || HealthRatio == _healthModule.HealthRatio) return;
+            if (_healthModule == null || HealthRatio == _healthModule.HealthRatio)
+            {
+                return;
+            }
 
             HealthRatio = _healthModule.HealthRatio;
             NotifyChanged();

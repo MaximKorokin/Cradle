@@ -60,7 +60,11 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 
         public bool IsQuestAvailable(string questId)
         {
-            if (_questGiverModule == null) return false;
+            if (_questGiverModule == null)
+            {
+                return false;
+            }
+
             var questDefinition = _questGiverModule.OfferedQuests.FirstOrDefault(q => q.Id == questId);
 
             if (questDefinition == null ||
@@ -71,25 +75,41 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 
         public bool IsQuestAccepted(string questId)
         {
-            if (_targetQuestModule == null) return false;
+            if (_targetQuestModule == null)
+            {
+                return false;
+            }
+
             return _targetQuestModule.AllQuestSnapshots.Any(q => q.Definition.Id == questId);
         }
 
         public bool CanCompleteQuest(string questId)
         {
-            if (_targetQuestModule == null) return false;
+            if (_targetQuestModule == null)
+            {
+                return false;
+            }
+
             return _targetQuestModule.AllQuestSnapshots.Any(q => q.Definition.Id == questId && q.AreObjectivesCompleted && !q.IsCompleted);
         }
 
         public bool IsQuestCompleted(string questId)
         {
-            if (_targetQuestModule == null) return false;
+            if (_targetQuestModule == null)
+            {
+                return false;
+            }
+
             return _targetQuestModule.AllQuestSnapshots.Any(q => q.Definition.Id == questId && q.IsCompleted);
         }
 
         public QuestStateSnapshot GetQuestStateSnapshot(string questId)
         {
-            if (_targetQuestModule == null) return default;
+            if (_targetQuestModule == null)
+            {
+                return default;
+            }
+
             return _targetQuestModule.GetQuestStateSnapshot(questId);
         }
 
@@ -101,7 +121,9 @@ namespace Assets._Game.Scripts.UI.DataAggregators
         public override void Dispose()
         {
             if (_targetQuestModule != null)
+            {
                 _targetQuestModule.Updated -= OnTargetQuestModuleUpdated;
+            }
         }
     }
 }

@@ -29,6 +29,9 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             base.OnBoundEntityChanged();
         }
 
-        protected override ItemContainerPath GetContainerPath(string entityId) => ItemContainerPath.Equipment(entityId);
+        protected override ItemContainerPath GetContainerPath(string entityId)
+        {
+            return ItemContainerPath.Equipment(entityId);
+        }
     }
 }

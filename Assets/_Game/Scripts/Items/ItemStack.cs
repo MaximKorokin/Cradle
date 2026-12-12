@@ -11,12 +11,22 @@ namespace Assets._Game.Scripts.Items
             get => _instanceData;
             set
             {
-                if (_instanceData == value) return;
+                if (_instanceData == value)
+                {
+                    return;
+                }
+
                 if (_instanceData != null)
+                {
                     _instanceData.Changed -= OnInstanceDataChanged;
+                }
+
                 _instanceData = value;
                 if (_instanceData != null)
+                {
                     _instanceData.Changed += OnInstanceDataChanged;
+                }
+
                 InstanceDataChanged?.Invoke(this);
             }
         }
@@ -39,11 +49,17 @@ namespace Assets._Game.Scripts.Items
 
         public ItemStackSnapshot Snapshot => new(Definition, InstanceData, Amount);
 
-        public bool CanStackWith(ItemKey key) => Key.Equals(key);
+        public bool CanStackWith(ItemKey key)
+        {
+            return Key.Equals(key);
+        }
 
         public int AddUpTo(int amount)
         {
-            if (amount <= 0) return 0;
+            if (amount <= 0)
+            {
+                return 0;
+            }
 
             var space = Math.Max(0, Definition.MaxAmount - Amount);
             var add = Math.Min(space, amount);
@@ -53,7 +69,10 @@ namespace Assets._Game.Scripts.Items
 
         public int RemoveUpTo(int amount)
         {
-            if (amount <= 0) return 0;
+            if (amount <= 0)
+            {
+                return 0;
+            }
 
             var rem = Math.Min(Amount, amount);
             Amount -= rem;
@@ -68,8 +87,15 @@ namespace Assets._Game.Scripts.Items
 
         private void Validate()
         {
-            if (Amount < 0) throw new InvalidOperationException("Amount < 0");
-            if (Amount > Definition.MaxAmount) throw new InvalidOperationException("Amount > MaxAmount");
+            if (Amount < 0)
+            {
+                throw new InvalidOperationException("Amount < 0");
+            }
+
+            if (Amount > Definition.MaxAmount)
+            {
+                throw new InvalidOperationException("Amount > MaxAmount");
+            }
         }
 
         private void OnInstanceDataChanged(IItemInstanceData d)
@@ -93,7 +119,11 @@ namespace Assets._Game.Scripts.Items
         public static ItemKey From(ItemDefinition definition, IItemInstanceData instanceData)
         {
             var key = instanceData?.GetStackingKey();
-            if (string.IsNullOrEmpty(key)) key = null;
+            if (string.IsNullOrEmpty(key))
+            {
+                key = null;
+            }
+
             return new ItemKey(definition.Id, key);
         }
     }

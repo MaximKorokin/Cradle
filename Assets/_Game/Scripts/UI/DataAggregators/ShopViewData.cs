@@ -71,6 +71,9 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             return price.ToString();
         }
 
-        protected override ItemContainerPath GetContainerPath(string entityId) => ItemContainerPath.Shop(entityId);
+        protected override ItemContainerPath GetContainerPath(string entityId)
+        {
+            return ItemContainerPath.Shop(entityId);
+        }
     }
 }

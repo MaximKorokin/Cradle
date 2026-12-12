@@ -31,7 +31,10 @@ namespace Assets._Game.Scripts.Items.Equipment
             {
                 var count = 0;
                 if (slotTypeCounts.TryGetValue(slotType, out var slotTypeCount))
+                {
                     count = slotTypeCount;
+                }
+
                 _slots[new(slotType, count)] = null;
                 slotTypeCounts[slotType] = count + 1;
             }
@@ -40,26 +43,40 @@ namespace Assets._Game.Scripts.Items.Equipment
         }
 
         public bool IsValidSlot(EquipmentSlotKey slot)
-            => _slots.ContainsKey(slot);
+        {
+            return _slots.ContainsKey(slot);
+        }
 
         public IEnumerable<EquipmentSlotKey> GetSecondarySlots(ItemStackSnapshot item)
         {
             if (!item.Definition.TryGetTrait<EquippableTrait>(out var equippableTrait)
                 || equippableTrait.SecondarySlots == null
                 || equippableTrait.SecondarySlots.Length == 0)
+            {
                 yield break;
+            }
 
             foreach (var slot in _slotList)
+            {
                 if (equippableTrait.SecondarySlots.Contains(slot.SlotType))
+                {
                     yield return slot;
+                }
+            }
         }
 
         public IEnumerable<EquipmentSlotKey> GetConflictingSlots(EquipmentSlotKey targetSlot, ItemStackSnapshot item)
-            => _rules.GetConflictingSlots(targetSlot, item, this);
+        {
+            return _rules.GetConflictingSlots(targetSlot, item, this);
+        }
 
         public ItemStackSnapshot? Get(EquipmentSlotKey slot)
         {
-            if (!_slots.TryGetValue(slot, out var s) || s is null) return null;
+            if (!_slots.TryGetValue(slot, out var s) || s is null)
+            {
+                return null;
+            }
+
             return s.Snapshot;
         }
 
@@ -71,17 +88,24 @@ namespace Assets._Game.Scripts.Items.Equipment
         public IEnumerable<(EquipmentSlotKey Slot, ItemStackSnapshot? Snapshot)> Enumerate()
         {
             foreach (var kv in _slots)
+            {
                 yield return (kv.Key, kv.Value?.Snapshot);
+            }
         }
 
         public IEnumerable<(EquipmentSlotKey BlockedSlot, ItemStackSnapshot Item, EquipmentSlotKey BlockingSlot)> EnumerateBlockedSlots()
         {
             foreach (var (blockingSlot, snapshot) in Enumerate())
             {
-                if (snapshot == null) continue;
+                if (snapshot == null)
+                {
+                    continue;
+                }
 
                 foreach (var blockedSlot in GetSecondarySlots(snapshot.Value))
+                {
                     yield return (blockedSlot, snapshot.Value, blockingSlot);
+                }
             }
         }
 
@@ -89,17 +113,27 @@ namespace Assets._Game.Scripts.Items.Equipment
         {
             var total = 0;
             foreach (var (_, snapshot) in Enumerate())
+            {
                 if (snapshot != null && snapshot.Value.Key.Equals(key))
+                {
                     total += snapshot.Value.Amount;
+                }
+            }
+
             return total;
         }
 
         public int Add(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
-            // For equipment: by default we try to place into ANY valid empty slot.
-            // Stacking doesn't make sense here usually, but we support MaxStack > 1 if you want "ammo pouch" etc.
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (snapshot.Amount <= 0)
+            {
+                return 0;
+            }
 
             var remaining = snapshot.Amount;
             var added = 0;
@@ -110,11 +144,26 @@ namespace Assets._Game.Scripts.Items.Equipment
                 var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
                 foreach (var slot in _slots.Keys.ToArray())
                 {
-                    if (remaining <= 0) break;
+                    if (remaining <= 0)
+                    {
+                        break;
+                    }
+
                     var s = _slots[slot];
-                    if (s is null) continue;
-                    if (!_rules.CanPlace(slot, snapshot, this)) continue;
-                    if (!s.CanStackWith(key)) continue;
+                    if (s is null)
+                    {
+                        continue;
+                    }
+
+                    if (!_rules.CanPlace(slot, snapshot, this))
+                    {
+                        continue;
+                    }
+
+                    if (!s.CanStackWith(key))
+                    {
+                        continue;
+                    }
 
                     var a = s.AddUpTo(remaining);
                     if (a > 0)
@@ -128,14 +177,28 @@ namespace Assets._Game.Scripts.Items.Equipment
                 }
             }
 
-            if (policy is AddPolicy.StackOnly) return added;
+            if (policy is AddPolicy.StackOnly)
+            {
+                return added;
+            }
 
             // Place into empty slots
             foreach (var slot in _slots.Keys.ToArray())
             {
-                if (remaining <= 0) break;
-                if (_slots[slot] is not null) continue;
-                if (!_rules.CanPlace(slot, snapshot, this)) continue;
+                if (remaining <= 0)
+                {
+                    break;
+                }
+
+                if (_slots[slot] is not null)
+                {
+                    continue;
+                }
+
+                if (!_rules.CanPlace(slot, snapshot, this))
+                {
+                    continue;
+                }
 
                 var put = Math.Min(snapshot.Definition.MaxAmount, remaining);
                 UnsubscribeSlot(slot);
@@ -153,10 +216,25 @@ namespace Assets._Game.Scripts.Items.Equipment
 
         public int AddToSlot(EquipmentSlotKey slot, ItemStackSnapshot snapshot)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
-            if (!IsValidSlot(slot)) return 0;
-            if (!_rules.CanPlace(slot, snapshot, this)) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (snapshot.Amount <= 0)
+            {
+                return 0;
+            }
+
+            if (!IsValidSlot(slot))
+            {
+                return 0;
+            }
+
+            if (!_rules.CanPlace(slot, snapshot, this))
+            {
+                return 0;
+            }
 
             var existing = _slots[slot];
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
@@ -174,7 +252,11 @@ namespace Assets._Game.Scripts.Items.Equipment
             }
 
             // Only stacking into same item
-            if (!existing.CanStackWith(key)) return 0;
+            if (!existing.CanStackWith(key))
+            {
+                return 0;
+            }
+
             var added = existing.AddUpTo(snapshot.Amount);
             if (added > 0)
             {
@@ -192,17 +274,31 @@ namespace Assets._Game.Scripts.Items.Equipment
 
         public int Remove(ItemKey key, int amount)
         {
-            if (amount <= 0) return 0;
+            if (amount <= 0)
+            {
+                return 0;
+            }
 
             var remaining = amount;
             var removed = 0;
 
             foreach (var slot in _slots.Keys.ToArray())
             {
-                if (remaining <= 0) break;
+                if (remaining <= 0)
+                {
+                    break;
+                }
+
                 var s = _slots[slot];
-                if (s is null) continue;
-                if (!s.Key.Equals(key)) continue;
+                if (s is null)
+                {
+                    continue;
+                }
+
+                if (!s.Key.Equals(key))
+                {
+                    continue;
+                }
 
                 var r = s.RemoveUpTo(remaining);
                 if (r > 0)
@@ -230,11 +326,21 @@ namespace Assets._Game.Scripts.Items.Equipment
 
         public int RemoveFromSlot(EquipmentSlotKey slot, int amount)
         {
-            if (amount <= 0) return 0;
-            if (!IsValidSlot(slot)) return 0;
+            if (amount <= 0)
+            {
+                return 0;
+            }
+
+            if (!IsValidSlot(slot))
+            {
+                return 0;
+            }
 
             var s = _slots[slot];
-            if (s is null) return 0;
+            if (s is null)
+            {
+                return 0;
+            }
 
             var removed = s.RemoveUpTo(amount);
             if (removed > 0)
@@ -262,8 +368,15 @@ namespace Assets._Game.Scripts.Items.Equipment
 
         public int PreviewAdd(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (snapshot.Amount <= 0)
+            {
+                return 0;
+            }
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
             var remaining = snapshot.Amount;
@@ -272,21 +385,36 @@ namespace Assets._Game.Scripts.Items.Equipment
             // 1) Stack into existing stacks (if allowed by policy + rules)
             if (policy is AddPolicy.StackThenEmpty or AddPolicy.StackOnly)
             {
-                foreach (var slot in _slots.Keys) // safe: no mutation
+                foreach (var slot in _slots.Keys)
                 {
-                    if (remaining <= 0) break;
+                    if (remaining <= 0)
+                    {
+                        break;
+                    }
 
                     var s = _slots[slot];
-                    if (s is null) continue;
+                    if (s is null)
+                    {
+                        continue;
+                    }
 
                     // Must be allowed in this equipment slot (rule may depend on slot/type)
-                    if (!_rules.CanPlace(slot, snapshot, this)) continue;
+                    if (!_rules.CanPlace(slot, snapshot, this))
+                    {
+                        continue;
+                    }
 
                     // Must be same stack key
-                    if (!s.CanStackWith(key)) continue;
+                    if (!s.CanStackWith(key))
+                    {
+                        continue;
+                    }
 
                     var space = Math.Max(0, s.Definition.MaxAmount - s.Amount);
-                    if (space <= 0) continue;
+                    if (space <= 0)
+                    {
+                        continue;
+                    }
 
                     var take = Math.Min(space, remaining);
                     remaining -= take;
@@ -295,18 +423,29 @@ namespace Assets._Game.Scripts.Items.Equipment
             }
 
             if (policy is AddPolicy.StackOnly)
+            {
                 return canAdd;
+            }
 
             // 2) Place into empty slots that accept the item (rules)
             if (policy is AddPolicy.EmptyOnly or AddPolicy.StackThenEmpty)
             {
                 foreach (var slot in _slots.Keys)
                 {
-                    if (remaining <= 0) break;
+                    if (remaining <= 0)
+                    {
+                        break;
+                    }
 
-                    if (_slots[slot] is not null) continue;
+                    if (_slots[slot] is not null)
+                    {
+                        continue;
+                    }
 
-                    if (!_rules.CanPlace(slot, snapshot, this)) continue;
+                    if (!_rules.CanPlace(slot, snapshot, this))
+                    {
+                        continue;
+                    }
 
                     var take = Math.Min(snapshot.Definition.MaxAmount, remaining);
                     remaining -= take;
@@ -319,7 +458,11 @@ namespace Assets._Game.Scripts.Items.Equipment
 
         private void SubscribeSlot(EquipmentSlotKey slot)
         {
-            if (!_slots.TryGetValue(slot, out var s) || s is null) return;
+            if (!_slots.TryGetValue(slot, out var s) || s is null)
+            {
+                return;
+            }
+
             UnsubscribeSlot(slot);
             void Handler(ItemStack stack)
             {
@@ -336,25 +479,47 @@ namespace Assets._Game.Scripts.Items.Equipment
             if (_instanceDataSubscriptions.TryGetValue(slot, out var handler))
             {
                 if (_slots.TryGetValue(slot, out var s) && s != null)
+                {
                     s.InstanceDataChanged -= handler;
+                }
+
                 _instanceDataSubscriptions.Remove(slot);
             }
         }
 
-        // Optional: preview for a specific equipment slot (drag onto exact slot)
         public int PreviewAddToSlot(EquipmentSlotKey slot, ItemStackSnapshot snapshot)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
-            if (!IsValidSlot(slot)) return 0;
-            if (!_rules.CanPlace(slot, snapshot, this)) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (snapshot.Amount <= 0)
+            {
+                return 0;
+            }
+
+            if (!IsValidSlot(slot))
+            {
+                return 0;
+            }
+
+            if (!_rules.CanPlace(slot, snapshot, this))
+            {
+                return 0;
+            }
 
             var existing = _slots[slot];
             if (existing is null)
+            {
                 return Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
+            }
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
-            if (!existing.CanStackWith(key)) return 0;
+            if (!existing.CanStackWith(key))
+            {
+                return 0;
+            }
 
             var space = Math.Max(0, existing.Definition.MaxAmount - existing.Amount);
             return Math.Min(space, snapshot.Amount);
@@ -367,11 +532,14 @@ namespace Assets._Game.Scripts.Items.Equipment
         }
 
         /// <summary>
-        /// Ignores if there is nothing in the slot
+        /// Checks only the equipment rules; slot occupancy is not considered.
         /// </summary>
         public bool CanEquip(ItemStackSnapshot snapshot)
         {
-            if (snapshot.Definition == null) return false;
+            if (snapshot.Definition == null)
+            {
+                return false;
+            }
 
             return _rules.CanEquip(snapshot);
         }
