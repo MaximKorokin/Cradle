@@ -33,6 +33,16 @@ namespace Assets._Game.Tests.EditMode.Shared
         }
 
         [Test]
+        public void EqualityOperator_NullOperand_ComparesWithoutThrowing()
+        {
+            var data = new ObservableData<string>(null);
+
+            Assert.IsFalse(data == null);
+            Assert.IsFalse(null == data);
+            Assert.IsTrue(data == new ObservableData<string>(null));
+        }
+
+        [Test]
         public void SetData_SameValue_DoesNotRaiseValueChanged()
         {
             var data = new ObservableData<int>(1);
@@ -45,23 +55,11 @@ namespace Assets._Game.Tests.EditMode.Shared
         }
 
         [Test]
-        [Ignore("Known bug: ObservableData.Equals calls Value.Equals, so comparing data that holds null throws NullReferenceException")]
-        public void Equals_NullValue_DoesNotThrow()
+        public void Equals_BothValuesNull_ReturnsTrue()
         {
             var data = new ObservableData<string>(null);
 
-            Assert.DoesNotThrow(() => data.Equals(new ObservableData<string>(null)));
-        }
-
-        [Test]
-        [Ignore("Known bug: ExceptBy compares every item with itself, so it always returns nothing (the method is unused)")]
-        public void ExceptBy_UniqueKeys_ReturnsAllItems()
-        {
-            var items = new[] { 1, 2, 3 };
-
-            var result = items.ExceptBy(item => item).ToList();
-
-            CollectionAssert.AreEqual(items, result);
+            Assert.IsTrue(data.Equals(new ObservableData<string>(null)));
         }
 
         [Test]

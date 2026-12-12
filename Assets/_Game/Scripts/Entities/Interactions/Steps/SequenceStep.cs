@@ -28,6 +28,9 @@
                 {
                     _steps[_currentStepIndex].Start(context);
                 }
+
+                // Steps do not report unused time, so a step started in this tick gets none of it
+                delta = 0f;
             }
             return StepStatus.Completed;
         }

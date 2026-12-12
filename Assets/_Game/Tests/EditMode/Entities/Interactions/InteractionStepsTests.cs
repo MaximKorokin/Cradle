@@ -106,15 +106,18 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
         }
 
         [Test]
-        [Ignore("Known bug (minor): SequenceStep passes the full tick delta to every step that starts in the same tick, so time spent by finished steps is counted again")]
         public void SequenceTick_WaitsInOneLongTick_DoNotCompleteEarly()
         {
             var sequence = new SequenceStep(new WaitStep(1f), new WaitStep(1f));
             sequence.Start(_context);
 
-            var status = sequence.Tick(_context, 1.5f);
+            var afterLongTick = sequence.Tick(_context, 1.5f);
+            var beforeSecondWaitEnds = sequence.Tick(_context, 0.75f);
+            var afterSecondWaitEnds = sequence.Tick(_context, 0.25f);
 
-            Assert.AreEqual(StepStatus.Running, status);
+            Assert.AreEqual(StepStatus.Running, afterLongTick);
+            Assert.AreEqual(StepStatus.Running, beforeSecondWaitEnds);
+            Assert.AreEqual(StepStatus.Completed, afterSecondWaitEnds);
         }
 
         [Test]
@@ -156,7 +159,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
         }
 
         [Test]
-        [Ignore("Known bug: ParallelStep.Cancel before Start throws NullReferenceException because _done is created in Start")]
         public void ParallelCancel_BeforeStart_DoesNotThrow()
         {
             var parallel = new ParallelStep(Step("a", StepStatus.Running));

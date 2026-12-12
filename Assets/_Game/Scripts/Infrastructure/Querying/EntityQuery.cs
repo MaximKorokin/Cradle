@@ -36,22 +36,29 @@ namespace Assets._Game.Scripts.Infrastructure.Querying
             _excludedModules = new Type[0];
             _predicates = new();
 
-            var includedModules = new List<Type>();
-            if (data.IncludedTargetDeclarations.HasFlag(TargetDeclaration.Creature))
+            // TODO: handle TargetDeclaration.Projectile once projectiles exist
+            var includeCreatures = data.IncludedTargetDeclarations.HasFlag(TargetDeclaration.Creature);
+            var includeLoot = data.IncludedTargetDeclarations.HasFlag(TargetDeclaration.LootItem);
+            _requiredModules = new Type[0];
+            if (includeCreatures || includeLoot)
             {
-                includedModules.Add(typeof(CreatureModule));
-            }
-            if (data.IncludedTargetDeclarations.HasFlag(TargetDeclaration.LootItem))
-            {
-                includedModules.Add(typeof(LootItemModule));
-                // Add a predicate to check if the loot item can be added to the inventory (if self is not null)
                 _predicates.Add((entity, self) =>
-                    self == null ||
-                    self.TryGetModule<InventoryModule>(out var inventoryModule) &&
-                    entity.TryGetModule<LootItemModule>(out var lootItemModule) &&
-                    inventoryModule.Inventory.PreviewAdd(new(lootItemModule.ItemDefinition, null, lootItemModule.Amount)) > 0);
+                    (includeCreatures && entity.HasModule(typeof(CreatureModule))) ||
+                    (includeLoot && IsPickableLoot(entity, self)));
             }
-            _requiredModules = includedModules.ToArray();
+        }
+
+        // Loot matches when self is not given or can take at least part of it
+        private static bool IsPickableLoot(Entity entity, Entity self)
+        {
+            if (!entity.TryGetModule<LootItemModule>(out var lootItemModule))
+            {
+                return false;
+            }
+
+            return self == null ||
+                self.TryGetModule<InventoryModule>(out var inventoryModule) &&
+                inventoryModule.Inventory.PreviewAdd(new(lootItemModule.ItemDefinition, null, lootItemModule.Amount)) > 0;
         }
 
         public bool Match(Entity entity, Entity self = null)
