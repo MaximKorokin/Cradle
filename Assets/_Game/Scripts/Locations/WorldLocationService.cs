@@ -123,7 +123,7 @@ namespace Assets._Game.Scripts.Locations
             var fromLocationId = locationModule.CurrentLocationId;
             var toLocationId = location.Definition.Id;
 
-            locationModule.SetCurrentLocation(toLocationId, placement.EntranceId);
+            locationModule.SetCurrentLocation(toLocationId);
             if (entity.TryGetModule<SpatialModule>(out var spatialModule))
             {
                 spatialModule.SynchronizePosition(worldPosition);

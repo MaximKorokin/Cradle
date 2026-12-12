@@ -1,20 +1,19 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Locations;
+using Assets._Game.Scripts.Shared;
 
 namespace Assets._Game.Scripts.Entities.Modules
 {
     public sealed class LocationModule : EntityModuleBase
     {
         public string CurrentLocationId { get; private set; }
-        public string CurrentLocationEntranceId { get; private set; }
 
         public string ReviveLocationId { get; private set; }
         public string ReviveLocationEntranceId { get; private set; }
 
-        public void SetCurrentLocation(string locationId, string entranceId)
+        public void SetCurrentLocation(string locationId)
         {
             CurrentLocationId = locationId;
-            CurrentLocationEntranceId = entranceId;
         }
 
         public void SetReviveLocation(string locationId, string entranceId)
@@ -59,7 +58,6 @@ namespace Assets._Game.Scripts.Entities.Modules
             entitySave.LocationSave ??= new LocationSave();
 
             entitySave.LocationSave.LocationId = locationModule.CurrentLocationId;
-            entitySave.LocationSave.EntranceId = locationModule.CurrentLocationEntranceId;
             entitySave.LocationSave.ReviveLocationId = locationModule.ReviveLocationId;
             entitySave.LocationSave.ReviveEntranceId = locationModule.ReviveLocationEntranceId;
 
@@ -67,9 +65,15 @@ namespace Assets._Game.Scripts.Entities.Modules
             {
                 // Saved positions are relative to the location origin, which depends on the slot the location is loaded into
                 var position = spatialModule.Position;
-                entitySave.LocationSave.Position = _locationRegistry.TryGetLoaded(locationModule.CurrentLocationId, out var location)
-                    ? location.ToLocal(position)
-                    : position;
+                if (_locationRegistry.TryGetLoaded(locationModule.CurrentLocationId, out var location))
+                {
+                    position = location.ToLocal(position);
+                }
+                else
+                {
+                    SLog.Warn($"Entity '{entity.Id}' is saved with its world position because its location '{locationModule.CurrentLocationId}' is not loaded.");
+                }
+                entitySave.LocationSave.Position = position;
             }
         }
     }

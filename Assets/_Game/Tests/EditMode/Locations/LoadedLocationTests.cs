@@ -79,11 +79,11 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
-        public void GetWorldPosition_LocationWithoutEntrances_WarnsAndReturnsOrigin()
+        public void GetWorldPosition_LocationWithoutEntrances_LogsErrorAndReturnsOrigin()
         {
             var location = new LoadedLocation(_definition, 1, new Vector2(1000f, 0f), Array.Empty<LocationEntrancePoint>(), null);
 
-            LogAssert.Expect(LogType.Warning, new Regex("has no entrances"));
+            LogAssert.Expect(LogType.Error, new Regex("has no entrances"));
             var position = location.GetWorldPosition(new LocationPlacement(_definition));
 
             Assert.AreEqual(new Vector2(1000f, 0f), position);

@@ -63,7 +63,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
     public sealed class LocationSave
     {
         public string LocationId;
-        public string EntranceId;
         public string ReviveLocationId;
         public string ReviveEntranceId;
         public SerializableVector2 Position;

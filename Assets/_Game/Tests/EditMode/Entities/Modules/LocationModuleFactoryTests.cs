@@ -3,7 +3,9 @@ using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Tests.EditMode.Locations;
 using NUnit.Framework;
+using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Assets._Game.Tests.EditMode.Entities.Modules
 {
@@ -42,19 +44,19 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
             Assert.AreEqual(new Vector2(1003f, 4f), entity.GetModule<SpatialModule>().Position);
             Assert.AreEqual(new Vector2(3f, 4f), (Vector2)save.LocationSave.Position);
             Assert.AreEqual(_meadows.Id, save.LocationSave.LocationId);
-            Assert.AreEqual("gate", save.LocationSave.EntranceId);
             Assert.AreEqual("camp-id", save.LocationSave.ReviveLocationId);
             Assert.AreEqual("camp-gate", save.LocationSave.ReviveEntranceId);
         }
 
         [Test]
-        public void Save_LocationNotLoaded_SavesWorldPosition()
+        public void Save_LocationNotLoaded_LogsWarningAndSavesWorldPosition()
         {
             var entity = _context.CreateEntity(OriginType.Root);
-            entity.GetModule<LocationModule>().SetCurrentLocation("unloaded", null);
+            entity.GetModule<LocationModule>().SetCurrentLocation("unloaded");
             entity.GetModule<SpatialModule>().SynchronizePosition(new Vector2(7f, 8f));
             var save = new EntitySave();
 
+            LogAssert.Expect(LogType.Warning, new Regex("location 'unloaded' is not loaded"));
             _factory.Save(entity, save);
 
             Assert.AreEqual(new Vector2(7f, 8f), (Vector2)save.LocationSave.Position);
@@ -69,7 +71,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
                 LocationSave = new LocationSave
                 {
                     LocationId = _meadows.Id,
-                    EntranceId = "gate",
                     ReviveLocationId = "camp-id",
                     ReviveEntranceId = "camp-gate",
                 },

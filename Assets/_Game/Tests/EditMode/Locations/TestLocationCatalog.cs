@@ -1,45 +1,34 @@
-﻿using Assets._Game.Scripts.Locations;
+﻿using Assets._Game.Scripts.Infrastructure.Storage;
+using Assets._Game.Scripts.Locations;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.Serialization;
 
 namespace Assets._Game.Tests.EditMode.Locations
 {
     /// <summary>
-    /// Catalog that resolves only the locations registered by a test, ignoring the project assets.
+    /// Builds a location catalog that holds only the locations given by a test, ignoring the project assets.
     /// </summary>
-    public sealed class TestLocationCatalog : LocationCatalog
+    public static class TestLocationCatalog
     {
-        private readonly Dictionary<string, LocationDefinition> _testDefinitions = new();
-
-        public void Register(LocationDefinition definition)
+        public static LocationCatalog Create(params LocationDefinition[] locations)
         {
-            _testDefinitions[definition.Id] = definition;
-        }
-
-        protected override IEnumerable<LocationDefinition> LoadDefinitions()
-        {
-            return Array.Empty<LocationDefinition>();
-        }
-
-        public override LocationDefinition Get(string id)
-        {
-            if (id != null && _testDefinitions.TryGetValue(id, out var definition))
+            // The catalog constructor loads every location asset, so the catalog is created without running it
+            var catalog = (LocationCatalog)FormatterServices.GetUninitializedObject(typeof(LocationCatalog));
+            var definitionsField = typeof(DefinitionCatalogBase<LocationDefinition>).GetField("Definitions", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (definitionsField == null)
             {
-                return definition;
+                throw new InvalidOperationException("DefinitionCatalogBase has no 'Definitions' field to fill.");
             }
 
-            return null;
-        }
-
-        public override bool TryGet(string id, out LocationDefinition definition)
-        {
-            if (id == null)
+            var definitions = new Dictionary<string, LocationDefinition>();
+            foreach (var location in locations)
             {
-                definition = null;
-                return false;
+                definitions[location.Id] = location;
             }
-
-            return _testDefinitions.TryGetValue(id, out definition);
+            definitionsField.SetValue(catalog, definitions);
+            return catalog;
         }
     }
 }

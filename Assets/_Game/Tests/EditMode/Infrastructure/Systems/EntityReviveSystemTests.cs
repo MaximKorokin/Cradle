@@ -17,7 +17,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
     public sealed class EntityReviveSystemTests
     {
         private LocationTestContext _context;
-        private TestLocationCatalog _locations;
+        private LocationCatalog _locations;
         private EntityReviveConfig _config;
         private LocationDefinition _shrine;
         private LocationDefinition _temple;
@@ -35,11 +35,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _camp = _context.CreateLocation("Camp", _context.CreateTransition(_shrine, _context.CreateEntrance("ShrineAltar")));
             _meadows = _context.CreateLocation("Meadows");
             _context.Loader.SetEntrances(_meadows, new LocationEntrancePoint("gate", new Vector2(7f, 1f)));
-            _locations = new TestLocationCatalog();
-            foreach (var location in new[] { _shrine, _temple, _camp, _meadows })
-            {
-                _locations.Register(location);
-            }
+            _locations = TestLocationCatalog.Create(_shrine, _temple, _camp, _meadows);
 
             _config = _context.CreateObject<EntityReviveConfig>();
             ItemTestContext.SetAutoProperty(_config, nameof(EntityReviveConfig.HealthRestorePercentage), 0.5f);
@@ -66,7 +62,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _context.Bus.Publish(new EntityReviveRequest(player, false));
 
             AssertRevivedIn(player, _meadows);
-            Assert.AreEqual("gate", player.GetModule<LocationModule>().CurrentLocationEntranceId);
             Assert.AreEqual(new Vector2(1007f, 1f), player.GetModule<SpatialModule>().Position);
         }
 

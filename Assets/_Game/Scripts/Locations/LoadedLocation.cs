@@ -50,7 +50,7 @@ namespace Assets._Game.Scripts.Locations
 
             if (_entrances.Count == 0)
             {
-                SLog.Warn($"Location '{Definition.name}' has no entrances; placing at its origin.");
+                SLog.Error($"Location '{Definition.name}' has no entrances; placing at its origin.");
                 return Origin;
             }
 

@@ -86,27 +86,6 @@ namespace Assets._Game.Scripts.Locations.Markers
             }
         }
 
-        public int GetAvailableSpawnsAmount(string entityDefinitionId)
-        {
-            if (!ValidateEntityDefinitionId(entityDefinitionId))
-            {
-                return 0;
-            }
-
-            var slots = _slots[entityDefinitionId];
-            var spawnsAmount = 0;
-
-            for (int i = 0; i < slots.Length; i++)
-            {
-                if (IsAvailable(slots[i]))
-                {
-                    spawnsAmount++;
-                }
-            }
-
-            return spawnsAmount;
-        }
-
         public bool TryReserveSlot(string entityDefinitionId, out int slot)
         {
             slot = -1;
@@ -140,7 +119,12 @@ namespace Assets._Game.Scripts.Locations.Markers
 
             var slots = _slots[entityDefinitionId];
 
-            if (slot < 0 || slot >= slots.Length || !slots[slot].IsSpawned)
+            if (slot < 0 || slot >= slots.Length)
+            {
+                SLog.Error($"Spawn spot '{Id}' has no slot {slot} for entity definition '{entityDefinitionId}'.");
+                return;
+            }
+            if (!slots[slot].IsSpawned)
             {
                 SLog.Error($"Spawn spot '{Id}' cannot release slot {slot} of entity definition '{entityDefinitionId}' because nothing is spawned in it.");
                 return;

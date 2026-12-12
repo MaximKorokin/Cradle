@@ -25,7 +25,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         private LocationTestContext _context;
         private GameSaveRepository _repository;
         private TestEntityDefinitionCatalog _entityDefinitions;
-        private TestLocationCatalog _locations;
+        private LocationCatalog _locations;
         private EntityDefinition _hero;
         private LocationDefinition _camp;
         private LocationDefinition _meadows;
@@ -46,9 +46,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _camp = _context.CreateLocation("Camp");
             _meadows = _context.CreateLocation("Meadows");
             _campGate = _context.CreateEntrance("CampGate");
-            _locations = new TestLocationCatalog();
-            _locations.Register(_camp);
-            _locations.Register(_meadows);
+            _locations = TestLocationCatalog.Create(_camp, _meadows);
 
             var newGameConfig = _context.CreateObject<NewGameConfig>();
             ItemTestContext.SetAutoProperty(newGameConfig, nameof(NewGameConfig.PlayerEntityDefinition), _hero);
