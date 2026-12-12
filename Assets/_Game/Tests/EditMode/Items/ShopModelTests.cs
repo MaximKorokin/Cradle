@@ -62,22 +62,6 @@ namespace Assets._Game.Tests.EditMode.Items
             Assert.AreEqual(_sword, shop.Get(new ShopSlot(1)).Value.Definition);
         }
 
-        [Test]
-        public void Add_AmountAboveMaxAmount_DoesNotExceedMaxAmountPerSlot()
-        {
-            var shop = _context.CreateShop();
-
-            var added = shop.Add(ItemTestContext.CreateSnapshot(_potion, 25));
-
-            Assert.AreEqual(25, added);
-            Assert.AreEqual(25, shop.Count(ItemKey.From(_potion, null)));
-            Assert.AreEqual(3, shop.Capacity);
-            foreach (var (_, snapshot) in shop.Enumerate())
-            {
-                Assert.LessOrEqual(snapshot.Value.Amount, _potion.MaxAmount);
-            }
-        }
-
         [TestCase(0)]
         [TestCase(-1)]
         public void Add_NonPositiveAmount_AddsNothing(int amount)

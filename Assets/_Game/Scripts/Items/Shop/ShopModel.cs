@@ -81,27 +81,15 @@ namespace Assets._Game.Scripts.Items.Shop
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
             if (snapshot.Amount <= 0) return 0;
 
-            var maxAmount = snapshot.Definition.MaxAmount;
-            if (maxAmount <= 0)
-            {
-                return 0;
-            }
-
             // When adding items (from player selling), they are finite (not infinite)
-            var remaining = snapshot.Amount;
-            while (remaining > 0)
-            {
-                var put = Math.Min(maxAmount, remaining);
-                var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
-                _slots.Add(new ShopSlotData(newStack, false));
-                remaining -= put;
+            var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, snapshot.Amount);
+            _slots.Add(new ShopSlotData(newStack, isInfinite: false));
 
-                var slot = new ShopSlot(_slots.Count - 1);
-                ShopChanged?.Invoke(new(slot, ShopChangeKind.Added, newStack.Snapshot));
-                SlotChanged?.Invoke(slot);
-            }
-
+            var slot = new ShopSlot(_slots.Count - 1);
+            ShopChanged?.Invoke(new(slot, ShopChangeKind.Added, newStack.Snapshot));
+            SlotChanged?.Invoke(slot);
             Changed?.Invoke();
+
             return snapshot.Amount;
         }
 
