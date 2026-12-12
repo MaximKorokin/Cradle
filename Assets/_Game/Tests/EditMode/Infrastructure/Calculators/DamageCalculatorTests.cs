@@ -158,7 +158,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
 
         [TestCase(-100f)]
         [TestCase(-150f)]
-        [Ignore("Known bug: armor at or below -100 makes the hyperbolic reduction divide by zero or go negative, so the hit deals 1 damage instead of more")]
+        [Ignore("Known bug, postponed until the damage formula is reworked: armor at or below -100 makes the hyperbolic reduction divide by zero or go negative, so the hit deals 1 damage instead of more")]
         public void Calculate_ArmorAtOrBelowMinus100_DealsAtLeastDamageOfHigherArmor(float armor)
         {
             var source = CreateEntity(0f, 0f);
