@@ -111,6 +111,18 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void Reposition_WanderingEntity_MovesWanderAnchor()
+        {
+            var wander = new WanderBehaviourModule(1f, 2f, 3f) { AnchorPoint = new Vector2(1f, 1f), CurrentPoint = new Vector2(2f, 2f) };
+            _control.Entity.AddModule(wander);
+
+            _control.Entity.Publish(new EntityRepositionRequest(new Vector2(1005f, 6f)));
+
+            Assert.AreEqual(new Vector2(1005f, 6f), wander.AnchorPoint);
+            Assert.IsNull(wander.CurrentPoint);
+        }
+
+        [Test]
         public void Tick_StunExpires_RemovesStunned()
         {
             _control.SetProvider("stun", new StunControlProvider(0.5f));

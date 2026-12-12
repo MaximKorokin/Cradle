@@ -69,7 +69,6 @@ namespace Assets._Game.Scripts.Infrastructure.Game
             builder.Register<PlayerControlProvider>(Lifetime.Singleton);
             builder.Register<PlayerContext>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
-            builder.Register<LocationManager>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<WorldLocationService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<LocationSceneLoader>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<LocationCatalog>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

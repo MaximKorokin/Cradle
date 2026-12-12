@@ -14,7 +14,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
         private readonly GameAnalyticsConfig _gameAnalyticsConfig;
         private readonly GameStatisticsService _statisticsService;
         private readonly GameLoggingService _loggingService;
-        private readonly ILocationContext _locationContext;
+        private readonly ILocationRegistry _locationRegistry;
+        private readonly IPlayerProvider _playerProvider;
 
         protected override EntityQuery EntityQuery { get; } = new EntityQuery();
 
@@ -24,12 +25,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
             GameAnalyticsConfig gameAnalyticsConfig,
             GameStatisticsService statisticsService,
             GameLoggingService loggingService,
-            ILocationContext locationContext) : base(globalEventBus, entityRepository)
+            ILocationRegistry locationRegistry,
+            IPlayerProvider playerProvider) : base(globalEventBus, entityRepository)
         {
             _gameAnalyticsConfig = gameAnalyticsConfig;
             _statisticsService = statisticsService;
             _loggingService = loggingService;
-            _locationContext = locationContext;
+            _locationRegistry = locationRegistry;
+            _playerProvider = playerProvider;
 
             TrackGlobalEvent<GameAnalyticsEvent>(OnAction);
             TrackGlobalEvent<SaveGameRequest>(_ =>
@@ -45,7 +48,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
             TrackGlobalEvent<EntityRevivedEvent>(e => Publish(AnalyticsEntryType.EntityRevive, e.Source, e.Entity));
             TrackGlobalEvent<EntitySpawnedEvent>(e => Publish(AnalyticsEntryType.EntitySpawn, e.Entity, null, 1));
             TrackGlobalEvent<EntityDespawningEvent>(e => Publish(AnalyticsEntryType.EntityDespawn, e.Entity, null, 1));
-            TrackGlobalEvent<LocationChangedEvent>(e => Publish(AnalyticsEntryType.LocationChange, null, null, 1, _locationContext.CurrentLocation.DisplayName));
+            TrackGlobalEvent<EntityLocationChangedEvent>(OnEntityLocationChanged);
             
             TrackEntityEvent<EntityRepositionRequest>((entity, e) => Publish(AnalyticsEntryType.EntityReposition, entity, null, 1, e.Position.ToString()));
             TrackEntityEvent<QuestAddedEvent>((entity, e) => Publish(AnalyticsEntryType.QuestAdd, entity, null, 1, e.QuestState.Definition.Title));
@@ -61,12 +64,33 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
         {
             var source = GetEntityName(e.Source);
             var target = GetEntityName(e.Target);
-            var location = _locationContext.CurrentLocation;
-            var place = location == null ? "-" : !string.IsNullOrEmpty(location.DisplayName) ? location.DisplayName : location.SceneName;
+            var place = GetPlayerPlace();
             var position = GetEntityPosition(e.Target ?? e.Source);
 
             _statisticsService.AddEntry(new(e.Type, place, source, target, e.Value));
             _loggingService.AddEntry(new(e.Type, place, position, source, target, e.Value, e.Details));
+        }
+
+        private void OnEntityLocationChanged(EntityLocationChangedEvent e)
+        {
+            if (e.Entity == _playerProvider.Player)
+            {
+                Publish(AnalyticsEntryType.LocationChange, null, null, 1, GetPlayerPlace());
+            }
+        }
+
+        private string GetPlayerPlace()
+        {
+            var player = _playerProvider.Player;
+            if (player == null
+                || !player.TryGetModule<LocationModule>(out var locationModule)
+                || !_locationRegistry.TryGetLoaded(locationModule.CurrentLocationId, out var location))
+            {
+                return "-";
+            }
+
+            var definition = location.Definition;
+            return !string.IsNullOrEmpty(definition.DisplayName) ? definition.DisplayName : definition.SceneName;
         }
 
         private static string GetEntityName(Entity entity)
