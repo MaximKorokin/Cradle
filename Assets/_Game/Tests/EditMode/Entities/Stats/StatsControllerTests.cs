@@ -102,8 +102,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         }
 
         [Test]
-
-        [Ignore("Known bug: SetBase compares the value before regulation and raises a change for a no-op")]
         public void SetBase_RegulatedToCurrentValue_RaisesNothing()
         {
             _stats.SetBase(StatId.MoveSpeed, 0f);
@@ -115,23 +113,29 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         }
 
         [Test]
-
-        [Ignore("Known bug: NonNegative restriction is applied to the base value only, not to the final value")]
         public void Get_NonNegativeStatWithNegativeModifiers_IsNotNegative()
         {
             _stats.AddModifiers(_source, new[] { CreateAdd(StatId.MoveSpeed, -10f) });
 
-            Assert.GreaterOrEqual(_stats.Get(StatId.MoveSpeed), 0f);
+            Assert.AreEqual(0f, _stats.Get(StatId.MoveSpeed));
         }
 
         [Test]
-
-        [Ignore("Known bug: NotGreaterThan restriction is applied to the base value only, not to the final value")]
         public void Get_LimitedStatWithModifiers_DoesNotExceedLimit()
         {
             _stats.AddModifiers(_source, new[] { CreateAdd(StatId.PhysicalCritChance, 2f) });
 
-            Assert.LessOrEqual(_stats.Get(StatId.PhysicalCritChance), 1f);
+            Assert.AreEqual(1f, _stats.Get(StatId.PhysicalCritChance));
+        }
+
+        [Test]
+        public void Enumerate_LimitedStatWithModifiers_ReportsLimitedFinalValue()
+        {
+            _stats.AddModifiers(_source, new[] { CreateAdd(StatId.PhysicalCritChance, 2f) });
+
+            var final = _stats.Enumerate().First(entry => entry.Id == StatId.PhysicalCritChance).Final;
+
+            Assert.AreEqual(1f, final);
         }
 
         [Test]
@@ -188,8 +192,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         }
 
         [Test]
-
-        [Ignore("Known bug: ContainsModifier creates a missing stat as a side effect")]
         public void ContainsModifier_MissingStat_DoesNotCreateStat()
         {
             _stats.ContainsModifier(_source, CreateAdd(StatId.Strength, 1f));

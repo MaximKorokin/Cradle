@@ -82,7 +82,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         }
 
         [Test]
-        [Ignore("Known bug: Calculate sorts modifiers in place with unstable List.Sort, so the winner among equal-priority overrides changes between recalculations")]
         public void Calculate_OverridesWithSamePriorityRecalculatedAfterEachAdd_LastAddedOverrideWins()
         {
             const int overrideCount = 17;

@@ -27,7 +27,10 @@ namespace Assets._Game.Scripts.UI.DataFormatters
             var set = _itemSetCatalog.GetSetByItem(itemDefinition);
             if (set == null) return new();
 
-            var setItems = set.SetItems.Select(item => new ItemSetItemDisplayData(item.Name, false)).ToArray();
+            var setItems = set.SetItems
+                .Where(item => item != null)
+                .Select(item => new ItemSetItemDisplayData(item.Name, false))
+                .ToArray();
             if (equipmentModel != null)
             {
                 foreach (var (_, snapshot) in equipmentModel.Enumerate())

@@ -73,6 +73,12 @@ namespace Assets._Game.Scripts.Entities.Stats
             }
         }
 
+        public float RegulateFinalValue(StatsController statsController, StatId statId, float value)
+        {
+            RegulateBeforeChange(statsController, statId, ref value);
+            return value;
+        }
+
         public void RegulateAfterChange(StatsController statsController, StatId statId)
         {
             if (_statsRestrictedToBeLessThan.TryGetValue(statId, out var maxValueStatId))

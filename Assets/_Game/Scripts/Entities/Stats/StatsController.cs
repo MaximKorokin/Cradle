@@ -38,7 +38,9 @@ namespace Assets._Game.Scripts.Entities.Stats
         public IEnumerable<(StatId Id, float Base, float Final)> Enumerate()
         {
             foreach (var (id, stat) in _stats)
-                yield return (id, stat.BaseValue, stat.Calculate());
+            {
+                yield return (id, stat.BaseValue, _statRegulator.RegulateFinalValue(this, id, stat.Calculate()));
+            }
         }
 
         public bool Has(StatId id) => _stats.ContainsKey(id);
@@ -46,8 +48,12 @@ namespace Assets._Game.Scripts.Entities.Stats
         public float Get(StatId id)
         {
             if (!_stats.TryGetValue(id, out var s))
+            {
                 throw new KeyNotFoundException($"Stat not found: {id}");
-            return s.Calculate();
+            }
+
+            // Modifiers cannot push the final value out of the stat restrictions
+            return _statRegulator.RegulateFinalValue(this, id, s.Calculate());
         }
 
         public float GetBase(StatId id)
@@ -60,9 +66,13 @@ namespace Assets._Game.Scripts.Entities.Stats
         public void SetBase(StatId id, float value)
         {
             var s = GetOrCreate(id);
-            if (Math.Abs(s.BaseValue - value) < 0.0001f) return;
 
+            // Compare with the regulated value: a value clamped to the current base is not a change
             _statRegulator.RegulateBeforeChange(this, id, ref value);
+            if (Math.Abs(s.BaseValue - value) < 0.0001f)
+            {
+                return;
+            }
 
             s.SetBase(value);
 
@@ -107,8 +117,7 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         public bool ContainsModifier(StatModifierSource source, StatModifier statModifier)
         {
-            var stat = GetOrCreate(statModifier.Stat);
-            return stat.Modifiers.Contains((source, statModifier));
+            return _stats.TryGetValue(statModifier.Stat, out var stat) && stat.Modifiers.Contains((source, statModifier));
         }
 
         private Stat GetOrCreate(StatId id)

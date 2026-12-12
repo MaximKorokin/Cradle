@@ -20,8 +20,11 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
 
             if (context.Target.TryGetModule(out HealthModule healthModule))
             {
-                healthModule.Heal(_amount);
-                _globalEventBus.Publish(new HealAppliedEvent(context.Target, context.Source, _amount));
+                var healed = healthModule.Heal(_amount);
+                if (healed > 0)
+                {
+                    _globalEventBus.Publish(new HealAppliedEvent(context.Target, context.Source, healed));
+                }
             }
 
             _done = true;
