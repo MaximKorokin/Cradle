@@ -26,7 +26,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             var stats = entity.GetModule<StatModule>().Stats;
             var healthModule = entity.GetModule<HealthModule>();
 
-            // HP regeneration
             if (stats.Has(StatId.HpRegeneration))
             {
                 var hpRegeneration = stats.Get(StatId.HpRegeneration);
