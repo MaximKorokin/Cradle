@@ -67,8 +67,11 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var shop = _context.CreateShop();
 
-            shop.Add(ItemTestContext.CreateSnapshot(_potion, 25));
+            var added = shop.Add(ItemTestContext.CreateSnapshot(_potion, 25));
 
+            Assert.AreEqual(25, added);
+            Assert.AreEqual(25, shop.Count(ItemKey.From(_potion, null)));
+            Assert.AreEqual(3, shop.Capacity);
             foreach (var (_, snapshot) in shop.Enumerate())
             {
                 Assert.LessOrEqual(snapshot.Value.Amount, _potion.MaxAmount);
@@ -274,7 +277,7 @@ namespace Assets._Game.Tests.EditMode.Items
 
             shop.RemoveFromSlot(new ShopSlot(0), 1);
 
-            CollectionAssert.AllItemsAreUnique(changedSlots);
+            CollectionAssert.AreEqual(new[] { 0 }, changedSlots);
         }
 
         [Test]
@@ -288,7 +291,35 @@ namespace Assets._Game.Tests.EditMode.Items
 
             shop.Remove(ItemKey.From(_sword, null), 1);
 
-            CollectionAssert.AllItemsAreUnique(changedSlots);
+            CollectionAssert.AreEqual(new[] { 0 }, changedSlots);
+        }
+
+        [Test]
+        public void SlotChanged_RemoveLastUnitFromLastSlot_IsRaisedForThatSlot()
+        {
+            var shop = _context.CreateShop();
+            shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
+            shop.Add(ItemTestContext.CreateSnapshot(_potion, 3));
+            var changedSlots = new List<int>();
+            shop.SlotChanged += slot => changedSlots.Add(slot.Index);
+
+            shop.RemoveFromSlot(new ShopSlot(1), 3);
+
+            CollectionAssert.AreEqual(new[] { 1 }, changedSlots);
+        }
+
+        [Test]
+        public void SlotChanged_RemoveByKeyEmptiesLastSlot_IsRaisedForThatSlot()
+        {
+            var shop = _context.CreateShop();
+            shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
+            shop.Add(ItemTestContext.CreateSnapshot(_potion, 3));
+            var changedSlots = new List<int>();
+            shop.SlotChanged += slot => changedSlots.Add(slot.Index);
+
+            shop.Remove(ItemKey.From(_potion, null), 3);
+
+            CollectionAssert.AreEqual(new[] { 1 }, changedSlots);
         }
     }
 }
