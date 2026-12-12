@@ -99,10 +99,7 @@ namespace Assets._Game.Scripts.Items.Equipment
             // For equipment: by default we try to place into ANY valid empty slot.
             // Stacking doesn't make sense here usually, but we support MaxStack > 1 if you want "ammo pouch" etc.
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
-            {
-                return 0;
-            }
+            if (snapshot.Amount <= 0) return 0;
 
             int remaining = snapshot.Amount;
             int added = 0;
@@ -157,10 +154,7 @@ namespace Assets._Game.Scripts.Items.Equipment
         public int AddToSlot(EquipmentSlotKey slot, ItemStackSnapshot snapshot)
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
-            {
-                return 0;
-            }
+            if (snapshot.Amount <= 0) return 0;
             if (!IsValidSlot(slot)) return 0;
             if (!_rules.CanPlace(slot, snapshot, this)) return 0;
 

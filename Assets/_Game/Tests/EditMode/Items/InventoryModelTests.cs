@@ -208,32 +208,6 @@ namespace Assets._Game.Tests.EditMode.Items
             Assert.AreEqual(1, storedData.Level);
         }
 
-        [Test]
-        public void Add_DefinitionWithZeroMaxAmount_AddsNothingAndLeavesSlotsEmpty()
-        {
-            var broken = _context.CreateItem("Broken", 0);
-            var inventory = _context.CreateInventory(2);
-
-            var added = inventory.Add(ItemTestContext.CreateSnapshot(broken, 3));
-
-            Assert.AreEqual(0, added);
-            Assert.IsNull(inventory.Get(new InventorySlot(0)));
-            Assert.IsNull(inventory.Get(new InventorySlot(1)));
-        }
-
-        [Test]
-        public void AddToSlotAndPreviews_DefinitionWithZeroMaxAmount_ReturnZero()
-        {
-            var broken = _context.CreateItem("Broken", 0);
-            var inventory = _context.CreateInventory(2);
-            var snapshot = ItemTestContext.CreateSnapshot(broken, 3);
-
-            Assert.AreEqual(0, inventory.PreviewAdd(snapshot));
-            Assert.AreEqual(0, inventory.PreviewAddToSlot(new InventorySlot(0), snapshot));
-            Assert.AreEqual(0, inventory.AddToSlot(new InventorySlot(0), snapshot));
-            Assert.IsNull(inventory.Get(new InventorySlot(0)));
-        }
-
         [TestCase(AddPolicy.StackThenEmpty, 1)]
         [TestCase(AddPolicy.StackThenEmpty, 7)]
         [TestCase(AddPolicy.StackThenEmpty, 40)]

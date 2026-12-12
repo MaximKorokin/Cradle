@@ -136,7 +136,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 throw new ArgumentNullException(nameof(snapshot.Definition));
             }
 
-            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            if (snapshot.Amount <= 0)
             {
                 return 0;
             }
@@ -217,7 +217,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 return 0;
             }
 
-            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            if (snapshot.Amount <= 0)
             {
                 return 0;
             }
@@ -359,7 +359,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 throw new ArgumentNullException(nameof(snapshot.Definition));
             }
 
-            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            if (snapshot.Amount <= 0)
             {
                 return 0;
             }
@@ -434,7 +434,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 throw new ArgumentNullException(nameof(snapshot.Definition));
             }
 
-            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            if (snapshot.Amount <= 0)
             {
                 return 0;
             }
