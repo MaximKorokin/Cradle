@@ -28,26 +28,6 @@ namespace Assets._Game.Scripts.Shared.Extensions
             }
         }
 
-        public static IEnumerable<T> ExceptBy<T, K>(this IEnumerable<T> source, Func<T, K> selector)
-        {
-            foreach (var item in source)
-            {
-                bool isDuplicate = false;
-                foreach (var seenItem in source)
-                {
-                    if (EqualityComparer<K>.Default.Equals(selector(item), selector(seenItem)))
-                    {
-                        isDuplicate = true;
-                        break;
-                    }
-                }
-                if (!isDuplicate)
-                {
-                    yield return item;
-                }
-            }
-        }
-
         public static IEnumerable<T> IntersectByCount<T, K>(this IEnumerable<T> first, IEnumerable<K> second, Func<T, K> selector)
         {
             var seenKeys = new Dictionary<K, int>();
