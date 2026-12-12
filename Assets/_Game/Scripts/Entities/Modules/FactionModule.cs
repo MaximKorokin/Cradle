@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Entities.Faction;
+using Assets._Game.Scripts.Shared;
 
 namespace Assets._Game.Scripts.Entities.Modules
 {
@@ -28,7 +29,13 @@ namespace Assets._Game.Scripts.Entities.Modules
                 return null;
             }
 
-            return new FactionModule(_factionRelations.Factions.IndexOf(factionModuleDefinition.Faction));
+            var factionId = _factionRelations.Factions.IndexOf(factionModuleDefinition.Faction);
+            if (factionId < 0)
+            {
+                SLog.Error($"Entity {entityDefinition.name} has a faction missing from the faction relations table; it is neutral to everyone");
+            }
+
+            return new FactionModule(factionId);
         }
     }
 }

@@ -4,7 +4,9 @@ using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.TestTools;
 using FactionAsset = Assets._Game.Scripts.Entities.Faction.Faction;
 
 namespace Assets._Game.Tests.EditMode.Entities.Faction
@@ -138,7 +140,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
         }
 
         [Test]
-        public void ResolverGetRelation_EntityWithUnlistedFaction_IsNeutral()
+        public void ResolverGetRelation_EntityWithUnlistedFaction_IsNeutralAndLogsError()
         {
             var unlistedFaction = ScriptableObject.CreateInstance<FactionAsset>();
             _createdObjects.Add(unlistedFaction);
@@ -146,6 +148,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
             _createdObjects.Add(definition);
             var modules = new EntityModuleDefinition[] { new FactionModuleDefinition { Faction = unlistedFaction } };
             ItemTestContext.SetField(definition, "_modules", modules);
+            LogAssert.Expect(LogType.Error, new Regex("has a faction missing from the faction relations table"));
             var stranger = new Entity(definition);
             var factionModule = new FactionModuleFactory(_relations).Create(definition);
             if (factionModule != null)
