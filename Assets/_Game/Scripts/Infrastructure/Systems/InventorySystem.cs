@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Shared.Extensions;
+using System;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
 {
@@ -18,15 +19,48 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnInventorySortingRequested(InventorySortRequest request)
         {
-            switch (request.SortingType)
+            // One stat transaction for the whole reorder, so a moved stack is never counted twice
+            using (BeginOwnerStatTransaction(request.InventoryModel))
             {
-                case InventorySortingType.ByName:
-                    request.InventoryModel.SortByName();
-                    break;
-                case InventorySortingType.ByPurpose:
-                    request.InventoryModel.SortByPurpose();
-                    break;
+                switch (request.SortingType)
+                {
+                    case InventorySortingType.ByName:
+                        request.InventoryModel.SortByName();
+                        break;
+                    case InventorySortingType.ByPurpose:
+                        request.InventoryModel.SortByPurpose();
+                        break;
+                }
             }
+        }
+
+        private IDisposable BeginOwnerStatTransaction(InventoryModel inventory)
+        {
+            Entity owner = null;
+            IterateAllEntities(entity =>
+            {
+                if (owner == null && IsOwner(entity, inventory))
+                {
+                    owner = entity;
+                }
+            });
+
+            if (owner == null || !owner.TryGetModule<StatModule>(out var statModule))
+            {
+                return null;
+            }
+
+            return statModule.Stats.BeginTransaction();
+        }
+
+        private static bool IsOwner(Entity entity, InventoryModel inventory)
+        {
+            if (entity.TryGetModule<InventoryModule>(out var inventoryModule) && inventoryModule.Inventory == inventory)
+            {
+                return true;
+            }
+
+            return entity.TryGetModule<StorageModule>(out var storageModule) && storageModule.Storage == inventory;
         }
     }
 

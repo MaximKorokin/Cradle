@@ -56,16 +56,43 @@ namespace Assets._Game.Scripts.Items.Inventory
                 .OrderBy(stack => keySelector(stack.Snapshot))
                 .ToArray();
 
-            if (sortedStacks.SequenceEqual(_slots)) return;
+            // Compare with the empty slots too, otherwise any inventory with gaps counts as changed
+            var sortedSlots = new ItemStack[_slots.Length];
+            Array.Copy(sortedStacks, sortedSlots, sortedStacks.Length);
+            if (sortedSlots.SequenceEqual(_slots))
+            {
+                return;
+            }
+
+            var previousSlots = (ItemStack[])_slots.Clone();
 
             for (int i = 0; i < _slots.Length; i++)
+            {
                 UnsubscribeSlot(i);
+            }
 
-            Array.Clear(_slots, 0, _slots.Length);
-            Array.Copy(sortedStacks, _slots, sortedStacks.Length);
+            Array.Copy(sortedSlots, _slots, _slots.Length);
 
             for (int i = 0; i < _slots.Length; i++)
+            {
                 SubscribeSlot(i);
+            }
+
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (ReferenceEquals(previousSlots[i], _slots[i]))
+                {
+                    continue;
+                }
+
+                var kind = previousSlots[i] == null
+                    ? InventoryChangeKind.Added
+                    : _slots[i] == null ? InventoryChangeKind.Removed : InventoryChangeKind.Replaced;
+                var item = kind == InventoryChangeKind.Removed ? previousSlots[i].Snapshot : _slots[i].Snapshot;
+                var slot = new InventorySlot(i);
+                InventoryChanged?.Invoke(new(slot, kind, item));
+                SlotChanged?.Invoke(slot);
+            }
 
             Changed?.Invoke();
         }

@@ -553,7 +553,46 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: SortBy compares sorted stacks without empty slots, so it always reports a change")]
+        public void SortBy_ScatteredStacks_ReportsEveryChangedSlot()
+        {
+            var inventory = _context.CreateInventory(4);
+            inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 3));
+            inventory.AddToSlot(new InventorySlot(3), ItemTestContext.CreateSnapshot(_arrow, 7));
+            var changes = new List<InventoryChange>();
+            var changedSlots = new List<int>();
+            inventory.InventoryChanged += changes.Add;
+            inventory.SlotChanged += slot => changedSlots.Add(slot.Index);
+
+            inventory.SortBy(snapshot => snapshot.Definition.Name);
+
+            CollectionAssert.AreEquivalent(new[] { 0, 3 }, changes.Select(change => change.Slot.Index));
+            CollectionAssert.AreEquivalent(new[] { 0, 3 }, changedSlots);
+            var added = changes.Single(change => change.Slot.Index == 0);
+            Assert.AreEqual(InventoryChangeKind.Added, added.Kind);
+            Assert.AreEqual(_arrow, added.Item.Value.Definition);
+            var removed = changes.Single(change => change.Slot.Index == 3);
+            Assert.AreEqual(InventoryChangeKind.Removed, removed.Kind);
+            Assert.AreEqual(_arrow, removed.Item.Value.Definition);
+        }
+
+        [Test]
+        public void SortBy_SwappedStacks_ReportsBothSlotsAsReplaced()
+        {
+            var inventory = _context.CreateInventory(2);
+            inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 3));
+            inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_arrow, 7));
+            var changes = new List<InventoryChange>();
+            inventory.InventoryChanged += changes.Add;
+
+            inventory.SortBy(snapshot => snapshot.Definition.Name);
+
+            Assert.AreEqual(2, changes.Count);
+            Assert.IsTrue(changes.All(change => change.Kind == InventoryChangeKind.Replaced));
+            Assert.AreEqual(_arrow, changes.Single(change => change.Slot.Index == 0).Item.Value.Definition);
+            Assert.AreEqual(_potion, changes.Single(change => change.Slot.Index == 1).Item.Value.Definition);
+        }
+
+        [Test]
         public void SortBy_AlreadySortedWithEmptySlots_DoesNotRaiseChanged()
         {
             var inventory = _context.CreateInventory(3);
