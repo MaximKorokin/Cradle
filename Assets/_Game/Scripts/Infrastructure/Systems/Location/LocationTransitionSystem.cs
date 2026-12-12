@@ -90,7 +90,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
         }
 
         /// <summary>
-        /// Checks the requirements again once the destination is loaded, because items can leave the inventory while it loads.
+        /// Checks the requirements when the destination has loaded, because items can leave the inventory while it loads.
         /// Required items are consumed only after the entity arrives, so a failed move costs nothing.
         /// </summary>
         private async Task TransitionAsync(Entity entity, LocationTransitionData transitionData, List<(ItemDefinition Definition, int Amount)> itemTotals)

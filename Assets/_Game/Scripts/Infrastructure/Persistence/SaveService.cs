@@ -95,7 +95,10 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void FlushGameSave(string saveName)
         {
-            if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
+            if (string.IsNullOrWhiteSpace(saveName))
+            {
+                saveName = DefaultSaveKey;
+            }
 
             _currentSave.Version = 1;
             _currentSave.SavedAtUtc = System.DateTime.UtcNow.Ticks;
@@ -105,7 +108,10 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void LoadGameSave(string saveName)
         {
-            if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
+            if (string.IsNullOrWhiteSpace(saveName))
+            {
+                saveName = DefaultSaveKey;
+            }
             _currentSaveName = saveName;
 
             _currentSave = _gameSaveRepository.Load(saveName);

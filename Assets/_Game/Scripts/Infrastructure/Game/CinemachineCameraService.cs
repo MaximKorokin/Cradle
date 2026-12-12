@@ -43,7 +43,9 @@ namespace Assets._Game.Scripts.Infrastructure.Game
         public void SetConfiner(Collider2D bounds)
         {
             if (_camera.TryGetComponent<CinemachineConfiner2D>(out var confiner))
+            {
                 confiner.BoundingShape2D = bounds;
+            }
         }
 
         public void SnapToTarget()

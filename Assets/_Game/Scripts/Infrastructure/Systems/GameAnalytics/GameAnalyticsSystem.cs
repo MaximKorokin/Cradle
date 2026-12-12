@@ -95,7 +95,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
 
         private static string GetEntityName(Entity entity)
         {
-            if (entity == null) return "-";
+            if (entity == null)
+            {
+                return "-";
+            }
             var name = entity.Definition != null ? entity.Definition.DisplayName : null;
             return string.IsNullOrEmpty(name) ? entity.Id : name;
         }
@@ -103,7 +106,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
         private static SerializableVector2 GetEntityPosition(Entity entity)
         {
             if (entity != null && entity.TryGetModule(out SpatialModule spatial))
+            {
                 return new(spatial.Position.x, spatial.Position.y);
+            }
             return new(float.NaN, float.NaN);
         }
     }

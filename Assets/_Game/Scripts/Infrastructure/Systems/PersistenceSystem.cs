@@ -53,7 +53,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void LoadEntity(Entity entity)
         {
-            if (!EntityQuery.Match(entity)) return;
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
 
             _saveService.LoadEntity(entity);
         }
@@ -62,7 +65,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             base.OnEntityRemoved(entity);
 
-            if (!EntityQuery.Match(entity)) return;
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
 
             _saveService.SaveEntity(entity);
         }

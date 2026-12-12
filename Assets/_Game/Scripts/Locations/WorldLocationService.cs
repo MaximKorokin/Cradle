@@ -29,6 +29,7 @@ namespace Assets._Game.Scripts.Locations
         private readonly LocationConfig _locationConfig;
 
         private readonly Dictionary<string, LoadedLocation> _loadedLocations = new();
+        private readonly List<LoadedLocation> _loadedLocationList = new();
         private readonly Dictionary<string, Task<LoadedLocation>> _loadingLocations = new();
         private readonly Dictionary<string, Task> _unloadingLocations = new();
         private readonly Dictionary<string, float> _idleTimes = new();
@@ -37,6 +38,8 @@ namespace Assets._Game.Scripts.Locations
         private readonly HashSet<string> _occupiedLocationIds = new();
         private readonly List<LoadedLocation> _expiredLocations = new();
         private readonly List<Entity> _entitiesToDespawn = new();
+
+        private Entity[] _entityBuffer = new Entity[64];
 
         public WorldLocationService(
             IGlobalEventBus globalEventBus,
@@ -58,17 +61,21 @@ namespace Assets._Game.Scripts.Locations
         public void Tick(float delta)
         {
             _occupiedLocationIds.Clear();
-            foreach (var entity in _entityRepository.All)
+            var entityCount = CopyEntities();
+            for (int i = 0; i < entityCount; i++)
             {
+                var entity = _entityBuffer[i];
                 if (!IsBoundToLocation(entity) && entity.TryGetModule<LocationModule>(out var locationModule) && locationModule.CurrentLocationId != null)
                 {
                     _occupiedLocationIds.Add(locationModule.CurrentLocationId);
                 }
             }
+            Array.Clear(_entityBuffer, 0, entityCount);
 
             _expiredLocations.Clear();
-            foreach (var location in _loadedLocations.Values)
+            for (int i = 0; i < _loadedLocationList.Count; i++)
             {
+                var location = _loadedLocationList[i];
                 var locationId = location.Definition.Id;
                 var idleTime = _occupiedLocationIds.Contains(locationId) ? 0f : _idleTimes[locationId] + delta;
                 _idleTimes[locationId] = idleTime;
@@ -78,9 +85,9 @@ namespace Assets._Game.Scripts.Locations
                 }
             }
 
-            foreach (var location in _expiredLocations)
+            for (int i = 0; i < _expiredLocations.Count; i++)
             {
-                BeginUnload(location);
+                BeginUnload(_expiredLocations[i]);
             }
         }
 
@@ -182,6 +189,7 @@ namespace Assets._Game.Scripts.Locations
                     var location = await _sceneLoader.LoadAsync(definition, slot, origin);
 
                     _loadedLocations[definition.Id] = location;
+                    _loadedLocationList.Add(location);
                     _idleTimes[definition.Id] = 0f;
                     _globalEventBus.Publish(new LocationLoadedEvent(location));
                     return location;
@@ -198,29 +206,44 @@ namespace Assets._Game.Scripts.Locations
             }
         }
 
+        /// <summary>Copies the repository entities into the reused buffer and returns their count.</summary>
+        private int CopyEntities()
+        {
+            var entityCount = _entityRepository.All.Count;
+            if (_entityBuffer.Length < entityCount)
+            {
+                _entityBuffer = new Entity[Math.Max(entityCount, _entityBuffer.Length * 2)];
+            }
+            return _entityRepository.CopyAllTo(_entityBuffer);
+        }
+
         /// <summary>
-        /// Despawns the entities of the location while it is still registered, so their despawn
-        /// handling can still resolve it, then unregisters it and unloads its scene.
+        /// Despawns the entities of the location while it is registered, so their despawn
+        /// handling can resolve it; then unregisters it and unloads its scene.
         /// </summary>
         private void BeginUnload(LoadedLocation location)
         {
             var locationId = location.Definition.Id;
 
             _entitiesToDespawn.Clear();
-            foreach (var entity in _entityRepository.All)
+            var entityCount = CopyEntities();
+            for (int i = 0; i < entityCount; i++)
             {
+                var entity = _entityBuffer[i];
                 if (entity.TryGetModule<LocationModule>(out var locationModule) && locationModule.CurrentLocationId == locationId)
                 {
                     _entitiesToDespawn.Add(entity);
                 }
             }
-            foreach (var entity in _entitiesToDespawn)
+            Array.Clear(_entityBuffer, 0, entityCount);
+            for (int i = 0; i < _entitiesToDespawn.Count; i++)
             {
-                _globalEventBus.Publish(new DespawnEntityRequest(entity));
+                _globalEventBus.Publish(new DespawnEntityRequest(_entitiesToDespawn[i]));
             }
             _entitiesToDespawn.Clear();
 
             _loadedLocations.Remove(locationId);
+            _loadedLocationList.Remove(location);
             _idleTimes.Remove(locationId);
 
             var unload = UnloadAsync(location);

@@ -13,7 +13,10 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void SynchronizePosition(Vector2 position)
         {
-            if (Position == position) return;
+            if (Position == position)
+            {
+                return;
+            }
 
             Position = position;
             PositionChanged?.Invoke(position);
@@ -22,7 +25,9 @@ namespace Assets._Game.Scripts.Entities.Modules
         public void SetFacing(Vector2 facing)
         {
             if (facing.sqrMagnitude <= 0f)
+            {
                 return;
+            }
 
             Facing = facing.normalized;
         }

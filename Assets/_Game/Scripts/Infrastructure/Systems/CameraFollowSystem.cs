@@ -25,7 +25,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void OnEntitySpawned(EntitySpawnedEvent e)
         {
-            if (e.Entity != _playerProvider.Player) return;
+            if (e.Entity != _playerProvider.Player)
+            {
+                return;
+            }
 
             _cameraService.Follow(e.Entity);
             _cameraService.SnapToTarget();
