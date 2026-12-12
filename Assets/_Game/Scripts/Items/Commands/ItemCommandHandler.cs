@@ -577,6 +577,8 @@ namespace Assets._Game.Scripts.Items.Commands
                     case InventorySortingType.ByPurpose:
                         inventory.SortByPurpose();
                         break;
+                    default:
+                        throw new NotSupportedException(c.SortingType.ToString());
                 }
             }
 

@@ -7,6 +7,7 @@ using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Commands;
+using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.ItemSets;
 using NUnit.Framework;
@@ -26,8 +27,10 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         private StatSystem _statSystem;
         private ItemCommandHandler _handler;
         private ItemContainerPath _inventoryPath;
+        private ItemContainerPath _storagePath;
         private StatModule _stats;
         private InventoryModel _inventory;
+        private InventoryModel _storage;
         private ItemDefinition _potion;
         private ItemDefinition _arrow;
 
@@ -38,6 +41,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             _potion = CreateItem("Potion", 1);
             _arrow = CreateItem("Arrow", 2);
             _inventory = _items.CreateInventory(4);
+            _storage = _items.CreateInventory(4);
 
             var statsConfig = CreateObject<StatsConfig>();
             ItemTestContext.SetAutoProperty(statsConfig, nameof(StatsConfig.TickRate), 1f);
@@ -62,6 +66,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             entity.AddModule(_stats);
             entity.AddModule(new HealthModule());
             entity.AddModule(new InventoryModule(_inventory));
+            entity.AddModule(new StorageModule(_storage));
             foreach (var module in entity.Modules)
             {
                 module.Initialize();
@@ -70,6 +75,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             entities.Add(entity);
             entity.MarkCreated();
             _inventoryPath = ItemContainerPath.Inventory(entity.Id);
+            _storagePath = ItemContainerPath.Storage(entity.Id);
 
             _inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 3));
             _inventory.AddToSlot(new InventorySlot(3), ItemTestContext.CreateSnapshot(_arrow, 7));
@@ -117,6 +123,30 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             _inventory.RemoveFromSlot(new InventorySlot(0), 7);
 
             Assert.AreEqual(3f, _stats.Stats.Get(StatId.CarryWeight), Tolerance);
+        }
+
+        [Test]
+        public void Handle_ByPurpose_PutsWeaponBeforeResources()
+        {
+            var sword = _items.CreateEquipment("Sword", EquipmentSlotType.Weapon);
+            _inventory.AddToSlot(new InventorySlot(2), ItemTestContext.CreateSnapshot(sword, 1));
+
+            _handler.Handle(new SortInventoryCommand(_inventoryPath, InventorySortingType.ByPurpose));
+
+            Assert.AreEqual(sword, _inventory.Get(new InventorySlot(0))?.Definition);
+        }
+
+        [Test]
+        public void Handle_StoragePath_SortsStorage()
+        {
+            _storage.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 3));
+            _storage.AddToSlot(new InventorySlot(3), ItemTestContext.CreateSnapshot(_arrow, 7));
+
+            var result = _handler.Handle(new SortInventoryCommand(_storagePath, InventorySortingType.ByName));
+
+            Assert.IsTrue(result);
+            Assert.AreEqual(_arrow, _storage.Get(new InventorySlot(0))?.Definition);
+            Assert.AreEqual(_potion, _storage.Get(new InventorySlot(1))?.Definition);
         }
 
         [Test]
