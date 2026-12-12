@@ -106,7 +106,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
         }
 
         [Test]
-        [Ignore("Known bug (minor): SequenceStep passes the full tick delta to every step that starts in the same tick, so time spent by finished steps is counted again")]
         public void SequenceTick_WaitsInOneLongTick_DoNotCompleteEarly()
         {
             var sequence = new SequenceStep(new WaitStep(1f), new WaitStep(1f));
