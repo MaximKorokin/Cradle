@@ -1,5 +1,4 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Persistence;
-using Assets._Game.Scripts.Shared.Extensions;
 using System.Linq;
 
 namespace Assets._Game.Scripts.Items.Equipment
@@ -19,8 +18,10 @@ namespace Assets._Game.Scripts.Items.Equipment
             {
                 foreach (var item in save.Items)
                 {
-                    var itemStack = _itemStackFactory.CreateAndApply(item.Stack.ItemDefinitionId, item.Stack);
-                    model.AddToSlot(new EquipmentSlotKey(item.Type, item.Index), itemStack.Snapshot);
+                    if (_itemStackFactory.TryLoad(item.Stack, out var itemStack))
+                    {
+                        model.AddToSlot(new EquipmentSlotKey(item.Type, item.Index), itemStack.Snapshot);
+                    }
                 }
             }
 

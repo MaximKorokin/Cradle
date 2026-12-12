@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Persistence;
+using Assets._Game.Scripts.Shared;
 
 namespace Assets._Game.Scripts.Items
 {
@@ -23,6 +24,19 @@ namespace Assets._Game.Scripts.Items
         {
             var definition = _itemCatalog.Get(definitionId);
             return new ItemStack(definition, itemInstanceData?.Clone(), amount);
+        }
+
+        public bool TryLoad(ItemStackSave save, out ItemStack itemStack)
+        {
+            if (!_itemCatalog.TryGet(save.ItemDefinitionId, out var definition))
+            {
+                SLog.Error($"Skipping saved item {save.ItemDefinitionId}: its definition is missing from the catalog");
+                itemStack = null;
+                return false;
+            }
+
+            itemStack = new ItemStack(definition, _instanceDataFactory.Apply(save.InstanceData, definition), save.Amount);
+            return true;
         }
 
         public ItemStack Apply(ItemStack itemStack, ItemStackSave save)

@@ -3,8 +3,9 @@ using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.Traits;
-using Assets._Game.Scripts.Shared.Extensions;
 using NUnit.Framework;
+using System.Text.RegularExpressions;
+using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace Assets._Game.Tests.EditMode.Items
@@ -38,25 +39,25 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void CreateAndApply_SavedPlainStack_RestoresDefinitionAndAmount()
+        public void TryLoad_SavedPlainStack_RestoresDefinitionAndAmount()
         {
             var save = _context.ItemStackFactory.Save(ItemTestContext.CreateSnapshot(_potion, 7, new EmptyInstanceData()));
 
-            var restored = _context.ItemStackFactory.CreateAndApply(save.ItemDefinitionId, save);
+            Assert.IsTrue(_context.ItemStackFactory.TryLoad(save, out var restored));
 
             Assert.AreEqual(_potion, restored.Definition);
             Assert.AreEqual(7, restored.Amount);
         }
 
         [Test]
-        public void CreateAndApply_SavedEnchantedStack_RestoresEnchantLevel()
+        public void TryLoad_SavedEnchantedStack_RestoresEnchantLevel()
         {
             var instanceData = _context.InstanceDataFactory.Create(_enchantableSword.Id);
             Assert.IsTrue(instanceData.TryGet<EnchantInstanceData>(out var enchantData));
             enchantData.Level = 4;
             var save = _context.ItemStackFactory.Save(ItemTestContext.CreateSnapshot(_enchantableSword, 1, instanceData));
 
-            var restored = _context.ItemStackFactory.CreateAndApply(save.ItemDefinitionId, save);
+            Assert.IsTrue(_context.ItemStackFactory.TryLoad(save, out var restored));
 
             Assert.IsTrue(restored.InstanceData.TryGet<EnchantInstanceData>(out var restoredEnchant));
             Assert.AreEqual(4, restoredEnchant.Level);
@@ -88,7 +89,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: loading a save with an item whose definition no longer exists throws NullReferenceException")]
         public void Apply_InventorySaveWithUnknownDefinition_SkipsThatItem()
         {
             var save = new InventorySave
@@ -99,12 +99,29 @@ namespace Assets._Game.Tests.EditMode.Items
                     new InventorySlotSave { Slot = 1, Stack = _context.ItemStackFactory.Save(ItemTestContext.CreateSnapshot(_potion, 2)) },
                 },
             };
-            LogAssert.ignoreFailingMessages = true;
+            LogAssert.Expect(LogType.Error, new Regex("Skipping saved item deleted-item"));
 
             var restored = _inventoryModelFactory.Apply(_inventoryModelFactory.Create(2), save);
 
             Assert.IsNull(restored.Get(new InventorySlot(0)));
             Assert.AreEqual(2, restored.Get(new InventorySlot(1)).Value.Amount);
+        }
+
+        [Test]
+        public void Apply_EquipmentSaveWithUnknownDefinition_SkipsThatItem()
+        {
+            var save = new EquipmentSave
+            {
+                Items = new[]
+                {
+                    new EquipmentSlotSave { Type = EquipmentSlotType.Weapon, Index = 0, Stack = new ItemStackSave { ItemDefinitionId = "deleted-item", Amount = 1 } },
+                },
+            };
+            LogAssert.Expect(LogType.Error, new Regex("Skipping saved item deleted-item"));
+
+            var restored = _equipmentModelFactory.Apply(_equipmentModelFactory.Create(new[] { EquipmentSlotType.Weapon }), save);
+
+            Assert.IsNull(restored.Get(new EquipmentSlotKey(EquipmentSlotType.Weapon, 0)));
         }
 
         [Test]

@@ -58,7 +58,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        [Ignore("Known bug: LoadGameSave treats a save without entity saves as missing, so window positions saved before any entity are lost")]
         public void LoadGameSave_StoredSaveWithOnlyWindows_RestoresWindowPositions()
         {
             _repository.Save("slot", new GameSave
@@ -127,7 +126,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        public void ResetGameSave_DefaultSlot_IsWiped()
+        public void ResetGameSave_DefaultSlot_KeepsOnlyWindowsOnDisk()
         {
             StoreSave(DefaultSlot, withWindow: true);
             var service = CreateService();
@@ -135,14 +134,13 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             service.ResetGameSave();
 
-            Assert.IsNull(_repository.Load(DefaultSlot));
+            Assert.AreEqual(0, _repository.Load(DefaultSlot).EntitySaves.Count);
             var reloaded = CreateService();
             reloaded.LoadGameSave(null);
-            Assert.IsNull(reloaded.LoadWindow(WindowId.Stats));
+            Assert.AreEqual(new Vector2(5f, 6f), reloaded.LoadWindow(WindowId.Stats));
         }
 
         [Test]
-        [Ignore("Known bug: ResetGameSave always wipes Save_0 instead of the loaded slot")]
         public void ResetGameSave_OtherSlotLoaded_WipesLoadedSlot()
         {
             StoreSave("slot", withWindow: true);
@@ -151,11 +149,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             service.ResetGameSave();
 
-            Assert.IsNull(_repository.Load("slot"));
+            Assert.AreEqual(0, _repository.Load("slot").EntitySaves.Count);
         }
 
         [Test]
-        [Ignore("Known bug: ResetGameSave keeps the loaded save in memory, so the next flush writes the old progress back")]
         public void ResetGameSave_ThenFlush_DoesNotRestoreOldSave()
         {
             StoreSave(DefaultSlot, withWindow: true);
@@ -166,7 +163,24 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             service.FlushGameSave(null);
 
             var saved = _repository.Load(DefaultSlot);
-            Assert.IsTrue(saved == null || saved.EntitySaves == null || saved.EntitySaves.Count == 0);
+            Assert.IsNotNull(saved);
+            Assert.AreEqual(0, saved.EntitySaves.Count);
+        }
+
+        [Test]
+        public void ResetGameSave_ThenFlushAndReload_KeepsWindowPositionWithoutProgress()
+        {
+            StoreSave("slot", true);
+            var service = CreateService();
+            service.LoadGameSave("slot");
+
+            service.ResetGameSave();
+            service.FlushGameSave("slot");
+
+            var reloaded = CreateService();
+            reloaded.LoadGameSave("slot");
+            Assert.AreEqual(new Vector2(5f, 6f), reloaded.LoadWindow(WindowId.Stats));
+            Assert.AreEqual(0, _repository.Load("slot").EntitySaves.Count);
         }
 
         private void StoreSave(string slot, bool withWindow, int version = 1, long savedAtUtc = 1)

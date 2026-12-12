@@ -35,6 +35,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         private readonly EntityFactory _entityFactory;
 
         private GameSave _currentSave;
+        private string _currentSaveName = DefaultSaveKey;
 
         public SaveService(
             GameSaveRepository gameSaveRepository,
@@ -85,9 +86,10 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         public void LoadGameSave(string saveName)
         {
             if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
+            _currentSaveName = saveName;
 
             _currentSave = _gameSaveRepository.Load(saveName);
-            if (_currentSave == null || _currentSave.EntitySaves == null || _currentSave.EntitySaves.Count == 0)
+            if (_currentSave == null)
             {
                 SLog.Info("No save found, starting new game.");
                 _currentSave = new GameSave
@@ -97,12 +99,24 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
                     Version = 1,
                     SavedAtUtc = System.DateTime.UtcNow.Ticks
                 };
+                return;
             }
+
+            _currentSave.EntitySaves ??= new();
+            _currentSave.WindowSaves ??= new();
         }
 
         public void ResetGameSave()
         {
-            _gameSaveRepository.Save(DefaultSaveKey, null);
+            // Window positions are layout, not progress, so the reset save keeps them
+            _currentSave = new GameSave
+            {
+                EntitySaves = new(),
+                WindowSaves = _currentSave?.WindowSaves ?? new(),
+                Version = 1,
+                SavedAtUtc = System.DateTime.UtcNow.Ticks
+            };
+            _gameSaveRepository.Save(_currentSaveName, _currentSave);
         }
 
         public void SaveWindow(WindowId windowId, Vector2 position)
