@@ -118,6 +118,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
             step.Tick(context, 0f);
 
             Assert.AreEqual(100f, _targetHealth.CurrentHealth, Tolerance);
+            Assert.AreEqual(1, _healEvents.Count);
             Assert.AreEqual(5f, _healEvents[0].Heal, Tolerance);
         }
 

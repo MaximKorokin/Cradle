@@ -36,8 +36,7 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         public void AddModifier(StatModifierSource source, StatModifier modifier)
         {
-            // Keep the list sorted by Stage then Priority on insert; equal entries stay in insertion order,
-            // so the winner among equal-priority overrides does not change between recalculations
+            // Keep the list sorted by Stage then Priority; equal entries keep insertion order, so the last added of equal-priority overrides wins
             var entry = (source, modifier);
             var index = _modifiers.Count;
             while (index > 0 && ModifierComparison(_modifiers[index - 1], entry) > 0)

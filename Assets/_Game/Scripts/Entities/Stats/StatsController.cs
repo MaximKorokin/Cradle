@@ -52,7 +52,7 @@ namespace Assets._Game.Scripts.Entities.Stats
                 throw new KeyNotFoundException($"Stat not found: {id}");
             }
 
-            // Restrictions apply to the final value too, so modifiers cannot push it out of range
+            // Modifiers cannot push the final value out of the stat restrictions
             return _statRegulator.RegulateFinalValue(this, id, s.Calculate());
         }
 
@@ -117,7 +117,6 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         public bool ContainsModifier(StatModifierSource source, StatModifier statModifier)
         {
-            // A query must not create the stat
             return _stats.TryGetValue(statModifier.Stat, out var stat) && stat.Modifiers.Contains((source, statModifier));
         }
 

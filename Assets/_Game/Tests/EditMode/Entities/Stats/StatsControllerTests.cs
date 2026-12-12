@@ -117,7 +117,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         {
             _stats.AddModifiers(_source, new[] { CreateAdd(StatId.MoveSpeed, -10f) });
 
-            Assert.GreaterOrEqual(_stats.Get(StatId.MoveSpeed), 0f);
+            Assert.AreEqual(0f, _stats.Get(StatId.MoveSpeed));
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         {
             _stats.AddModifiers(_source, new[] { CreateAdd(StatId.PhysicalCritChance, 2f) });
 
-            Assert.LessOrEqual(_stats.Get(StatId.PhysicalCritChance), 1f);
+            Assert.AreEqual(1f, _stats.Get(StatId.PhysicalCritChance));
         }
 
         [Test]
@@ -135,7 +135,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
 
             var final = _stats.Enumerate().First(entry => entry.Id == StatId.PhysicalCritChance).Final;
 
-            Assert.LessOrEqual(final, 1f);
+            Assert.AreEqual(1f, final);
         }
 
         [Test]
