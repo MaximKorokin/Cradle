@@ -148,7 +148,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Faction
             _createdObjects.Add(definition);
             var modules = new EntityModuleDefinition[] { new FactionModuleDefinition { Faction = unlistedFaction } };
             ItemTestContext.SetField(definition, "_modules", modules);
-            LogAssert.Expect(LogType.Error, new Regex("has a faction missing from the faction relations table"));
+            LogAssert.Expect(LogType.Error, new Regex("of entity .* is missing from the faction relations table"));
             var stranger = new Entity(definition);
             var factionModule = new FactionModuleFactory(_relations).Create(definition);
             if (factionModule != null)

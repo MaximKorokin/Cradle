@@ -29,10 +29,12 @@ namespace Assets._Game.Scripts.Entities.Modules
                 return null;
             }
 
-            var factionId = _factionRelations.Factions.IndexOf(factionModuleDefinition.Faction);
+            var faction = factionModuleDefinition.Faction;
+            var factionId = _factionRelations.Factions.IndexOf(faction);
             if (factionId < 0)
             {
-                SLog.Error($"Entity {entityDefinition.name} has a faction missing from the faction relations table; it is neutral to everyone");
+                var factionName = faction != null ? faction.name : "<none>";
+                SLog.Error($"Faction {factionName} of entity {entityDefinition.name} is missing from the faction relations table");
             }
 
             return new FactionModule(factionId);
