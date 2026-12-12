@@ -35,6 +35,11 @@ namespace Assets._Game.Scripts.Items
                 return false;
             }
 
+            if (save.Amount > definition.MaxAmount)
+            {
+                SLog.Warn($"Saved stack of {definition.name} has amount {save.Amount} above its MaxAmount {definition.MaxAmount}");
+            }
+
             itemStack = new ItemStack(definition, _instanceDataFactory.Apply(save.InstanceData, definition), save.Amount);
             return true;
         }

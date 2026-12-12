@@ -70,7 +70,6 @@ namespace Assets._Game.Scripts.Items
         {
             if (Amount < 0) throw new InvalidOperationException("Amount < 0");
             if (Amount > Definition.MaxAmount) throw new InvalidOperationException("Amount > MaxAmount");
-            if (Definition.MaxAmount == 1 && Amount > 1) throw new InvalidOperationException("Unique item stack > 1");
         }
 
         private void OnInstanceDataChanged(IItemInstanceData d)
