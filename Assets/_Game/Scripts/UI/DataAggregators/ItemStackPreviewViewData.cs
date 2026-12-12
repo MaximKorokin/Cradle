@@ -43,7 +43,6 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             _provideFullData = provideFullData;
             _itemStackSnapshot = null;
 
-            // Container slots report instance data changes through the container
             ObserveInstanceData(null);
             NotifyChanged();
         }
