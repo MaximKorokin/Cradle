@@ -17,6 +17,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         private readonly List<LocationRuntimeSystem> _systems = new();
 
         private LocationTestContext _context;
+        private TestLocationRegistry _registry;
         private LocationDefinition _camp;
         private EntityDefinition _wolf;
         private EntitySpawnSpotDefinition _spotDefinition;
@@ -37,6 +38,8 @@ namespace Assets._Game.Tests.EditMode.Locations
             ItemTestContext.SetAutoProperty(_spotDefinition, nameof(EntitySpawnSpotDefinition.Radius), 0f);
             ItemTestContext.SetAutoProperty(_spotDefinition, nameof(EntitySpawnSpotDefinition.RespawnEnabled), true);
             _location = CreateLoadedLocation(1);
+            _registry = new TestLocationRegistry();
+            _registry.Loaded[_camp.Id] = _location;
             _requests = new List<SpawnEntityRequest>();
             _context.Bus.Subscribe<SpawnEntityRequest>(_requests.Add);
         }
@@ -93,6 +96,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             firstSystem.Dispose();
             _requests.Clear();
             var reloaded = CreateLoadedLocation(0);
+            _registry.Loaded[_camp.Id] = reloaded;
             CreateSystem(reloaded);
 
             _context.Bus.Publish(new LocationLoadedEvent(reloaded));
@@ -149,10 +153,40 @@ namespace Assets._Game.Tests.EditMode.Locations
             Assert.AreEqual(2, _requests.Count);
         }
 
+        [Test]
+        public void EntityDied_SameSpotIdInOtherLocation_KeepsSlots()
+        {
+            var system = CreateSystem(_location);
+            _context.Bus.Publish(new LocationLoadedEvent(_location));
+            var victim = new Entity(_wolf);
+            victim.AddModule(new OriginModule("spot-1", OriginType.SpawnSpot, 1));
+            var locationModule = new LocationModule();
+            locationModule.SetCurrentLocation("other-location");
+            victim.AddModule(locationModule);
+
+            _context.Bus.Publish(new EntityDiedEvent(victim, null));
+            system.Tick(0f);
+
+            Assert.AreEqual(2, _requests.Count);
+        }
+
+        [Test]
+        public void Tick_LocationUnloading_DoesNotRespawn()
+        {
+            var system = CreateSystem(_location);
+            _context.Bus.Publish(new LocationLoadedEvent(_location));
+            _context.Bus.Publish(new EntityDiedEvent(Prepare(_requests[1]), null));
+            _registry.Loaded.Remove(_camp.Id);
+
+            system.Tick(0f);
+
+            Assert.AreEqual(2, _requests.Count);
+        }
+
         private LocationRuntimeSystem CreateSystem(LoadedLocation location)
         {
             var spot = _spotDefinition.CreateRuntime("spot-1", new Vector2(3f, 4f));
-            var system = new LocationRuntimeSystem(_context.Bus, location, new[] { spot });
+            var system = new LocationRuntimeSystem(_context.Bus, _registry, location, new[] { spot });
             _systems.Add(system);
             return system;
         }
@@ -167,6 +201,9 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var entity = new Entity(request.EntityDefinition);
             entity.AddModule(new PersistenceModule("Chest_0"));
+            var locationModule = new LocationModule();
+            locationModule.SetCurrentLocation(request.Placement.Location.Id);
+            entity.AddModule(locationModule);
             foreach (var preInitializer in request.PreInitializers)
             {
                 preInitializer.PreInitialize(entity);
@@ -195,6 +232,16 @@ namespace Assets._Game.Tests.EditMode.Locations
             Assert.AreEqual("spot-1", origin.OriginId);
             Assert.AreEqual(OriginType.SpawnSpot, origin.OriginType);
             Assert.AreEqual(slot, origin.SpawnSlot);
+        }
+
+        private sealed class TestLocationRegistry : ILocationRegistry
+        {
+            public Dictionary<string, LoadedLocation> Loaded { get; } = new();
+
+            public bool TryGetLoaded(string locationId, out LoadedLocation location)
+            {
+                return Loaded.TryGetValue(locationId, out location);
+            }
         }
     }
 }
