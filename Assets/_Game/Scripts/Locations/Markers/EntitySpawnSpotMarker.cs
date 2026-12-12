@@ -1,5 +1,5 @@
 ﻿using Assets._Game.Scripts.Shared.Attributes;
-using System;
+using Assets._Game.Scripts.Shared.Utils;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -29,7 +29,7 @@ namespace Assets._Game.Scripts.Locations.Markers
         [ContextMenu("Regenerate Id")]
         private void RegenerateId()
         {
-            _id = Guid.NewGuid().ToString("N");
+            _id = IdUtils.GenerateId();
 #if UNITY_EDITOR
             EditorUtility.SetDirty(this);
 #endif

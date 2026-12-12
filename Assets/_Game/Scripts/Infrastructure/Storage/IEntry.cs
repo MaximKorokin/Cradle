@@ -1,4 +1,4 @@
-﻿using System;
+﻿using Assets._Game.Scripts.Shared.Utils;
 
 namespace Assets._Game.Scripts.Infrastructure.Storage
 {
@@ -6,9 +6,9 @@ namespace Assets._Game.Scripts.Infrastructure.Storage
     {
         public string Id { get; protected set; }
 
-        void GenerateId()
+        public void GenerateId()
         {
-            Id = Guid.NewGuid().ToString("N");
+            Id = IdUtils.GenerateId();
         }
     }
 }
