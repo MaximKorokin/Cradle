@@ -5,7 +5,6 @@ using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -24,7 +23,6 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         public void SetUp()
         {
             _config = CreateLoadedConfig((StatusEffectCategory.Buff, 2), (StatusEffectCategory.Debuff, 0));
-            EnsureCategoryLimitsLoaded(_config);
             _controller = new StatusEffectsController(_config);
             _changes = new List<StatusEffectChange>();
             _controller.StatusEffectChanged += _changes.Add;
@@ -42,7 +40,6 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         }
 
         [Test]
-        [Ignore("Known bug: StatusEffectsConfig fills its category limits only in OnValidate, which runs in the editor only, so in a player build every category limit is 0 and no status effect can be added")]
         public void GetMaxAmountForCategory_LoadedAsInBuild_ReturnsConfiguredAmount()
         {
             var config = CreateLoadedConfig((StatusEffectCategory.Buff, 3));
@@ -267,7 +264,6 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         public void WouldRemoveOtherStatusEffect_SameControlKindInOtherCategory_ReturnsTrue()
         {
             var config = CreateLoadedConfig((StatusEffectCategory.Buff, 2), (StatusEffectCategory.Debuff, 2));
-            EnsureCategoryLimitsLoaded(config);
             var controller = new StatusEffectsController(config);
             var stun = CreateControlEffect("Stun", new StunControlProviderData());
             var curse = CreateEffect("Curse", StatusEffectCategory.Debuff);
@@ -322,22 +318,6 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
             _createdObjects.Add(template);
             _createdObjects.Add(config);
             return config;
-        }
-
-        /// <summary>
-        /// Works around the known bug where category limits are filled only by the editor-only OnValidate.
-        /// Does nothing once the config fills its limits by itself.
-        /// </summary>
-        private static void EnsureCategoryLimitsLoaded(StatusEffectsConfig config)
-        {
-            var isLoaded = config.Categories.All(c => config.GetMaxAmountForCategory(c.StatusEffectCategory) == c.MaxAmount);
-            if (isLoaded)
-            {
-                return;
-            }
-
-            var onValidate = typeof(StatusEffectsConfig).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic);
-            onValidate?.Invoke(config, null);
         }
 
         private StatusEffectDefinition CreateEffect(

@@ -37,50 +37,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             TrackEntityEvent<EquipmentChangedEvent>(OnEquipmentChanged);
             TrackEntityEvent<EntityRepositionRequest>(OnEntityRepositionRequested);
+            // The default query skips stunned, feared and dead entities, which are exactly the ones to handle here
+            TrackEntityEvent<RestrictionStateChangedEvent>(
+                OnRestrictionStateChanged,
+                new EntityQuery(RestrictionState.Disabled, new[] { typeof(ActionModule), typeof(StatModule) }));
             TrackEntityCreatedEvent(OnEntityCreated);
-        }
-
-        private void OnEntityCreated(Entity entity)
-        {
-            if (!EntityQuery.Match(entity)) return;
-
-            if (entity.TryGetModule<EquipmentModule>(out var equipmentModule))
-            {
-                foreach (var (slot, item) in equipmentModule.Equipment.Enumerate())
-                {
-                    if (item == null) continue;
-                    var equipmentChangedEvent = new EquipmentChangedEvent(slot, item.Value, EquipmentChangeKind.Equipped);
-                    OnEquipmentChanged(entity, equipmentChangedEvent);
-                }
-            }
-        }
-
-        // ───────────────────────── Events ─────────────────────────
-
-        private void OnEquipmentChanged(Entity entity, EquipmentChangedEvent e)
-        {
-            if (!e.Item.HasValue) return;
-
-            var actionModule = entity.GetModule<ActionModule>();
-            var isEquipping = e.Kind == EquipmentChangeKind.Equipped || e.Kind == EquipmentChangeKind.Replaced;
-            var context = new ItemTriggerContext(entity, ItemTrigger.WhileEquipped, e.Item.Value);
-
-            foreach (var specialActionTrait in e.Item.Value.GetFunctionalTraits<SpecialActionTrait>(ItemTrigger.WhileEquipped))
-            {
-                if (specialActionTrait == null || !specialActionTrait.CanTrigger(context)) continue;
-
-                actionModule.SetSpecialAction(
-                    specialActionTrait.Kind,
-                    isEquipping ? new ActionInstance(specialActionTrait.Action) : null
-                );
-            }
-        }
-
-        private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest e)
-        {
-            var statModule = entity.GetModule<StatModule>();
-            var actionModule = entity.GetModule<ActionModule>();
-            InterruptActiveAction(statModule, actionModule);
         }
 
         // ───────────────────────── Tick Loop ─────────────────────────
@@ -116,6 +77,84 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
+        // ───────────────────────── Events ─────────────────────────
+
+        private void OnEntityCreated(Entity entity)
+        {
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
+
+            if (entity.TryGetModule<EquipmentModule>(out var equipmentModule))
+            {
+                foreach (var (slot, item) in equipmentModule.Equipment.Enumerate())
+                {
+                    if (item == null)
+                    {
+                        continue;
+                    }
+
+                    var equipmentChangedEvent = new EquipmentChangedEvent(slot, item.Value, EquipmentChangeKind.Equipped);
+                    OnEquipmentChanged(entity, equipmentChangedEvent);
+                }
+            }
+        }
+
+        private void OnEquipmentChanged(Entity entity, EquipmentChangedEvent e)
+        {
+            if (!e.Item.HasValue)
+            {
+                return;
+            }
+
+            // Amount or instance data changes keep the item equipped, so its special action stays
+            if (e.Kind == EquipmentChangeKind.Updated)
+            {
+                return;
+            }
+
+            var actionModule = entity.GetModule<ActionModule>();
+            var isEquipping = e.Kind == EquipmentChangeKind.Equipped || e.Kind == EquipmentChangeKind.Replaced;
+            var context = new ItemTriggerContext(entity, ItemTrigger.WhileEquipped, e.Item.Value);
+
+            foreach (var specialActionTrait in e.Item.Value.GetFunctionalTraits<SpecialActionTrait>(ItemTrigger.WhileEquipped))
+            {
+                if (specialActionTrait == null || !specialActionTrait.CanTrigger(context))
+                {
+                    continue;
+                }
+
+                actionModule.SetSpecialAction(
+                    specialActionTrait.Kind,
+                    isEquipping ? new ActionInstance(specialActionTrait.Action) : null
+                );
+            }
+        }
+
+        private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest e)
+        {
+            var statModule = entity.GetModule<StatModule>();
+            var actionModule = entity.GetModule<ActionModule>();
+            InterruptActiveAction(statModule, actionModule);
+        }
+
+        private void OnRestrictionStateChanged(Entity entity, RestrictionStateChangedEvent e)
+        {
+            const RestrictionState interruptingStates = RestrictionState.Dead | RestrictionState.Stunned | RestrictionState.Feared;
+            if (e.Kind != RestrictionStateChangeKind.Added || (e.State & interruptingStates) == 0)
+            {
+                return;
+            }
+
+            if (!entity.TryGetModule<ActionModule>(out var actionModule) || !entity.TryGetModule<StatModule>(out var statModule))
+            {
+                return;
+            }
+
+            InterruptActiveAction(statModule, actionModule);
+        }
+
         // ───────────────────────── Starting a New Action ─────────────────────────
 
         private bool TryBeginNewAction(Entity entity, StatModule statModule, ActionModule actionModule)
@@ -123,7 +162,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             var intent = entity.GetModule<IntentModule>();
 
             if (!intent.TryConsumeAction(out var actionIntent))
+            {
                 return false;
+            }
 
             var action = actionIntent.ActionInstance;
 
@@ -135,7 +176,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
 
             if (!CanStartAction(actionModule, action, entity, actionIntent))
+            {
                 return false;
+            }
 
             InterruptActiveAction(statModule, actionModule);
             ActivateAction(entity, statModule, actionModule, action, actionIntent);
@@ -148,10 +191,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             // Prevent restarting the same action.
             if (actionModule.ActiveAction?.Definition.Id == action.Definition.Id && actionModule.ActiveContext.Target == actionIntent.Target)
+            {
                 return false;
+            }
 
             if (!actionModule.GlobalCooldown.IsOver())
+            {
                 return false;
+            }
 
             var context = new InteractionContext(entity, actionIntent.Target, actionIntent.Point);
             return action.IsTargetValid(context) && action.CanStartPreparation(context);
@@ -159,9 +206,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void InterruptActiveAction(StatModule statModule, ActionModule actionModule)
         {
+            // CompleteAction resets the active state, so keep the action to cancel its interaction
+            var action = actionModule.ActiveAction;
             if (actionModule.IsChanneling)
-                CompleteAction(statModule, actionModule, actionModule.ActiveAction);
-            actionModule.ActiveAction?.Interrupt();
+            {
+                CompleteAction(statModule, actionModule, action);
+            }
+
+            action?.Interrupt();
             actionModule.ResetActiveState();
         }
 
@@ -176,7 +228,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void SyncAnimatorSpeed(Entity entity, StatModule statModule, ActionModule actionModule)
         {
             if (!entity.TryGetModule<AppearanceModule>(out var appearanceModule))
+            {
                 return;
+            }
 
             var speedMultiplier = actionModule.ActiveAction.Definition.SpeedMultiplier.GetValue(statModule);
             appearanceModule.RequestSetAnimatorValue(EntityAnimatorParameterName.ActionSpeedMultiplier, speedMultiplier);
@@ -200,7 +254,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             actionModule.RemainingPreparationTime -= delta * speedMultiplier;
 
             if (actionModule.RemainingPreparationTime > 0)
+            {
                 return;
+            }
 
             actionModule.IsPreparing = false;
 

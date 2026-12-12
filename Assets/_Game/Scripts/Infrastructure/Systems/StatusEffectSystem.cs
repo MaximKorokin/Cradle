@@ -9,7 +9,7 @@ using Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics;
 using Assets._Game.Scripts.Items.Traits;
 using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Extensions;
-using System.Linq;
+using System.Collections.Generic;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
 {
@@ -17,6 +17,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly StatusEffectsConfig _statusEffectsConfig;
         private readonly CooldownCounter _tickCooldownCounter;
+        private readonly List<StatusEffect> _expiredBuffer = new();
+        private readonly List<StatusEffect> _chargedBuffer = new();
 
         protected override EntityQuery EntityQuery { get; } = new(RestrictionState.Disabled, new[] { typeof(StatusEffectModule) });
 
@@ -40,34 +42,40 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void Tick(float delta)
         {
-            IterateMatchingEntities(Tick);
+            if (!_tickCooldownCounter.TryReset())
+            {
+                return;
+            }
+
+            IterateMatchingEntities(RemoveExpiredStatusEffects);
         }
 
-        public void Tick(Entity entity)
+        private void RemoveExpiredStatusEffects(Entity entity)
         {
             var statusEffectModule = entity.GetModule<StatusEffectModule>();
-
-            if (_tickCooldownCounter.TryReset())
+            statusEffectModule.StatusEffects.GetExpiredStatusEffects(_expiredBuffer);
+            for (int i = 0; i < _expiredBuffer.Count; i++)
             {
-                var statusEffects = statusEffectModule.StatusEffects.GetStatusEffects().ToArray();
-                foreach (var statusEffect in statusEffects)
-                {
-                    if (statusEffect.IsExpired)
-                    {
-                        GlobalEventBus.Publish(new StatusEffectRemoveRequest(entity, statusEffect.Definition));
-                    }
-                }
+                GlobalEventBus.Publish(new StatusEffectRemoveRequest(entity, _expiredBuffer[i].Definition));
             }
         }
 
         private void OnActionCompleted(Entity entity, ActionCompletedEvent e)
         {
-            if (!e.ActionInstance.Definition.ConsumesCharges) return;
-            if (!entity.TryGetModule<StatusEffectModule>(out var statusEffectModule)) return;
-
-            var statusEffects = statusEffectModule.StatusEffects.GetStatusEffects().ToArray();
-            foreach (var statusEffect in statusEffects)
+            if (!e.ActionInstance.Definition.ConsumesCharges)
             {
+                return;
+            }
+
+            if (!entity.TryGetModule<StatusEffectModule>(out var statusEffectModule))
+            {
+                return;
+            }
+
+            statusEffectModule.StatusEffects.GetStatusEffects(_chargedBuffer);
+            for (int i = 0; i < _chargedBuffer.Count; i++)
+            {
+                var statusEffect = _chargedBuffer[i];
                 if (statusEffect.Definition.Behaviour.HasFlag(StatusEffectBehaviour.Charges))
                 {
                     statusEffect.SetCharges(statusEffect.ChargesAmount - 1);
@@ -103,7 +111,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             if (carryWeight > carryWeightMax)
             {
                 if (!statusEffectModule.StatusEffects.HasStatusEffect(overweightStatusEffectDefinition))
+                {
                     GlobalEventBus.Publish(new StatusEffectApplyRequest(entity, entity, overweightStatusEffectDefinition));
+                }
             }
             else if (statusEffectModule.StatusEffects.HasStatusEffect(overweightStatusEffectDefinition))
             {
@@ -114,10 +124,15 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnStatusEffectApplyRequested(StatusEffectApplyRequest e)
         {
-            if (!e.Target.TryGetModule<StatusEffectModule>(out var statusEffectModule)) return;
+            if (!e.Target.TryGetModule<StatusEffectModule>(out var statusEffectModule))
+            {
+                return;
+            }
 
             if (statusEffectModule.StatusEffects.AddStatusEffect(e.StatusEffectDefinition))
+            {
                 GlobalEventBus.Publish(new GameAnalyticsEvent(AnalyticsEntryType.StatusEffectStart, null, e.Target, 0f, e.StatusEffectDefinition.Name));
+            }
         }
 
         private void OnEntityDied(EntityDiedEvent e)
@@ -127,7 +142,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnStatusEffectRemoveRequested(StatusEffectRemoveRequest e)
         {
-            if (!e.Target.TryGetModule<StatusEffectModule>(out var statusEffectModule)) return;
+            if (!e.Target.TryGetModule<StatusEffectModule>(out var statusEffectModule))
+            {
+                return;
+            }
 
             statusEffectModule.StatusEffects.RemoveStatusEffect(e.StatusEffectDefinition);
             GlobalEventBus.Publish(new GameAnalyticsEvent(AnalyticsEntryType.StatusEffectEnd, null, e.Target, 0f, e.StatusEffectDefinition.Name));
@@ -135,10 +153,15 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnStatusEffectsClearRequested(StatusEffectsClearRequest e)
         {
-            if (!e.Target.TryGetModule<StatusEffectModule>(out var statusEffectModule)) return;
+            if (!e.Target.TryGetModule<StatusEffectModule>(out var statusEffectModule))
+            {
+                return;
+            }
 
             foreach (var statusEffect in statusEffectModule.StatusEffects.GetStatusEffects())
+            {
                 GlobalEventBus.Publish(new GameAnalyticsEvent(AnalyticsEntryType.StatusEffectEnd, null, e.Target, 0f, statusEffect.Definition.name));
+            }
 
             statusEffectModule.StatusEffects.ClearStatusEffects();
         }
