@@ -60,7 +60,9 @@ namespace Assets._Game.Scripts.Shared.Extensions
             foreach (var obj in objects)
             {
                 if (obj.Id == id)
+                {
                     return obj;
+                }
             }
             return null;
         }

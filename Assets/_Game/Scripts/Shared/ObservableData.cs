@@ -17,7 +17,9 @@ namespace Assets._Game.Scripts.Shared
         public void SetData(T value)
         {
             if (EqualityComparer<T>.Default.Equals(Value, value))
+            {
                 return;
+            }
 
             Value = value;
             ValueChanged?.Invoke(value);

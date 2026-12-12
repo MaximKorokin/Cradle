@@ -14,8 +14,12 @@ namespace Assets._Game.Scripts.Entities.Faction
             var matrix = new FactionRelation[n, n];
 
             for (int y = 0; y < n; y++)
+            {
                 for (int x = 0; x < n; x++)
+                {
                     matrix[x, y] = factionRelations.Get(x, y);
+                }
+            }
 
             _matrix = new(matrix);
         }

@@ -30,7 +30,9 @@ namespace Assets._Game.Scripts.Entities.Stats
         public StatsController(IEnumerable<(StatId Id, float BaseValue)> initial, StatRegulator statRegulator)
         {
             foreach (var (id, baseValue) in initial)
+            {
                 _stats[id] = new Stat(baseValue);
+            }
 
             _statRegulator = statRegulator;
         }
@@ -43,7 +45,10 @@ namespace Assets._Game.Scripts.Entities.Stats
             }
         }
 
-        public bool Has(StatId id) => _stats.ContainsKey(id);
+        public bool Has(StatId id)
+        {
+            return _stats.ContainsKey(id);
+        }
 
         public float Get(StatId id)
         {
@@ -59,7 +64,10 @@ namespace Assets._Game.Scripts.Entities.Stats
         public float GetBase(StatId id)
         {
             if (!_stats.TryGetValue(id, out var s))
+            {
                 throw new KeyNotFoundException($"Stat not found: {id}");
+            }
+
             return s.BaseValue;
         }
 
@@ -122,7 +130,11 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         private Stat GetOrCreate(StatId id)
         {
-            if (_stats.TryGetValue(id, out var s)) return s;
+            if (_stats.TryGetValue(id, out var s))
+            {
+                return s;
+            }
+
             s = new Stat(0);
             _stats[id] = s;
             return s;
@@ -133,7 +145,10 @@ namespace Assets._Game.Scripts.Entities.Stats
             if (_batchDepth > 0)
             {
                 if (_batchedChangeSet.Add(id))
+                {
                     _batchedChanges.Add(id);
+                }
+
                 return;
             }
 
@@ -142,7 +157,10 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         private void EndBatch()
         {
-            if (--_batchDepth > 0) return;
+            if (--_batchDepth > 0)
+            {
+                return;
+            }
 
             var changedStats = _batchedChanges.ToArray();
             _batchedChanges.Clear();
@@ -171,7 +189,10 @@ namespace Assets._Game.Scripts.Entities.Stats
         {
             private StatsController _owner;
 
-            public TransactionScope(StatsController owner) => _owner = owner;
+            public TransactionScope(StatsController owner)
+            {
+                _owner = owner;
+            }
 
             public void Dispose()
             {

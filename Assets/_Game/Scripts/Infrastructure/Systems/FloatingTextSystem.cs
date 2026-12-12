@@ -47,16 +47,23 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             else if (damageAppliedEvent.Source == _playerProvider.Player)
             {
                 if (damageAppliedEvent.IsCritical)
+                {
                     GlobalEventBus.Publish(new FloatingTextRequest(damageText, position, _floatingTextConfig.CriticalStyle));
+                }
                 else
+                {
                     GlobalEventBus.Publish(new FloatingTextRequest(damageText, position, _floatingTextConfig.DamageStyle));
+                }
             }
         }
 
         private void OnHealApplied(HealAppliedEvent healAppliedEvent)
         {
             // Only show heal text for the player
-            if (healAppliedEvent.Target != _playerProvider.Player) return;
+            if (healAppliedEvent.Target != _playerProvider.Player)
+            {
+                return;
+            }
 
             var healText = healAppliedEvent.Heal.ToString();
             var position = healAppliedEvent.Target.GetModule<SpatialModule>().Position;
@@ -67,7 +74,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void OnExperienceChanged(Entity entity, ExperienceChangedEvent experienceChangedEvent)
         {
             // Only show experience gain for the player
-            if (entity != _playerProvider.Player) return;
+            if (entity != _playerProvider.Player)
+            {
+                return;
+            }
 
             var experienceText = $"{experienceChangedEvent.Gained} XP";
             var position = entity.GetModule<SpatialModule>().Position;

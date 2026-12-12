@@ -19,7 +19,11 @@ namespace Assets._Game.Scripts.Entities.Stats
             (a, b) =>
             {
                 int comparison = ((int)a.Modifier.Stage).CompareTo((int)b.Modifier.Stage);
-                if (comparison != 0) return comparison;
+                if (comparison != 0)
+                {
+                    return comparison;
+                }
+
                 return a.Modifier.Priority.CompareTo(b.Modifier.Priority);
             };
 
@@ -32,7 +36,10 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         public float BaseValue { get; private set; }
 
-        public void SetBase(float value) => BaseValue = value;
+        public void SetBase(float value)
+        {
+            BaseValue = value;
+        }
 
         public void AddModifier(StatModifierSource source, StatModifier modifier)
         {
@@ -71,32 +78,55 @@ namespace Assets._Game.Scripts.Entities.Stats
                 {
                     case StatStage.PreAdd:
                     case StatStage.Add:
-                        if (modifier.Operation != StatOperation.Add) throw new InvalidOperationException($"Stage {StatStage.Add} expects operation {StatOperation.Add}");
+                        if (modifier.Operation != StatOperation.Add)
+                        {
+                            throw new InvalidOperationException($"Stage {StatStage.Add} expects operation {StatOperation.Add}");
+                        }
+
                         addAccumulated += modifier.Value;
                         break;
 
                     case StatStage.Multiply:
-                        if (modifier.Operation != StatOperation.Multiply) throw new InvalidOperationException($"Stage {StatStage.Multiply} expects operation {StatOperation.Multiply}");
+                        if (modifier.Operation != StatOperation.Multiply)
+                        {
+                            throw new InvalidOperationException($"Stage {StatStage.Multiply} expects operation {StatOperation.Multiply}");
+                        }
+
                         multiplyAccumulated += modifier.Value;
                         break;
 
                     case StatStage.PostMultiply:
-                        if (modifier.Operation != StatOperation.Multiply) throw new InvalidOperationException($"Stage {StatStage.PostMultiply} expects operation {StatOperation.Multiply}");
+                        if (modifier.Operation != StatOperation.Multiply)
+                        {
+                            throw new InvalidOperationException($"Stage {StatStage.PostMultiply} expects operation {StatOperation.Multiply}");
+                        }
+
                         postMultiplyAccumulated += modifier.Value;
                         break;
 
                     case StatStage.Override:
-                        if (modifier.Operation != StatOperation.Override) throw new InvalidOperationException($"Stage {StatStage.Override} expects operation {StatOperation.Override}");
+                        if (modifier.Operation != StatOperation.Override)
+                        {
+                            throw new InvalidOperationException($"Stage {StatStage.Override} expects operation {StatOperation.Override}");
+                        }
+
                         overrideValue = modifier.Value; // last wins by priority
                         break;
 
                     case StatStage.Clamp:
                         if (modifier.Operation == StatOperation.ClampMin)
+                        {
                             clampMin = clampMin.HasValue ? Math.Max(clampMin.Value, modifier.Value) : modifier.Value;
+                        }
                         else if (modifier.Operation == StatOperation.ClampMax)
+                        {
                             clampMax = clampMax.HasValue ? Math.Min(clampMax.Value, modifier.Value) : modifier.Value;
+                        }
                         else
+                        {
                             throw new InvalidOperationException($"Stage {StatStage.Clamp} expects operation {StatOperation.ClampMin} or {StatOperation.ClampMax}");
+                        }
+
                         break;
                 }
             }
@@ -108,10 +138,19 @@ namespace Assets._Game.Scripts.Entities.Stats
             value *= (1f + postMultiplyAccumulated);
 
             if (overrideValue.HasValue)
+            {
                 value = overrideValue.Value;
+            }
 
-            if (clampMin.HasValue) value = Math.Max(value, clampMin.Value);
-            if (clampMax.HasValue) value = Math.Min(value, clampMax.Value);
+            if (clampMin.HasValue)
+            {
+                value = Math.Max(value, clampMin.Value);
+            }
+
+            if (clampMax.HasValue)
+            {
+                value = Math.Min(value, clampMax.Value);
+            }
 
             return value;
         }
@@ -239,7 +278,10 @@ namespace Assets._Game.Scripts.Entities.Stats
             Priority = priority;
         }
 
-        public override readonly string ToString() => $"StatModifier({Stat}, {Stage}, {Operation}, {Value}, {Priority})";
+        public override readonly string ToString()
+        {
+            return $"StatModifier({Stat}, {Stage}, {Operation}, {Value}, {Priority})";
+        }
 
         public readonly bool CanCombineWith(StatModifier other)
         {
@@ -307,7 +349,11 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         public bool Equals(StatModifierSource other)
         {
-            if (Type != other.Type) return false;
+            if (Type != other.Type)
+            {
+                return false;
+            }
+
             return Equals(Key, other.Key);
         }
 
