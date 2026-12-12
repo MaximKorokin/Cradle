@@ -85,12 +85,17 @@ namespace Assets._Game.Scripts.Items.Commands
                 var from = _itemContainerResolver.ResolveContainer<InventoryModel>(c.FromContainer);
                 var to = _itemContainerResolver.ResolveContainer(c.ToContainer);
                 var item = from.Get(ContainerSlotConverter.ToInventorySlot(c.FromSlot));
+                if (item != null && IsBlockedFromStorage(item.Value, c.ToContainer))
+                {
+                    return false;
+                }
 
                 int moved;
                 if (to is EquipmentModel equipmentModel)
                 {
                     var fromSlot = ContainerSlotConverter.ToInventorySlot(c.FromSlot);
-                    moved = ItemContainerUtils.MoveToEquipmentSlot(from, fromSlot, equipmentModel, null, c.Amount);
+                    moved = ItemContainerUtils.MoveToEquipmentSlot(from, fromSlot, equipmentModel, null, c.Amount,
+                        displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
                     if (moved > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, moved);
                     return moved > 0;
                 }
@@ -115,12 +120,23 @@ namespace Assets._Game.Scripts.Items.Commands
                 {
                     var fromSlot = ContainerSlotConverter.ToInventorySlot(c.FromSlot);
                     var equipmentSlot = ContainerSlotConverter.ToEquipmentSlot(c.ToSlot);
-                    var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventoryModel, fromSlot, equipmentModel, equipmentSlot, c.Amount);
+                    var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventoryModel, fromSlot, equipmentModel, equipmentSlot, c.Amount,
+                        displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
                     if (equipped > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, equipped);
                     return equipped > 0;
                 }
 
-                if (item.Value.HasRestriction(ItemRestrictions.Unstorable)) return false;
+                if (IsBlockedFromStorage(item.Value, c.ToContainer))
+                {
+                    return false;
+                }
+
+                // Swapping a whole stack would move the target item the other way
+                var target = to.Get(c.ToSlot);
+                if (item.Value.Amount == c.Amount && target != null && IsBlockedFromStorage(target.Value, c.FromContainer))
+                {
+                    return false;
+                }
 
                 bool success;
                 int movedAmount = c.Amount;
@@ -151,7 +167,8 @@ namespace Assets._Game.Scripts.Items.Commands
                 var equipmentSlot = ContainerSlotConverter.ToEquipmentSlot(c.EquipmentSlot);
 
                 var item = fromContainer.Get(fromSlot);
-                var equipped = ItemContainerUtils.MoveToEquipmentSlot(fromContainer, fromSlot, equipmentModel, equipmentSlot, null);
+                var equipped = ItemContainerUtils.MoveToEquipmentSlot(fromContainer, fromSlot, equipmentModel, equipmentSlot, null,
+                    displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
                 if (equipped > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.Equipment, item?.Definition, equipped);
                 return equipped > 0;
             }
@@ -168,6 +185,10 @@ namespace Assets._Game.Scripts.Items.Commands
 
                 var item = equipmentModel.Get(equipmentSlot);
                 if (item == null) return false;
+                if (IsBlockedFromStorage(item.Value, c.ToContainer))
+                {
+                    return false;
+                }
 
                 // Move the item to container
                 // Secondary slots are automatically unblocked once the item is removed
@@ -175,6 +196,12 @@ namespace Assets._Game.Scripts.Items.Commands
                 if (unequipped > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemUnequip, c.FromEquipment, c.ToContainer, item?.Definition, unequipped);
                 return unequipped > 0;
             }
+        }
+
+        // Unstorable items may be moved anywhere except into storage
+        private static bool IsBlockedFromStorage(ItemStackSnapshot item, ItemContainerPath destination)
+        {
+            return destination.ContainerId == ItemContainerId.Storage && item.HasRestriction(ItemRestrictions.Unstorable);
         }
 
         private bool HandleAdd(AddItemCommand c)
