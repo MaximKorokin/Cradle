@@ -156,7 +156,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
         }
 
         [Test]
-        [Ignore("Known bug: ParallelStep.Cancel before Start throws NullReferenceException because _done is created in Start")]
         public void ParallelCancel_BeforeStart_DoesNotThrow()
         {
             var parallel = new ParallelStep(Step("a", StepStatus.Running));

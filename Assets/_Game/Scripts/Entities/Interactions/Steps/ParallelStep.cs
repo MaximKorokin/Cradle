@@ -33,9 +33,18 @@
 
         public void Cancel(in InteractionContext context)
         {
+            // Not started yet, so there is nothing to cancel
+            if (_done == null)
+            {
+                return;
+            }
+
             for (int i = 0; i < _steps.Length; i++)
             {
-                if (!_done[i]) _steps[i].Cancel(context);
+                if (!_done[i])
+                {
+                    _steps[i].Cancel(context);
+                }
             }
         }
     }
