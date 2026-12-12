@@ -43,7 +43,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var shop = _context.CreateShop(_potion);
 
-            int removed = shop.RemoveFromSlot(new ShopSlot(0), 25);
+            var removed = shop.RemoveFromSlot(new ShopSlot(0), 25);
 
             Assert.AreEqual(10, removed);
             Assert.AreEqual(10, shop.Get(new ShopSlot(0)).Value.Amount);
@@ -54,7 +54,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var shop = _context.CreateShop(_potion);
 
-            int added = shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
+            var added = shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
 
             Assert.AreEqual(1, added);
             Assert.AreEqual(2, shop.Capacity);
@@ -82,7 +82,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var shop = _context.CreateShop();
 
-            int added = shop.Add(ItemTestContext.CreateSnapshot(_potion, amount));
+            var added = shop.Add(ItemTestContext.CreateSnapshot(_potion, amount));
 
             Assert.AreEqual(0, added);
             Assert.AreEqual(0, shop.Capacity);
@@ -95,7 +95,7 @@ namespace Assets._Game.Tests.EditMode.Items
             shop.Add(ItemTestContext.CreateSnapshot(_sword, 1));
             shop.Add(ItemTestContext.CreateSnapshot(_potion, 3));
 
-            int removed = shop.RemoveFromSlot(new ShopSlot(0), 1);
+            var removed = shop.RemoveFromSlot(new ShopSlot(0), 1);
 
             Assert.AreEqual(1, removed);
             Assert.AreEqual(1, shop.Capacity);
@@ -108,7 +108,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var shop = _context.CreateShop();
             shop.Add(ItemTestContext.CreateSnapshot(_potion, 5));
 
-            int removed = shop.RemoveFromSlot(new ShopSlot(0), 2);
+            var removed = shop.RemoveFromSlot(new ShopSlot(0), 2);
 
             Assert.AreEqual(2, removed);
             Assert.AreEqual(3, shop.Get(new ShopSlot(0)).Value.Amount);
@@ -130,7 +130,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var shop = _context.CreateShop(_potion);
             shop.Add(ItemTestContext.CreateSnapshot(_potion, 4));
 
-            int removed = shop.Remove(ItemKey.From(_potion, null), 6);
+            var removed = shop.Remove(ItemKey.From(_potion, null), 6);
 
             Assert.AreEqual(6, removed);
             Assert.AreEqual(1, shop.Capacity);
@@ -142,7 +142,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var shop = _context.CreateShop();
 
-            int added = shop.AddToSlot(new ShopSlot(2), ItemTestContext.CreateSnapshot(_sword, 1));
+            var added = shop.AddToSlot(new ShopSlot(2), ItemTestContext.CreateSnapshot(_sword, 1));
 
             Assert.AreEqual(1, added);
             Assert.AreEqual(3, shop.Capacity);
@@ -166,7 +166,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var shop = _context.CreateShop();
 
-            int added = shop.AddToSlot(new ShopSlot(-1), ItemTestContext.CreateSnapshot(_potion, 1));
+            var added = shop.AddToSlot(new ShopSlot(-1), ItemTestContext.CreateSnapshot(_potion, 1));
 
             Assert.AreEqual(0, added);
             Assert.AreEqual(0, shop.Capacity);
@@ -194,7 +194,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: CompositeInstanceData.Clone shares child instances with the original")]
         public void AddToSlot_InfiniteShopItemTwice_CopiesDoNotShareEnchantLevel()
         {
             var enchantableSword = _context.CreateItem("Enchantable sword", 1, new EnchantableTrait());

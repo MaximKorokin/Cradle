@@ -22,33 +22,48 @@ namespace Assets._Game.Scripts.Shared.Utils
             int amount)
             where TFromSlot : notnull, IContainerSlot
         {
-            if (amount <= 0) return 0;
+            if (amount <= 0)
+            {
+                return 0;
+            }
 
             var fromSnapshotNullable = from.Get(fromSlot);
-            if (fromSnapshotNullable == null) return 0;
-            var fromSnapshot = fromSnapshotNullable.Value;
-            if (fromSnapshot.Amount <= 0) return 0;
+            if (fromSnapshotNullable == null)
+            {
+                return 0;
+            }
 
-            int take = Math.Min(amount, fromSnapshot.Amount);
+            var fromSnapshot = fromSnapshotNullable.Value;
+            if (fromSnapshot.Amount <= 0)
+            {
+                return 0;
+            }
+
+            var take = Math.Min(amount, fromSnapshot.Amount);
 
             // Phase 1: remove from source
-            int removed = from.RemoveFromSlot(fromSlot, take);
-            if (removed <= 0) return 0;
+            var removed = from.RemoveFromSlot(fromSlot, take);
+            if (removed <= 0)
+            {
+                return 0;
+            }
 
             // Phase 2: add to target
-            int added = to.Add(new(fromSnapshot.Definition, fromSnapshot.InstanceData, removed), AddPolicy.StackThenEmpty);
+            var added = to.Add(new(fromSnapshot.Definition, fromSnapshot.InstanceData, removed), AddPolicy.StackThenEmpty);
 
             // Rollback remainder if target couldn't accept all
-            int remainder = removed - added;
+            var remainder = removed - added;
             if (remainder > 0)
             {
-                int rolledBack = from.AddToSlot(fromSlot, new(fromSnapshot.Definition, fromSnapshot.InstanceData, remainder));
+                var rolledBack = from.AddToSlot(fromSlot, new(fromSnapshot.Definition, fromSnapshot.InstanceData, remainder));
 
                 // If rollback also couldn't fit (shouldn't happen unless capacity changed),
                 // we "lose" items - in production you'd drop to world or keep an overflow buffer.
                 // Here we enforce correctness:
                 if (rolledBack != remainder)
+                {
                     throw new InvalidOperationException($"Rollback failed. Expected {remainder}, rolled back {rolledBack}.");
+                }
             }
 
             return added;
@@ -65,18 +80,31 @@ namespace Assets._Game.Scripts.Shared.Utils
             long toSlot,
             int amount)
         {
-            if (amount <= 0) return 0;
+            if (amount <= 0)
+            {
+                return 0;
+            }
 
             var fromSnapshotNullable = from.Get(fromSlot);
-            if (fromSnapshotNullable == null) return 0;
-            var fromSnapshot = fromSnapshotNullable.Value;
-            if (fromSnapshot.Amount <= 0) return 0;
+            if (fromSnapshotNullable == null)
+            {
+                return 0;
+            }
 
-            int take = Math.Min(amount, fromSnapshot.Amount);
+            var fromSnapshot = fromSnapshotNullable.Value;
+            if (fromSnapshot.Amount <= 0)
+            {
+                return 0;
+            }
+
+            var take = Math.Min(amount, fromSnapshot.Amount);
 
             // Phase 1: remove from source
-            int removed = from.RemoveFromSlot(fromSlot, take);
-            if (removed <= 0) return 0;
+            var removed = from.RemoveFromSlot(fromSlot, take);
+            if (removed <= 0)
+            {
+                return 0;
+            }
 
             // Phase 2: add to target
             int added;
@@ -90,16 +118,18 @@ namespace Assets._Game.Scripts.Shared.Utils
             }
 
             // Rollback remainder if target couldn't accept all
-            int remainder = removed - added;
+            var remainder = removed - added;
             if (remainder > 0)
             {
-                int rolledBack = from.AddToSlot(fromSlot, new(fromSnapshot.Definition, fromSnapshot.InstanceData, remainder));
+                var rolledBack = from.AddToSlot(fromSlot, new(fromSnapshot.Definition, fromSnapshot.InstanceData, remainder));
 
                 // If rollback also couldn't fit (shouldn't happen unless capacity changed),
                 // we "lose" items - in production you'd drop to world or keep an overflow buffer.
                 // Here we enforce correctness:
                 if (rolledBack != remainder)
+                {
                     throw new InvalidOperationException($"Rollback failed. Expected {remainder}, rolled back {rolledBack}.");
+                }
             }
 
             return added;
@@ -122,12 +152,16 @@ namespace Assets._Game.Scripts.Shared.Utils
             long toSlot,
             int amount)
         {
-            int moved = MoveAmount(fromContainer, fromSlot, toContainer, toSlot, amount);
+            var moved = MoveAmount(fromContainer, fromSlot, toContainer, toSlot, amount);
             if (moved == amount)
+            {
                 return true;
+            }
 
             if (moved > 0 && MoveAmount(toContainer, toSlot, fromContainer, fromSlot, moved) != moved)
+            {
                 throw new InvalidOperationException("Rollback failed after a partial stack move.");
+            }
 
             return false;
         }
@@ -143,24 +177,27 @@ namespace Assets._Game.Scripts.Shared.Utils
                 fromSlot < 0 ||
                 toSlot < 0 ||
                 (ReferenceEquals(fromContainer, toContainer) && fromSlot == toSlot))
+            {
                 return false;
+            }
 
             var fromSnapshot = fromContainer.Get(fromSlot);
             var toSnapshot = toContainer.Get(toSlot);
 
             if (fromSnapshot == null && toSnapshot == null)
+            {
                 return false;
+            }
 
-            if (fromSnapshot != null &&
-                toSnapshot != null &&
-                fromSnapshot.Value.Key.Equals(toSnapshot.Value.Key) &&
-                fromSnapshot.Value.Amount <= toSnapshot.Value.Definition.MaxAmount - toSnapshot.Value.Amount)
+            if (fromSnapshot != null && toSnapshot != null && CanMergeInto(fromSnapshot.Value, toSnapshot.Value))
             {
                 return TryMoveAmountWithRollback(fromContainer, fromSlot, toContainer, toSlot, fromSnapshot.Value.Amount);
             }
 
             if (ReferenceEquals(fromContainer, toContainer) && fromContainer is InventoryModel inventoryModel)
+            {
                 return inventoryModel.Swap(InventorySlot.FromInt64(fromSlot), InventorySlot.FromInt64(toSlot));
+            }
 
             if (fromSnapshot == null)
             {
@@ -172,41 +209,64 @@ namespace Assets._Game.Scripts.Shared.Utils
                 return TryMoveAmountWithRollback(fromContainer, fromSlot, toContainer, toSlot, fromSnapshot.Value.Amount);
             }
 
-            int removedFrom = fromContainer.RemoveFromSlot(fromSlot, fromSnapshot.Value.Amount);
+            var removedFrom = fromContainer.RemoveFromSlot(fromSlot, fromSnapshot.Value.Amount);
             if (removedFrom != fromSnapshot.Value.Amount)
             {
                 if (removedFrom > 0)
+                {
                     fromContainer.AddToSlot(fromSlot, new(fromSnapshot.Value.Definition, fromSnapshot.Value.InstanceData, removedFrom));
+                }
+
                 return false;
             }
 
-            int removedTo = toContainer.RemoveFromSlot(toSlot, toSnapshot.Value.Amount);
+            var removedTo = toContainer.RemoveFromSlot(toSlot, toSnapshot.Value.Amount);
             if (removedTo != toSnapshot.Value.Amount)
             {
                 // We got here because we successfully removed from the first container so returning all
                 fromContainer.AddToSlot(fromSlot, fromSnapshot.Value);
                 if (removedTo > 0)
+                {
                     toContainer.AddToSlot(toSlot, new(toSnapshot.Value.Definition, toSnapshot.Value.InstanceData, removedTo));
+                }
+
                 return false;
             }
 
-            int addedTo = toContainer.AddToSlot(toSlot, fromSnapshot.Value);
-            int addedFrom = fromContainer.AddToSlot(fromSlot, toSnapshot.Value);
+            var addedTo = toContainer.AddToSlot(toSlot, fromSnapshot.Value);
+            var addedFrom = fromContainer.AddToSlot(fromSlot, toSnapshot.Value);
             if (addedTo == fromSnapshot.Value.Amount && addedFrom == toSnapshot.Value.Amount)
+            {
                 return true;
+            }
 
             if (addedTo > 0)
+            {
                 toContainer.RemoveFromSlot(toSlot, addedTo);
+            }
+
             if (addedFrom > 0)
+            {
                 fromContainer.RemoveFromSlot(fromSlot, addedFrom);
+            }
+
             fromContainer.AddToSlot(fromSlot, fromSnapshot.Value);
             toContainer.AddToSlot(toSlot, toSnapshot.Value);
             return false;
         }
 
+        public static bool CanMergeInto(ItemStackSnapshot from, ItemStackSnapshot to)
+        {
+            return from.Key.Equals(to.Key) && from.Amount <= to.Definition.MaxAmount - to.Amount;
+        }
+
         public static bool Has(this IItemContainer container, ItemKey key, int amount)
         {
-            if (amount <= 0) return true;
+            if (amount <= 0)
+            {
+                return true;
+            }
+
             return container.Count(key) >= amount;
         }
 
@@ -215,35 +275,46 @@ namespace Assets._Game.Scripts.Shared.Utils
             InventorySlot fromSlot,
             EquipmentModel equipmentModel,
             EquipmentSlotKey? requestedEquipmentSlot,
-            int? amount)
+            int? amount,
+            Func<ItemStackSnapshot, bool> canReturnToSource = null)
         {
             var sourceItem = fromContainer.Get(fromSlot);
             if (sourceItem == null || !sourceItem.Value.IsEquippable())
+            {
                 return 0;
+            }
 
-            int transferAmount = Math.Min(amount ?? sourceItem.Value.Amount, sourceItem.Value.Amount);
+            var transferAmount = Math.Min(amount ?? sourceItem.Value.Amount, sourceItem.Value.Amount);
             if (transferAmount <= 0)
+            {
                 return 0;
+            }
 
             var transferItem = new ItemStackSnapshot(sourceItem.Value.Definition, sourceItem.Value.InstanceData, transferAmount);
             var equipmentSlot = requestedEquipmentSlot ?? default;
             if (!requestedEquipmentSlot.HasValue)
             {
-                int addableAmount = equipmentModel.PreviewAdd(transferItem);
+                var addableAmount = equipmentModel.PreviewAdd(transferItem);
                 if (addableAmount > 0)
+                {
                     return MoveAmount(fromContainer, fromSlot, equipmentModel, addableAmount);
+                }
 
                 equipmentSlot = equipmentModel.Slots.FirstOrDefault(slot => slot.SlotType == transferItem.GetEquipmentSlotType());
             }
 
             if (equipmentSlot.SlotType == EquipmentSlotType.None || !equipmentModel.IsValidSlot(equipmentSlot))
+            {
                 return 0;
+            }
 
-            int addableToSlot = equipmentModel.PreviewAddToSlot(equipmentSlot, transferItem);
+            var addableToSlot = equipmentModel.PreviewAddToSlot(equipmentSlot, transferItem);
             if (addableToSlot > 0)
+            {
                 return MoveAmount(fromContainer, fromSlot.ToInt64(), equipmentModel, equipmentSlot.ToInt64(), addableToSlot);
+            }
 
-            return TryEquipWithSwap(fromContainer, fromSlot, equipmentSlot, equipmentModel, transferItem)
+            return TryEquipWithSwap(fromContainer, fromSlot, equipmentSlot, equipmentModel, transferItem, false, canReturnToSource)
                 ? transferAmount
                 : 0;
         }
@@ -254,18 +325,23 @@ namespace Assets._Game.Scripts.Shared.Utils
             EquipmentSlotKey equipmentSlot,
             EquipmentModel equipmentModel,
             ItemStackSnapshot fromItem,
-            bool removeOnlyDirectConflicts = false)
+            bool removeOnlyDirectConflicts = false,
+            Func<ItemStackSnapshot, bool> canReturnToSource = null)
         {
             if (fromItem.GetEquipmentSlotType() != equipmentSlot.SlotType)
+            {
                 return false;
+            }
 
             // Fast-path: try to equip directly if the rules allow it (no swap needed)
             if (equipmentModel.PreviewAddToSlot(equipmentSlot, fromItem) == fromItem.Amount)
             {
                 if (fromContainer.RemoveFromSlot(fromSlot, fromItem.Amount) == 0)
+                {
                     return false;
+                }
 
-                int equipped = equipmentModel.AddToSlot(equipmentSlot, fromItem);
+                var equipped = equipmentModel.AddToSlot(equipmentSlot, fromItem);
                 if (equipped == 0)
                 {
                     fromContainer.AddToSlot(fromSlot, fromItem);
@@ -283,27 +359,48 @@ namespace Assets._Game.Scripts.Shared.Utils
                 {
                     var slot = pendingSlots.Dequeue();
                     var item = equipmentModel.Get(slot);
-                    if (item == null) continue;
+                    if (item == null)
+                    {
+                        continue;
+                    }
 
                     foreach (var conflictSlot in equipmentModel.GetConflictingSlots(slot, item.Value))
+                    {
                         if (conflictSlots.Add(conflictSlot))
+                        {
                             pendingSlots.Enqueue(conflictSlot);
+                        }
+                    }
                 }
             }
 
             var conflictingItems = new List<(EquipmentSlotKey slot, ItemStackSnapshot item)>();
             foreach (var slot in equipmentModel.Slots)
             {
-                if (!conflictSlots.Contains(slot)) continue;
+                if (!conflictSlots.Contains(slot))
+                {
+                    continue;
+                }
+
                 var item = equipmentModel.Get(slot);
                 if (item != null)
+                {
                     conflictingItems.Add((slot, item.Value));
+                }
             }
 
             if (conflictingItems.Count == 0)
+            {
                 return false;
+            }
 
-            EquipmentSlotKey? sourceSlotItem = conflictingItems
+            // Displaced items go back to the source container, which may not accept some of them
+            if (canReturnToSource != null && conflictingItems.Any(x => !canReturnToSource(x.item)))
+            {
+                return false;
+            }
+
+            var sourceSlotItem = conflictingItems
                 .Where(x => x.slot.Equals(equipmentSlot))
                 .Select(x => (EquipmentSlotKey?)x.slot)
                 .FirstOrDefault();
@@ -314,12 +411,16 @@ namespace Assets._Game.Scripts.Shared.Utils
             sourceSlotItem ??= conflictingItems[0].slot;
 
             var sourceItem = fromContainer.Get(fromSlot);
-            int additionalEmptySlots = sourceItem != null && sourceItem.Value.Amount == fromItem.Amount ? 1 : 0;
+            var additionalEmptySlots = sourceItem != null && sourceItem.Value.Amount == fromItem.Amount ? 1 : 0;
             if (!CanStoreAllItems(fromContainer, conflictingItems, additionalEmptySlots))
+            {
                 return false;
+            }
 
             if (!RemoveEquipment(equipmentModel, conflictingItems, out var removedItems))
+            {
                 return false;
+            }
 
             if (equipmentModel.PreviewAddToSlot(equipmentSlot, fromItem) != fromItem.Amount)
             {
@@ -335,7 +436,7 @@ namespace Assets._Game.Scripts.Shared.Utils
             }
 
             // Equip new item
-            int equippedNew = equipmentModel.AddToSlot(equipmentSlot, fromItem);
+            var equippedNew = equipmentModel.AddToSlot(equipmentSlot, fromItem);
             if (equippedNew == 0)
             {
                 fromContainer.AddToSlot(fromSlot, fromItem);
@@ -346,13 +447,13 @@ namespace Assets._Game.Scripts.Shared.Utils
             // Store displaced items back to source container
             foreach (var (slot, item) in conflictingItems.OrderBy(x => x.slot.Equals(sourceSlotItem.Value) ? 0 : 1))
             {
-                int stored = slot.Equals(sourceSlotItem.Value)
+                var stored = slot.Equals(sourceSlotItem.Value)
                     ? fromContainer.AddToSlot(fromSlot, item)
                     : fromContainer.Add(item, AddPolicy.StackThenEmpty);
-                int remainder = item.Amount - stored;
+                var remainder = item.Amount - stored;
                 if (remainder > 0)
                 {
-                    int storedElsewhere = fromContainer.Add(
+                    var storedElsewhere = fromContainer.Add(
                         new(item.Definition, item.InstanceData, remainder),
                         AddPolicy.StackThenEmpty);
                     if (storedElsewhere != remainder)
@@ -372,13 +473,15 @@ namespace Assets._Game.Scripts.Shared.Utils
             int additionalEmptySlots = 0)
         {
             // Conservative check: ensure there are enough empty slots for all items
-            int emptySlots = 0;
+            var emptySlots = 0;
             if (container is InventoryModel inventoryModel)
             {
                 foreach (var (_, snapshot) in inventoryModel.Enumerate())
                 {
                     if (snapshot == null)
+                    {
                         emptySlots++;
+                    }
                 }
 
                 // We need at least as many empty slots as items to store
@@ -390,7 +493,9 @@ namespace Assets._Game.Scripts.Shared.Utils
             foreach (var (_, item) in items)
             {
                 if (container.PreviewAdd(item, AddPolicy.StackThenEmpty) < item.Amount)
+                {
                     return false;
+                }
             }
 
             return true;
@@ -405,14 +510,18 @@ namespace Assets._Game.Scripts.Shared.Utils
 
             foreach (var (slot, item) in items)
             {
-                int removed = equipmentModel.RemoveFromSlot(slot, item.Amount);
+                var removed = equipmentModel.RemoveFromSlot(slot, item.Amount);
                 if (removed != item.Amount)
                 {
                     if (removed > 0)
+                    {
                         equipmentModel.AddToSlot(slot, new(item.Definition, item.InstanceData, removed));
+                    }
+
                     RollbackRemoveEquipment(equipmentModel, removedItems);
                     return false;
                 }
+
                 removedItems.Add((slot, item));
             }
 

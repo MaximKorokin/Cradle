@@ -36,7 +36,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityCreated(Entity entity)
         {
-            if (!EntityQuery.Match(entity)) return;
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
 
             entity.SubscribeOnce<EntityViewBoundEvent>(e =>
             {
@@ -52,24 +55,33 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void OnLootDropRequested(LootDropRequest e)
         {
             var entries = e.LootTable.LootEntries;
-            if (entries == null) return;
+            if (entries == null)
+            {
+                return;
+            }
 
             for (int i = 0; i < entries.Count; i++)
             {
                 var entry = entries[i];
 
                 if (entry.ItemDefinition == null)
+                {
                     continue;
+                }
 
                 if (Random.value > entry.Chance)
+                {
                     continue;
+                }
 
-                int amount = Random.Range(entry.MinAmount, entry.MaxAmount + 1);
+                var amount = Random.Range(entry.MinAmount, entry.MaxAmount + 1);
                 if (amount <= 0)
+                {
                     continue;
+                }
 
                 var spawnPosition = e.Position + Random.insideUnitCircle * _lootConfig.SpawnRadius;
-                CreateLoot(e.Source, spawnPosition, entry.ItemDefinition, amount);
+                CreateLoot(e.Source, spawnPosition, entry.ItemDefinition, amount, null);
             }
         }
 
@@ -77,11 +89,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             if (e.ItemDefinition != null && e.Amount > 0)
             {
-                CreateLoot(e.Source, e.Position, e.ItemDefinition, e.Amount);
+                CreateLoot(e.Source, e.Position, e.ItemDefinition, e.Amount, e.InstanceData);
             }
         }
 
-        private void CreateLoot(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount)
+        private void CreateLoot(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData)
         {
             var locationId = source.GetModule<LocationModule>().CurrentLocationId;
 
@@ -90,7 +102,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 locationId,
                 position,
                 new IEntityPreInitializer[] {
-                    new LootItemEntityPreInitializer(itemDefinition, amount),
+                    new LootItemEntityPreInitializer(itemDefinition, amount, instanceData),
                     new OriginEntityPreInitializer(source.Id, OriginType.Entity)
                 }));
         }
@@ -116,13 +128,15 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public Vector2 Position { get; }
         public ItemDefinition ItemDefinition { get; }
         public int Amount { get; }
+        public IItemInstanceData InstanceData { get; }
 
-        public LootItemDropRequest(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount)
+        public LootItemDropRequest(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData = null)
         {
             Source = source;
             Position = position;
             ItemDefinition = itemDefinition;
             Amount = amount;
+            InstanceData = instanceData;
         }
     }
 }

@@ -8,28 +8,43 @@ namespace Assets._Game.Scripts.Items.Inventory
     {
         private readonly ItemStack[] _slots;
         private readonly ItemStackFactory _itemStackFactory;
-        public int Capacity => _slots.Length;
-
         private readonly Dictionary<int, Action<ItemStack>> _instanceDataSubscriptions = new();
 
         public event Action<InventoryChange> InventoryChanged;
         public event Action<InventorySlot> SlotChanged;
         public event Action Changed;
 
+        public int Capacity => _slots.Length;
+
         public InventoryModel(int capacity, ItemStackFactory itemStackFactory)
         {
-            if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity));
+            if (capacity <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(capacity));
+            }
+
             _slots = new ItemStack[capacity];
             _itemStackFactory = itemStackFactory;
         }
 
-        public bool IsValidSlot(InventorySlot slot) => slot.Index >= 0 && slot.Index < _slots.Length;
+        public bool IsValidSlot(InventorySlot slot)
+        {
+            return slot.Index >= 0 && slot.Index < _slots.Length;
+        }
 
         public ItemStackSnapshot? Get(InventorySlot slot)
         {
-            if (!IsValidSlot(slot)) return null;
+            if (!IsValidSlot(slot))
+            {
+                return null;
+            }
+
             var s = _slots[slot.Index];
-            if (s is null) return null;
+            if (s is null)
+            {
+                return null;
+            }
+
             return s.Snapshot;
         }
 
@@ -49,44 +64,86 @@ namespace Assets._Game.Scripts.Items.Inventory
 
         public void SortBy(Func<ItemStackSnapshot, object> keySelector)
         {
-            if (keySelector == null) throw new ArgumentNullException(nameof(keySelector));
+            if (keySelector == null)
+            {
+                throw new ArgumentNullException(nameof(keySelector));
+            }
 
             var sortedStacks = _slots
                 .Where(stack => stack != null)
                 .OrderBy(stack => keySelector(stack.Snapshot))
                 .ToArray();
 
-            if (sortedStacks.SequenceEqual(_slots)) return;
+            // sortedStacks skips empty slots, so pad it to the slot count before comparing with _slots
+            var sortedSlots = new ItemStack[_slots.Length];
+            Array.Copy(sortedStacks, sortedSlots, sortedStacks.Length);
+            if (sortedSlots.SequenceEqual(_slots))
+            {
+                return;
+            }
+
+            var previousSlots = (ItemStack[])_slots.Clone();
 
             for (int i = 0; i < _slots.Length; i++)
+            {
                 UnsubscribeSlot(i);
+            }
 
-            Array.Clear(_slots, 0, _slots.Length);
-            Array.Copy(sortedStacks, _slots, sortedStacks.Length);
+            Array.Copy(sortedSlots, _slots, _slots.Length);
 
             for (int i = 0; i < _slots.Length; i++)
+            {
                 SubscribeSlot(i);
+            }
+
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (ReferenceEquals(previousSlots[i], _slots[i]))
+                {
+                    continue;
+                }
+
+                var kind = previousSlots[i] == null
+                    ? InventoryChangeKind.Added
+                    : _slots[i] == null ? InventoryChangeKind.Removed : InventoryChangeKind.Replaced;
+                var item = kind == InventoryChangeKind.Removed ? previousSlots[i].Snapshot : _slots[i].Snapshot;
+                var slot = new InventorySlot(i);
+                InventoryChanged?.Invoke(new(slot, kind, item));
+                SlotChanged?.Invoke(slot);
+            }
 
             Changed?.Invoke();
         }
 
         public int Count(ItemKey key)
         {
-            int total = 0;
+            var total = 0;
             foreach (var (_, snapshot) in Enumerate())
+            {
                 if (snapshot != null && snapshot.Value.Key.Equals(key))
+                {
                     total += snapshot.Value.Amount;
+                }
+            }
+
             return total;
         }
 
         public int Add(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            {
+                return 0;
+            }
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
-            int remaining = snapshot.Amount;
-            int added = 0;
+            var remaining = snapshot.Amount;
+            var added = 0;
 
             if (policy is AddPolicy.StackThenEmpty or AddPolicy.StackOnly)
             {
@@ -94,9 +151,17 @@ namespace Assets._Game.Scripts.Items.Inventory
                 for (int i = 0; i < _slots.Length && remaining > 0; i++)
                 {
                     var s = _slots[i];
-                    if (s is null) continue;
-                    if (!s.CanStackWith(key)) continue;
-                    int a = s.AddUpTo(remaining);
+                    if (s is null)
+                    {
+                        continue;
+                    }
+
+                    if (!s.CanStackWith(key))
+                    {
+                        continue;
+                    }
+
+                    var a = s.AddUpTo(remaining);
                     if (a > 0)
                     {
                         remaining -= a;
@@ -109,15 +174,22 @@ namespace Assets._Game.Scripts.Items.Inventory
                 }
             }
 
-            if (policy is AddPolicy.StackOnly) return added;
+            if (policy is AddPolicy.StackOnly)
+            {
+                return added;
+            }
+
             if (policy is AddPolicy.EmptyOnly or AddPolicy.StackThenEmpty)
             {
                 // place new stacks into empty slots (can require multiple slots)
                 for (int i = 0; i < _slots.Length && remaining > 0; i++)
                 {
-                    if (_slots[i] is not null) continue;
+                    if (_slots[i] is not null)
+                    {
+                        continue;
+                    }
 
-                    int put = Math.Min(snapshot.Definition.MaxAmount, remaining);
+                    var put = Math.Min(snapshot.Definition.MaxAmount, remaining);
                     UnsubscribeSlot(i);
                     _slots[i] = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
                     SubscribeSlot(i);
@@ -135,16 +207,27 @@ namespace Assets._Game.Scripts.Items.Inventory
 
         public int AddToSlot(InventorySlot slot, ItemStackSnapshot snapshot)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (!IsValidSlot(slot)) return 0;
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (!IsValidSlot(slot))
+            {
+                return 0;
+            }
+
+            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            {
+                return 0;
+            }
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
             var s = _slots[slot.Index];
 
             if (s is null)
             {
-                int put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
+                var put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
                 UnsubscribeSlot(slot.Index);
                 _slots[slot.Index] = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
                 SubscribeSlot(slot.Index);
@@ -154,14 +237,19 @@ namespace Assets._Game.Scripts.Items.Inventory
                 return put;
             }
 
-            if (!s.CanStackWith(key)) return 0;
-            int added = s.AddUpTo(snapshot.Amount);
+            if (!s.CanStackWith(key))
+            {
+                return 0;
+            }
+
+            var added = s.AddUpTo(snapshot.Amount);
             if (added > 0)
             {
                 InventoryChanged?.Invoke(new(slot, InventoryChangeKind.Updated, s.Snapshot));
                 SlotChanged?.Invoke(slot);
                 Changed?.Invoke();
             }
+
             return added;
         }
 
@@ -172,19 +260,29 @@ namespace Assets._Game.Scripts.Items.Inventory
 
         public int Remove(ItemKey key, int amount)
         {
-            if (amount <= 0) return 0;
+            if (amount <= 0)
+            {
+                return 0;
+            }
 
-            int remaining = amount;
-            int removed = 0;
+            var remaining = amount;
+            var removed = 0;
 
             // Remove from any stacks that match the key
             for (int i = 0; i < _slots.Length && remaining > 0; i++)
             {
                 var s = _slots[i];
-                if (s is null) continue;
-                if (!s.Key.Equals(key)) continue;
+                if (s is null)
+                {
+                    continue;
+                }
 
-                int r = s.RemoveUpTo(remaining);
+                if (!s.Key.Equals(key))
+                {
+                    continue;
+                }
+
+                var r = s.RemoveUpTo(remaining);
                 if (r > 0)
                 {
                     remaining -= r;
@@ -201,6 +299,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                     {
                         InventoryChanged?.Invoke(new(slot, InventoryChangeKind.Updated, s.Snapshot));
                     }
+
                     SlotChanged?.Invoke(slot);
                     Changed?.Invoke();
                 }
@@ -211,13 +310,23 @@ namespace Assets._Game.Scripts.Items.Inventory
 
         public int RemoveFromSlot(InventorySlot slot, int amount)
         {
-            if (!IsValidSlot(slot)) return 0;
-            if (amount <= 0) return 0;
+            if (!IsValidSlot(slot))
+            {
+                return 0;
+            }
+
+            if (amount <= 0)
+            {
+                return 0;
+            }
 
             var s = _slots[slot.Index];
-            if (s is null) return 0;
+            if (s is null)
+            {
+                return 0;
+            }
 
-            int removed = s.RemoveUpTo(amount);
+            var removed = s.RemoveUpTo(amount);
             if (removed > 0)
             {
                 if (s.Amount == 0)
@@ -230,6 +339,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 {
                     InventoryChanged?.Invoke(new(slot, InventoryChangeKind.Updated, s.Snapshot));
                 }
+
                 SlotChanged?.Invoke(slot);
                 Changed?.Invoke();
             }
@@ -244,41 +354,71 @@ namespace Assets._Game.Scripts.Items.Inventory
 
         public int PreviewAdd(ItemStackSnapshot snapshot, AddPolicy policy = AddPolicy.StackThenEmpty)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            {
+                return 0;
+            }
 
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
-            int remaining = snapshot.Amount;
-            int canAdd = 0;
+            var remaining = snapshot.Amount;
+            var canAdd = 0;
 
             if (policy is AddPolicy.StackThenEmpty or AddPolicy.StackOnly)
             {
                 foreach (var s in _slots)
                 {
-                    if (remaining <= 0) break;
-                    if (s is null) continue;
-                    if (!s.CanStackWith(key)) continue;
+                    if (remaining <= 0)
+                    {
+                        break;
+                    }
 
-                    int space = s.Definition.MaxAmount - s.Amount;
-                    if (space <= 0) continue;
+                    if (s is null)
+                    {
+                        continue;
+                    }
 
-                    int take = Math.Min(space, remaining);
+                    if (!s.CanStackWith(key))
+                    {
+                        continue;
+                    }
+
+                    var space = s.Definition.MaxAmount - s.Amount;
+                    if (space <= 0)
+                    {
+                        continue;
+                    }
+
+                    var take = Math.Min(space, remaining);
                     remaining -= take;
                     canAdd += take;
                 }
             }
 
             if (policy is AddPolicy.StackOnly)
+            {
                 return canAdd;
+            }
 
             if (policy is AddPolicy.EmptyOnly or AddPolicy.StackThenEmpty)
             {
                 foreach (var s in _slots)
                 {
-                    if (remaining <= 0) break;
-                    if (s is not null) continue;
+                    if (remaining <= 0)
+                    {
+                        break;
+                    }
 
-                    int take = Math.Min(snapshot.Definition.MaxAmount, remaining);
+                    if (s is not null)
+                    {
+                        continue;
+                    }
+
+                    var take = Math.Min(snapshot.Definition.MaxAmount, remaining);
                     remaining -= take;
                     canAdd += take;
                 }
@@ -289,22 +429,37 @@ namespace Assets._Game.Scripts.Items.Inventory
 
         public int PreviewAddToSlot(InventorySlot slot, ItemStackSnapshot snapshot)
         {
-            if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
-            if (snapshot.Amount <= 0) return 0;
-            if (!IsValidSlot(slot)) return 0;
+            if (snapshot.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot.Definition));
+            }
+
+            if (snapshot.Amount <= 0 || snapshot.Definition.MaxAmount <= 0)
+            {
+                return 0;
+            }
+
+            if (!IsValidSlot(slot))
+            {
+                return 0;
+            }
 
             var existing = _slots[slot.Index];
 
             // Empty slot, can put a new stack
             if (existing is null)
+            {
                 return Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
+            }
 
             // Slot is taken, checking that can stack
             var key = ItemKey.From(snapshot.Definition, snapshot.InstanceData);
             if (!existing.CanStackWith(key))
+            {
                 return 0;
+            }
 
-            int space = Math.Max(0, existing.Definition.MaxAmount - existing.Amount);
+            var space = Math.Max(0, existing.Definition.MaxAmount - existing.Amount);
             return Math.Min(space, snapshot.Amount);
         }
 
@@ -317,7 +472,11 @@ namespace Assets._Game.Scripts.Items.Inventory
         // Utility: swap stacks (UI drag-drop inside inventory)
         public bool Swap(InventorySlot a, InventorySlot b)
         {
-            if (!IsValidSlot(a) || !IsValidSlot(b) || a.Index == b.Index) return false;
+            if (!IsValidSlot(a) || !IsValidSlot(b) || a.Index == b.Index)
+            {
+                return false;
+            }
+
             // Unsubscribe old handlers, swap, then resubscribe so handlers report correct slot
             UnsubscribeSlot(a.Index);
             UnsubscribeSlot(b.Index);
@@ -335,7 +494,10 @@ namespace Assets._Game.Scripts.Items.Inventory
         private void SubscribeSlot(int index)
         {
             var slot = _slots[index];
-            if (slot is null) return;
+            if (slot is null)
+            {
+                return;
+            }
 
             UnsubscribeSlot(index);
 
@@ -346,6 +508,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 SlotChanged?.Invoke(slot);
                 Changed?.Invoke();
             }
+
             slot.InstanceDataChanged += Handler;
             _instanceDataSubscriptions[index] = Handler;
         }
@@ -356,7 +519,10 @@ namespace Assets._Game.Scripts.Items.Inventory
             {
                 var s = _slots[index];
                 if (s != null)
+                {
                     s.InstanceDataChanged -= handler;
+                }
+
                 _instanceDataSubscriptions.Remove(index);
             }
         }

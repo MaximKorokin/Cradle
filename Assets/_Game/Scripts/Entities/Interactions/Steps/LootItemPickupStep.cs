@@ -18,17 +18,28 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
             _itemInstanceDataFactory = itemInstanceDataFactory;
         }
 
-        public void Start(in InteractionContext context) => _done = false;
+        public void Start(in InteractionContext context)
+        {
+            _done = false;
+        }
 
-        public void Cancel(in InteractionContext context) => _done = true;
+        public void Cancel(in InteractionContext context)
+        {
+            _done = true;
+        }
 
         public StepStatus Tick(in InteractionContext context, float delta)
         {
-            if (_done) return StepStatus.Completed;
+            if (_done)
+            {
+                return StepStatus.Completed;
+            }
 
             var lootItemModule = context.Target.GetModule<LootItemModule>();
             var inventory = context.Source.GetModule<InventoryModule>().Inventory;
-            var item = _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.Amount);
+            var item = lootItemModule.InstanceData != null
+                ? _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.InstanceData, lootItemModule.Amount)
+                : _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.Amount);
             var added = inventory.Add(item.Snapshot);
 
             if (added <= 0)

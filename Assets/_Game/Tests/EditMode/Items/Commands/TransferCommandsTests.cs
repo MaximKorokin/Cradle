@@ -133,7 +133,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: TransferToContainerSlotCommand rejects every Unstorable item move except equipping, so such items cannot be rearranged inside the inventory")]
         public void TransferToSlot_UnstorableItemInsideInventory_MovesItem()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_questItem, 1));
@@ -142,6 +141,45 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             Assert.IsTrue(result);
             Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(2)));
+        }
+
+        [Test]
+        public void TransferToSlot_StorageStackOntoUnstorableItem_DoesNotSwap()
+        {
+            _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_questItem, 1));
+            _context.Storage.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 2));
+
+            var result = _context.Handler.Handle(new TransferToContainerSlotCommand(_context.StoragePath, 0, _context.InventoryPath, 0, 2));
+
+            Assert.IsFalse(result);
+            Assert.AreEqual(_questItem, _context.Inventory.Get(new InventorySlot(0)).Value.Definition);
+            Assert.AreEqual(_potion, _context.Storage.Get(new InventorySlot(0)).Value.Definition);
+        }
+
+        [Test]
+        public void TransferToSlot_UnstorableStackFromStorageOntoSameStack_MergesStacks()
+        {
+            var shard = _context.Items.CreateItem("Quest Shard", 10, ItemTestContext.CreateRestrictionTrait(ItemRestrictions.Unstorable));
+            _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(shard, 3));
+            _context.Storage.AddToSlot(new InventorySlot(0), _context.CreateStack(shard, 2));
+
+            var result = _context.Handler.Handle(new TransferToContainerSlotCommand(_context.StoragePath, 0, _context.InventoryPath, 0, 2));
+
+            Assert.IsTrue(result);
+            Assert.AreEqual(5, _context.Inventory.Get(new InventorySlot(0)).Value.Amount);
+            Assert.IsNull(_context.Storage.Get(new InventorySlot(0)));
+        }
+
+        [Test]
+        public void Unequip_UnstorableItemToStorage_KeepsItEquipped()
+        {
+            _context.Equipment.AddToSlot(ItemCommandTestContext.HelmetSlot, _context.CreateStack(_cursedHelmet, 1));
+
+            var result = _context.Handler.Handle(new UnequipToContainerCommand(
+                _context.StoragePath, _context.EquipmentPath, ItemCommandTestContext.HelmetSlot.ToInt64()));
+
+            Assert.IsFalse(result);
+            Assert.IsNotNull(_context.Equipment.Get(ItemCommandTestContext.HelmetSlot));
         }
 
         [Test]
@@ -158,7 +196,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: TransferToContainerSlotCommand rejects every Unstorable item move except equipping, so an equipped Unstorable item cannot be dragged back to the inventory")]
         public void TransferToSlot_EquippedUnstorableItemToInventory_Unequips()
         {
             _context.Equipment.AddToSlot(ItemCommandTestContext.HelmetSlot, _context.CreateStack(_cursedHelmet, 1));
@@ -183,7 +220,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: TransferToContainerCommand does not check Unstorable, so it moves such items into storage (the command is not used by the UI yet)")]
         public void Transfer_UnstorableItemToStorage_ReturnsFalseAndKeepsItem()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_questItem, 1));
@@ -204,6 +240,36 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Assert.IsTrue(result);
             Assert.AreEqual(2, _context.Inventory.Get(new InventorySlot(0)).Value.Amount);
             Assert.AreEqual(3, _context.Storage.Get(new InventorySlot(0)).Value.Amount);
+        }
+
+        [Test]
+        public void Equip_FromStorageOverUnstorableItem_KeepsBothInPlace()
+        {
+            var cap = _context.Items.CreateEquipment("Cap", EquipmentSlotType.Helmet);
+            _context.Equipment.AddToSlot(ItemCommandTestContext.HelmetSlot, _context.CreateStack(_cursedHelmet, 1));
+            _context.Storage.AddToSlot(new InventorySlot(0), _context.CreateStack(cap, 1));
+
+            var result = _context.Handler.Handle(new EquipFromContainerCommand(
+                _context.StoragePath, 0, _context.EquipmentPath, ItemCommandTestContext.HelmetSlot.ToInt64()));
+
+            // The swap would put the unstorable helmet into storage
+            Assert.IsFalse(result);
+            Assert.AreEqual(_cursedHelmet, _context.Equipment.Get(ItemCommandTestContext.HelmetSlot).Value.Definition);
+            Assert.AreEqual(cap, _context.Storage.Get(new InventorySlot(0)).Value.Definition);
+        }
+
+        [Test]
+        public void Transfer_FromStorageIntoEquipmentOverUnstorableItem_KeepsBothInPlace()
+        {
+            var cap = _context.Items.CreateEquipment("Cap", EquipmentSlotType.Helmet);
+            _context.Equipment.AddToSlot(ItemCommandTestContext.HelmetSlot, _context.CreateStack(_cursedHelmet, 1));
+            _context.Storage.AddToSlot(new InventorySlot(0), _context.CreateStack(cap, 1));
+
+            var result = _context.Handler.Handle(new TransferToContainerCommand(_context.StoragePath, 0, _context.EquipmentPath, 1));
+
+            Assert.IsFalse(result);
+            Assert.AreEqual(_cursedHelmet, _context.Equipment.Get(ItemCommandTestContext.HelmetSlot).Value.Definition);
+            Assert.AreEqual(cap, _context.Storage.Get(new InventorySlot(0)).Value.Definition);
         }
 
         [Test]

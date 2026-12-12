@@ -25,9 +25,9 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [SetUp]
         public void SetUp()
         {
-            _context = new ItemCommandTestContext(inventoryCapacity: 2);
-            _potion = _context.Items.CreateItem("Potion", 10, CreateUsableTrait(consumable: true, cooldown: 10f));
-            _scroll = _context.Items.CreateItem("Scroll", 10, CreateUsableTrait(consumable: false, cooldown: 0f));
+            _context = new ItemCommandTestContext(2);
+            _potion = _context.Items.CreateItem("Potion", 10, CreateUsableTrait(true, 10f));
+            _scroll = _context.Items.CreateItem("Scroll", 10, CreateUsableTrait(false, 0f));
             _sword = _context.Items.CreateItem("Sword", 1);
             _soulGem = _context.Items.CreateItem(
                 "Soul Gem",
@@ -63,10 +63,11 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             Assert.IsTrue(result);
             Assert.AreEqual(10, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
+            Assert.AreEqual(1, _analytics.Count);
+            Assert.AreEqual(10f, _analytics[0].Value);
         }
 
         [Test]
-        [Ignore("Known bug: AddItemCommand ignores how much was added, so adding to a full inventory reports success and logs the full amount in analytics")]
         public void Add_FullInventory_ReportsFailure()
         {
             FillInventory();
@@ -143,6 +144,31 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
+        public void Drop_EnchantedItem_KeepsInstanceData()
+        {
+            _context.Inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_sword, 1, new EnchantInstanceData(3)));
+
+            _context.Handler.Handle(new DropItemCommand(_context.InventoryPath, 0, 1));
+
+            Assert.IsTrue(_drops[0].InstanceData.TryGet<EnchantInstanceData>(out var enchant));
+            Assert.AreEqual(3, enchant.Level);
+        }
+
+        [Test]
+        public void Drop_PartOfEnchantedStack_LootKeepsOwnInstanceData()
+        {
+            var arrow = _context.Items.CreateItem("Arrow", 10);
+            _context.Inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(arrow, 5, new EnchantInstanceData(3)));
+
+            _context.Handler.Handle(new DropItemCommand(_context.InventoryPath, 0, 2));
+            _context.Inventory.Get(new InventorySlot(0)).Value.InstanceData.TryGet<EnchantInstanceData>(out var remaining);
+            remaining.Level = 5;
+
+            Assert.IsTrue(_drops[0].InstanceData.TryGet<EnchantInstanceData>(out var dropped));
+            Assert.AreEqual(3, dropped.Level);
+        }
+
+        [Test]
         public void Drop_MoreThanStack_DropsWholeStack()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_scroll, 3));
@@ -201,7 +227,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
                 "Bomb",
                 5,
                 ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Utility),
-                CreateUsableTrait(consumable: true, cooldown: 0f));
+                CreateUsableTrait(true, 0f));
             _context.Equipment.AddToSlot(ItemCommandTestContext.UtilitySlot, _context.CreateStack(bomb, 3));
 
             var result = _context.Handler.Handle(new UseItemCommand(_context.EquipmentPath, ItemCommandTestContext.UtilitySlot.ToInt64(), false));
