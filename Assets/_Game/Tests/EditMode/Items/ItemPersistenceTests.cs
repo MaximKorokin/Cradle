@@ -100,7 +100,7 @@ namespace Assets._Game.Tests.EditMode.Items
                     new InventorySlotSave { Slot = 1, Stack = _context.ItemStackFactory.Save(ItemTestContext.CreateSnapshot(_potion, 2)) },
                 },
             };
-            LogAssert.Expect(LogType.Error, new Regex("deleted-item"));
+            LogAssert.Expect(LogType.Error, new Regex("Skipping saved item deleted-item"));
 
             var restored = _inventoryModelFactory.Apply(_inventoryModelFactory.Create(2), save);
 
@@ -118,7 +118,7 @@ namespace Assets._Game.Tests.EditMode.Items
                     new EquipmentSlotSave { Type = EquipmentSlotType.Weapon, Index = 0, Stack = new ItemStackSave { ItemDefinitionId = "deleted-item", Amount = 1 } },
                 },
             };
-            LogAssert.Expect(LogType.Error, new Regex("deleted-item"));
+            LogAssert.Expect(LogType.Error, new Regex("Skipping saved item deleted-item"));
 
             var restored = _equipmentModelFactory.Apply(_equipmentModelFactory.Create(new[] { EquipmentSlotType.Weapon }), save);
 

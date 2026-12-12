@@ -108,9 +108,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void ResetGameSave()
         {
-            // Wipe the loaded slot and drop the progress in memory, so the next flush does not write it back.
-            // Window positions are layout, not progress, so they are kept
-            _gameSaveRepository.Save(_currentSaveName, null);
+            // Window positions are layout, not progress, so the reset save keeps them
             _currentSave = new GameSave
             {
                 EntitySaves = new(),
@@ -118,6 +116,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
                 Version = 1,
                 SavedAtUtc = System.DateTime.UtcNow.Ticks
             };
+            _gameSaveRepository.Save(_currentSaveName, _currentSave);
         }
 
         public void SaveWindow(WindowId windowId, Vector2 position)
