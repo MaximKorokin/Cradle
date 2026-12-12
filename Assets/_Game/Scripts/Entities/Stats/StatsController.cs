@@ -67,7 +67,7 @@ namespace Assets._Game.Scripts.Entities.Stats
         {
             var s = GetOrCreate(id);
 
-            // Compare after regulation, otherwise a clamped value counts as a change
+            // Compare with the regulated value: a value clamped to the current base is not a change
             _statRegulator.RegulateBeforeChange(this, id, ref value);
             if (Math.Abs(s.BaseValue - value) < 0.0001f)
             {
