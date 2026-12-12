@@ -8,6 +8,7 @@ using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.Shared.Utils;
 using Assets._Game.Scripts.UI.Systems;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -15,16 +16,16 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 {
     public sealed class LocationTransitionSystem : SystemBase
     {
-        private readonly LocationManager _locationManager;
         private readonly EntityRepository _entityRepository;
+        private readonly WorldLocationService _locationService;
 
         public LocationTransitionSystem(
             IGlobalEventBus globalEventBus,
-            LocationManager locationManager,
-            EntityRepository entityRepository) : base(globalEventBus)
+            EntityRepository entityRepository,
+            WorldLocationService locationService) : base(globalEventBus)
         {
-            _locationManager = locationManager;
             _entityRepository = entityRepository;
+            _locationService = locationService;
 
             TrackGlobalEvent<LocationTransitionPromptShowRequest>(OnLocationTransitionPromptShowRequested);
             TrackGlobalEvent<LocationTransitionPromptHideRequest>(OnLocationTransitionPromptHideRequested);
@@ -34,17 +35,18 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
         private void OnLocationTransitionPromptShowRequested(LocationTransitionPromptShowRequest request)
         {
             var entity = _entityRepository.Get(request.EntityId);
-            if (MeetsRequirements(entity, request.LocationTransitionData))
+            var itemTotals = GetItemTotals(request.LocationTransitionData.RequirementsData);
+            if (MeetsRequirements(entity, request.LocationTransitionData.RequirementsData.Level, itemTotals))
             {
                 GlobalEventBus.Publish(PlayerPromptRequest.GetShowRequest(
-                    GetPromptText(request.LocationTransitionData, true),
+                    GetPromptText(request.LocationTransitionData, itemTotals, true),
                     "Enter",
                     () => GlobalEventBus.Publish(new LocationTransitionRequest(request.EntityId, request.LocationTransitionData))));
             }
             else
             {
                 GlobalEventBus.Publish(PlayerPromptRequest.GetShowWithoutButtonRequest(
-                    GetPromptText(request.LocationTransitionData, false)));
+                    GetPromptText(request.LocationTransitionData, itemTotals, false)));
             }
         }
 
@@ -58,56 +60,74 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             _ = HandleTransitionAsync(request);
         }
 
+        /// <summary>Required items are consumed only after the entity arrives, so a failed move costs nothing.</summary>
         private async Task HandleTransitionAsync(LocationTransitionRequest request)
         {
             var entity = _entityRepository.Get(request.EntityId);
-            var locationId = request.LocationTransitionData.LocationDefinition.Id;
-            var entranceId = request.LocationTransitionData.EntranceDefinition != null ? request.LocationTransitionData.EntranceDefinition.Id : null;
-            var requirementsData = request.LocationTransitionData.RequirementsData;
+            var transitionData = request.LocationTransitionData;
+            var location = transitionData.LocationDefinition;
+            var itemTotals = GetItemTotals(transitionData.RequirementsData);
 
-            if (!MeetsRequirements(entity, request.LocationTransitionData))
+            if (!MeetsRequirements(entity, transitionData.RequirementsData.Level, itemTotals))
             {
-                SLog.Warn($"Entity '{request.EntityId}' does not meet the requirements to transition to location '{locationId}'. Doing nothing.");
+                SLog.Warn($"Entity '{request.EntityId}' does not meet the requirements to transition to location '{location.Id}'. Doing nothing.");
                 return;
             }
 
-            if (entity.TryGetModule<InventoryModule>(out _) && requirementsData.Items != null)
-            {
-                for (int i = 0; i < requirementsData.Items.Length; i++)
-                {
-                    var requiredItem = requirementsData.Items[i].Definition.Id;
-                    var requiredAmount = requirementsData.Items[i].Amount;
-                    GlobalEventBus.Publish(new ItemCommandRequest(new DestroyItemCommand(ItemContainerPath.Inventory(entity.Id), requiredItem, requiredAmount)));
-                }
-            }
             try
             {
-                if (_locationManager.CurrentLocation == null)
-                    await _locationManager.LoadInitialLocation(locationId, entranceId);
-                else
-                    await _locationManager.TransitToLocation(locationId, entranceId);
-
-                entity.GetModule<LocationModule>().SetCurrentLocation(locationId, entranceId);
+                await _locationService.MoveAsync(entity, LocationPlacement.FromTransition(transitionData));
             }
-            catch (Exception e)
+            catch (Exception exception)
             {
-                SLog.Error($"Failed to transition to location '{locationId}' via entrance '{entranceId}': {e}");
+                SLog.Error($"Entity '{entity.Id}' could not move to location '{location.name}': {exception.Message}");
+                return;
+            }
+
+            if (entity.TryGetModule<InventoryModule>(out _))
+            {
+                foreach (var itemTotal in itemTotals)
+                {
+                    GlobalEventBus.Publish(new ItemCommandRequest(new DestroyItemCommand(ItemContainerPath.Inventory(entity.Id), itemTotal.Definition.Id, itemTotal.Amount)));
+                }
             }
         }
 
-        private static bool MeetsRequirements(Entity entity, LocationTransitionData transitionData)
+        /// <summary>Sums the required amount of each item, in the order the items first appear.</summary>
+        private static List<(ItemDefinition Definition, int Amount)> GetItemTotals(LocationTransitionRequirementsData requirementsData)
         {
-            if (entity.TryGetModule<LevelingModule>(out var levelingModule) && levelingModule.Level < transitionData.RequirementsData.Level)
+            var itemTotals = new List<(ItemDefinition Definition, int Amount)>();
+            if (requirementsData.Items == null)
+            {
+                return itemTotals;
+            }
+
+            foreach (var item in requirementsData.Items)
+            {
+                var index = itemTotals.FindIndex(total => total.Definition == item.Definition);
+                if (index < 0)
+                {
+                    itemTotals.Add((item.Definition, item.Amount));
+                }
+                else
+                {
+                    itemTotals[index] = (item.Definition, itemTotals[index].Amount + item.Amount);
+                }
+            }
+            return itemTotals;
+        }
+
+        private static bool MeetsRequirements(Entity entity, int requiredLevel, List<(ItemDefinition Definition, int Amount)> itemTotals)
+        {
+            if (entity.TryGetModule<LevelingModule>(out var levelingModule) && levelingModule.Level < requiredLevel)
             {
                 return false;
             }
-            if (entity.TryGetModule<InventoryModule>(out var inventoryModule) && transitionData.RequirementsData.Items != null)
+            if (entity.TryGetModule<InventoryModule>(out var inventoryModule))
             {
-                for (int i = 0; i < transitionData.RequirementsData.Items.Length; i++)
+                foreach (var itemTotal in itemTotals)
                 {
-                    var requiredItem = new ItemKey(transitionData.RequirementsData.Items[i].Definition.Id);
-                    var requiredAmount = transitionData.RequirementsData.Items[i].Amount;
-                    if (!inventoryModule.Inventory.Has(requiredItem, requiredAmount))
+                    if (!inventoryModule.Inventory.Has(new ItemKey(itemTotal.Definition.Id), itemTotal.Amount))
                     {
                         return false;
                     }
@@ -116,11 +136,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             return true;
         }
 
-        private static string GetPromptText(LocationTransitionData transitionData, bool canEnter)
+        private static string GetPromptText(LocationTransitionData transitionData, List<(ItemDefinition Definition, int Amount)> itemTotals, bool canEnter)
         {
             var statusText = canEnter ? "Entrance to" : "Cannot enter";
-            var requiredItemsText = transitionData.RequirementsData.Items != null && transitionData.RequirementsData.Items.Length > 0
-                ? "Consumes: " + string.Join(", ", transitionData.RequirementsData.Items.Select(i => $"{i.Definition.Name} ({i.Amount})"))
+            var requiredItemsText = itemTotals.Count > 0
+                ? "Consumes: " + string.Join(", ", itemTotals.Select(i => $"{i.Definition.Name} ({i.Amount})"))
                 : string.Empty;
             return $"<size=80%><color=#888888>{statusText}</color></size>{Environment.NewLine}" +
                    $"{transitionData.LocationDefinition.DisplayName} " +
