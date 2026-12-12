@@ -239,6 +239,18 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
+        public void Add_DefinitionWithZeroMaxAmount_AddsNothingAndLeavesSlotsEmpty()
+        {
+            var brokenRing = _context.CreateItem("Broken ring", 0, ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Ring));
+            var equipment = _context.CreateEquipmentModel(_defaultSlots);
+
+            Assert.AreEqual(0, equipment.Add(ItemTestContext.CreateSnapshot(brokenRing, 2)));
+            Assert.AreEqual(0, equipment.AddToSlot(_secondRingSlot, ItemTestContext.CreateSnapshot(brokenRing, 2)));
+            Assert.IsNull(equipment.Get(_firstRingSlot));
+            Assert.IsNull(equipment.Get(_secondRingSlot));
+        }
+
+        [Test]
         public void RemoveFromSlot_EquippedItem_UnequipsAndRaisesUnequipped()
         {
             var equipment = _context.CreateEquipmentModel(_defaultSlots);
