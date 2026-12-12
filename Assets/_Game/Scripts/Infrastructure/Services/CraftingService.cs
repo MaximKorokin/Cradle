@@ -16,97 +16,56 @@ namespace Assets._Game.Scripts.Infrastructure.Services
         public bool CanCraft(CraftingRecipeDefinition recipe, int craftCount, InventoryModel inventoryModel)
         {
             if (recipe == null || inventoryModel == null || craftCount <= 0)
-                return false;
-
-            // Check if we have enough ingredients
-            foreach (var ingredient in recipe.Ingredients)
-            {
-                var key = ItemKey.From(ingredient.Item, null);
-                var totalRequired = ingredient.Amount * craftCount;
-                if (inventoryModel.Count(key) < totalRequired)
-                {
-                    return false;
-                }
-            }
-
-            // Check if there's enough space for the result
-            var totalResultAmount = recipe.Result.Amount * craftCount;
-            var resultSnapshot = _itemStackFactory.Create(recipe.Result.ItemDefinition.Id, totalResultAmount).Snapshot;
-            var canAddAmount = inventoryModel.PreviewAdd(resultSnapshot);
-
-            if (canAddAmount < totalResultAmount)
             {
                 return false;
             }
 
-            return true;
+            if (GetMaxCraftsByIngredients(recipe, inventoryModel) < craftCount)
+            {
+                return false;
+            }
+
+            return FitsAfterIngredients(recipe, craftCount, inventoryModel, CreateEmptyCopy(inventoryModel));
         }
 
         public bool CanCraftAny(CraftingRecipeDefinition recipe, InventoryModel inventoryModel)
         {
-            return CanCraft(recipe, 1, inventoryModel);
+            // Consuming more ingredients can free a slot that a single craft does not
+            return CalculateMaxCraftable(recipe, inventoryModel) > 0;
         }
 
-        public int CalculateMaxCraftable(CraftingRecipeDefinition recipe, InventoryModel inventoryModel)
+        public int CalculateMaxCraftable(CraftingRecipeDefinition recipe, InventoryModel inventoryModel, int maxCount = int.MaxValue)
         {
-            if (recipe == null || inventoryModel == null)
+            if (recipe == null || inventoryModel == null || maxCount <= 0)
+            {
                 return 0;
-
-            if (recipe.Ingredients.Length == 0)
-                return int.MaxValue;
-
-            int maxCraftable = int.MaxValue;
-
-            // Check ingredient availability
-            foreach (var ingredient in recipe.Ingredients)
-            {
-                var key = ItemKey.From(ingredient.Item, null);
-                var available = inventoryModel.Count(key);
-                int possibleCrafts = available / ingredient.Amount;
-                maxCraftable = System.Math.Min(maxCraftable, possibleCrafts);
             }
 
-            // Check inventory space constraint
-            // We need to check how many times we can add the result to the inventory
-            var spaceBasedMax = CalculateMaxCraftableBySpace(recipe, inventoryModel);
-            maxCraftable = System.Math.Min(maxCraftable, spaceBasedMax);
-
-            return maxCraftable;
-        }
-
-        private int CalculateMaxCraftableBySpace(CraftingRecipeDefinition recipe, InventoryModel inventoryModule)
-        {
-            var resultItem = recipe.Result.ItemDefinition;
-            var resultAmountPerCraft = recipe.Result.Amount;
-            var maxStackSize = resultItem.MaxAmount;
-            var resultKey = ItemKey.From(resultItem, null);
-
-            // Calculate space in existing stacks of the same item
-            int spaceInExistingStacks = 0;
-            int emptySlots = 0;
-
-            foreach (var (_, snapshot) in inventoryModule.Enumerate())
+            var upperBound = System.Math.Min(GetMaxCraftsByIngredients(recipe, inventoryModel), maxCount);
+            if (upperBound <= 0)
             {
-                if (snapshot == null)
+                return 0;
+            }
+
+            // Fewer crafts free no more space than the most crafts do, so the space left after
+            // removing the ingredients of upperBound crafts caps the count from above
+            var working = CreateEmptyCopy(inventoryModel);
+            CopySlots(inventoryModel, working);
+            RemoveIngredients(recipe, upperBound, working);
+            var resultSpace = working.PreviewAdd(_itemStackFactory.Create(recipe.Result.ItemDefinition.Id, int.MaxValue / 2).Snapshot);
+            upperBound = System.Math.Min(upperBound, resultSpace / recipe.Result.Amount);
+
+            // Freed space is not monotonic (one craft may not empty a slot that two crafts do),
+            // so look for the largest count that fits
+            for (int count = upperBound; count > 0; count--)
+            {
+                if (FitsAfterIngredients(recipe, count, inventoryModel, working))
                 {
-                    emptySlots++;
-                }
-                else if (snapshot.Value.Key.Equals(resultKey))
-                {
-                    // Calculate available space in this stack
-                    int currentAmount = snapshot.Value.Amount;
-                    int availableSpace = maxStackSize - currentAmount;
-                    spaceInExistingStacks += availableSpace;
+                    return count;
                 }
             }
 
-            // Total space = space in existing stacks + space in empty slots
-            int totalAvailableSpace = spaceInExistingStacks + (emptySlots * maxStackSize);
-
-            // Calculate how many times we can craft based on available space
-            int maxCraftsBySpace = totalAvailableSpace / resultAmountPerCraft;
-
-            return maxCraftsBySpace;
+            return 0;
         }
 
         public void Craft(CraftingRecipeDefinition recipe, int craftCount, InventoryModel inventoryModel)
@@ -117,18 +76,68 @@ namespace Assets._Game.Scripts.Infrastructure.Services
             if (!CanCraft(recipe, craftCount, inventoryModel))
                 return;
 
-            // Remove ingredients
+            RemoveIngredients(recipe, craftCount, inventoryModel);
+
+            // Add result
+            inventoryModel.Add(CreateResult(recipe, craftCount));
+        }
+
+        private static int GetMaxCraftsByIngredients(CraftingRecipeDefinition recipe, InventoryModel inventoryModel)
+        {
+            int maxCrafts = int.MaxValue;
+            foreach (var ingredient in recipe.Ingredients)
+            {
+                var key = ItemKey.From(ingredient.Item, null);
+                maxCrafts = System.Math.Min(maxCrafts, inventoryModel.Count(key) / ingredient.Amount);
+            }
+
+            return maxCrafts;
+        }
+
+        // The working inventory is overwritten with the source contents first.
+        private bool FitsAfterIngredients(CraftingRecipeDefinition recipe, int craftCount, InventoryModel source, InventoryModel working)
+        {
+            CopySlots(source, working);
+            RemoveIngredients(recipe, craftCount, working);
+            var totalResultAmount = recipe.Result.Amount * craftCount;
+            return working.PreviewAdd(CreateResult(recipe, craftCount)) >= totalResultAmount;
+        }
+
+        private ItemStackSnapshot CreateResult(CraftingRecipeDefinition recipe, int craftCount)
+        {
+            return _itemStackFactory.Create(recipe.Result.ItemDefinition.Id, recipe.Result.Amount * craftCount).Snapshot;
+        }
+
+        private static void RemoveIngredients(CraftingRecipeDefinition recipe, int craftCount, InventoryModel inventoryModel)
+        {
             foreach (var ingredient in recipe.Ingredients)
             {
                 var key = ItemKey.From(ingredient.Item, null);
                 var totalToRemove = ingredient.Amount * craftCount;
                 inventoryModel.Remove(key, totalToRemove);
             }
+        }
 
-            // Add result
-            var totalResultAmount = recipe.Result.Amount * craftCount;
-            var resultSnapshot = _itemStackFactory.Create(recipe.Result.ItemDefinition.Id, totalResultAmount).Snapshot;
-            inventoryModel.Add(resultSnapshot);
+        private InventoryModel CreateEmptyCopy(InventoryModel source)
+        {
+            return new InventoryModel(source.Capacity, _itemStackFactory);
+        }
+
+        private static void CopySlots(InventoryModel source, InventoryModel target)
+        {
+            foreach (var (slot, snapshot) in source.Enumerate())
+            {
+                var existing = target.Get(slot);
+                if (existing != null)
+                {
+                    target.RemoveFromSlot(slot, existing.Value.Amount);
+                }
+
+                if (snapshot != null)
+                {
+                    target.AddToSlot(slot, snapshot.Value);
+                }
+            }
         }
     }
 }

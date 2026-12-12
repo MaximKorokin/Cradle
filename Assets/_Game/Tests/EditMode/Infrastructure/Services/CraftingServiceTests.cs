@@ -91,7 +91,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
         }
 
         [Test]
-        [Ignore("Known bug: CanCraft checks space for the result before the ingredients are removed, so a full inventory cannot craft even when consuming the ingredients frees a slot")]
         public void CanCraft_FullInventoryWhereIngredientsFreeTheSlot_ReturnsTrue()
         {
             var recipe = CreateRecipe(_plank, 1, (_wood, 2));
@@ -168,6 +167,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
             var inventory = CreateInventory(6, (_wood, 10), (_stone, 7));
 
             Assert.AreEqual(2, _service.CalculateMaxCraftable(recipe, inventory));
+            Assert.IsTrue(_service.CanCraftAny(recipe, inventory));
         }
 
         [Test]
@@ -181,13 +181,45 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
         }
 
         [Test]
-        [Ignore("Known bug: CalculateMaxCraftable counts space before the ingredients are removed, so a full inventory reports 0 even when consuming the ingredients frees a slot")]
         public void CalculateMaxCraftable_FullInventoryWhereIngredientsFreeTheSlot_ReturnsOne()
         {
             var recipe = CreateRecipe(_plank, 1, (_wood, 2));
             var inventory = CreateInventory(1, (_wood, 2));
 
             Assert.AreEqual(1, _service.CalculateMaxCraftable(recipe, inventory));
+        }
+
+        [Test]
+        public void CalculateMaxCraftable_OnlyUsingWholeStackFreesSlot_ReturnsThatCount()
+        {
+            var recipe = CreateRecipe(_plank, 1, (_wood, 2));
+            var inventory = CreateInventory(1, (_wood, 4));
+
+            // One craft leaves 2 wood in the only slot; two crafts empty it
+            Assert.IsFalse(_service.CanCraft(recipe, 1, inventory));
+            Assert.AreEqual(2, _service.CalculateMaxCraftable(recipe, inventory));
+        }
+
+        [Test]
+        public void CalculateMaxCraftable_WithCap_ReturnsCraftableCountWithinCap()
+        {
+            var recipe = CreateRecipe(_plank, 1, (_wood, 1));
+            var inventory = CreateInventory(2, (_wood, 10));
+
+            var max = _service.CalculateMaxCraftable(recipe, inventory, 3);
+
+            Assert.AreEqual(3, max);
+            Assert.IsTrue(_service.CanCraft(recipe, max, inventory));
+        }
+
+        [Test]
+        public void CalculateMaxCraftable_NoIngredientsFullInventory_ReturnsZero()
+        {
+            var recipe = CreateRecipe(_plank, 1);
+            var inventory = CreateInventory(1, (_wood, 1));
+
+            Assert.AreEqual(0, _service.CalculateMaxCraftable(recipe, inventory));
+            Assert.IsFalse(_service.CanCraftAny(recipe, inventory));
         }
 
         [Test]
