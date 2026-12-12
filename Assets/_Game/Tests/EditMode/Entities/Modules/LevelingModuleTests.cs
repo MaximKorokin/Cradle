@@ -112,7 +112,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         }
 
         [Test]
-        [Ignore("Known bug: on level-up AddExperience raises ExperienceChanged with OldAmount = Experience + amount, so the \"X XP\" popup shows a negative gain")]
         public void AddExperience_LevelUp_PopupsShowOnlyTheGainedExperience()
         {
             // FloatingTextSystem shows NewAmount - OldAmount of every ExperienceChanged event as an "X XP" popup,
@@ -122,6 +121,17 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
             var shownGains = _experienceEvents.Select(experienceEvent => experienceEvent.NewAmount - experienceEvent.OldAmount).ToList();
             Assert.IsTrue(shownGains.All(gain => gain > 0));
             Assert.AreEqual(150L, shownGains.Sum());
+        }
+
+        [Test]
+        public void SetLevel_WithExperience_RaisesNoExperiencePopup()
+        {
+            _leveling.AddExperience(50);
+            _experienceEvents.Clear();
+
+            _leveling.SetLevel(3);
+
+            CollectionAssert.IsEmpty(_experienceEvents);
         }
 
         [Test]
