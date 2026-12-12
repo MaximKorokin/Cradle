@@ -169,7 +169,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         [Test]
         public void ResetGameSave_LoadedSaveWithWindow_KeepsWindowPosition()
         {
-            StoreSave("slot", withWindow: true);
+            StoreSave("slot", true);
             var service = CreateService();
             service.LoadGameSave("slot");
 
