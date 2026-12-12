@@ -58,7 +58,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        [Ignore("Known bug: LoadGameSave treats a save without entity saves as missing, so window positions saved before any entity are lost")]
         public void LoadGameSave_StoredSaveWithOnlyWindows_RestoresWindowPositions()
         {
             _repository.Save("slot", new GameSave

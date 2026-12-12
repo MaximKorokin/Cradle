@@ -87,7 +87,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
 
             _currentSave = _gameSaveRepository.Load(saveName);
-            if (_currentSave == null || _currentSave.EntitySaves == null || _currentSave.EntitySaves.Count == 0)
+            if (_currentSave == null)
             {
                 SLog.Info("No save found, starting new game.");
                 _currentSave = new GameSave
@@ -97,7 +97,11 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
                     Version = 1,
                     SavedAtUtc = System.DateTime.UtcNow.Ticks
                 };
+                return;
             }
+
+            _currentSave.EntitySaves ??= new();
+            _currentSave.WindowSaves ??= new();
         }
 
         public void ResetGameSave()
