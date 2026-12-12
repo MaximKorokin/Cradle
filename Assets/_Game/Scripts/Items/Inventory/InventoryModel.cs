@@ -74,7 +74,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 .OrderBy(stack => keySelector(stack.Snapshot))
                 .ToArray();
 
-            // Compare with the empty slots too, otherwise any inventory with gaps counts as changed
+            // sortedStacks skips empty slots, so pad it to the slot count before comparing with _slots
             var sortedSlots = new ItemStack[_slots.Length];
             Array.Copy(sortedStacks, sortedSlots, sortedStacks.Length);
             if (sortedSlots.SequenceEqual(_slots))

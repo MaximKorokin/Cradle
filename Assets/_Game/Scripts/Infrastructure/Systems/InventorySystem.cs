@@ -19,7 +19,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnInventorySortingRequested(InventorySortRequest request)
         {
-            // One stat transaction for the whole reorder, so a moved stack is never counted twice
+            // Sorting moves each stack as a removal plus an addition; one transaction applies their stat changes together
             using (BeginOwnerStatTransaction(request.InventoryModel))
             {
                 switch (request.SortingType)
