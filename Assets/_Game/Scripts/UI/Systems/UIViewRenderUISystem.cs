@@ -11,6 +11,8 @@ namespace Assets._Game.Scripts.UI.Systems
     public sealed class UIViewRenderUISystem : UISystemBase, ITickSystem, ILateTickSystem, IUIRenderTickSystem
     {
         private readonly HashSet<UIViewBase> _views = new();
+        // Rendering can create or destroy views, so iterate over a copy of the set
+        private readonly List<UIViewBase> _viewsToRender = new();
 
         [Inject]
         private void Construct(IGlobalEventBus globalEventBus)
@@ -59,9 +61,11 @@ namespace Assets._Game.Scripts.UI.Systems
 
         private void TickRenderViews()
         {
-            var views = new List<UIViewBase>(_views);
-            foreach (var view in views)
+            _viewsToRender.Clear();
+            _viewsToRender.AddRange(_views);
+            for (int i = 0; i < _viewsToRender.Count; i++)
             {
+                var view = _viewsToRender[i];
                 // Render the view and rebuild the layout after so that view has the correct size and position
                 if (view != null &&
                     view.isActiveAndEnabled &&

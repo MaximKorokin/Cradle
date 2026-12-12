@@ -8,6 +8,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 {
     public sealed class GameInputSystem : SystemBase, ITickSystem
     {
+        private readonly List<RaycastResult> _raycastResults = new();
+
         private Vector2 _previousPointerPosition;
         private bool _isPointerDown;
 
@@ -55,10 +57,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 position = screenPosition
             };
 
-            var results = new List<RaycastResult>();
-            eventSystem.RaycastAll(eventData, results);
+            eventSystem.RaycastAll(eventData, _raycastResults);
 
-            return results.Count > 0 ? results[0].gameObject : null;
+            return _raycastResults.Count > 0 ? _raycastResults[0].gameObject : null;
         }
     }
 
