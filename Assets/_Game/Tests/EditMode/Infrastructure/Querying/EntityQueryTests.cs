@@ -49,7 +49,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         [Test]
         public void Match_ExcludedRestrictionPresent_IsFalse()
         {
-            var query = new EntityQuery(excludedRestrictions: RestrictionState.Dead | RestrictionState.Disabled);
+            var query = new EntityQuery(RestrictionState.Dead | RestrictionState.Disabled);
             var entity = CreateEntity(new RestrictionStateModule());
             entity.GetModule<RestrictionStateModule>().Add(RestrictionState.Dead);
 
@@ -61,7 +61,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         [Test]
         public void Match_OnlyOtherRestrictions_IsTrue()
         {
-            var query = new EntityQuery(excludedRestrictions: RestrictionState.Dead);
+            var query = new EntityQuery(RestrictionState.Dead);
             var entity = CreateEntity(new RestrictionStateModule());
             entity.GetModule<RestrictionStateModule>().Add(RestrictionState.Disabled);
 
@@ -73,7 +73,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         [Test]
         public void Match_EntityWithoutRestrictionModule_IgnoresExcludedRestrictions()
         {
-            var query = new EntityQuery(excludedRestrictions: RestrictionState.Dead);
+            var query = new EntityQuery(RestrictionState.Dead);
 
             var matches = query.Match(new Entity(null));
 
@@ -83,7 +83,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         [Test]
         public void Match_MissingRequiredModule_IsFalse()
         {
-            var query = new EntityQuery(requiredModules: new[] { typeof(CreatureModule), typeof(RestrictionStateModule) });
+            var query = new EntityQuery(RestrictionState.None, new[] { typeof(CreatureModule), typeof(RestrictionStateModule) });
 
             var matches = query.Match(CreateEntity(new CreatureModule()));
 
@@ -93,7 +93,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
         [Test]
         public void Match_HasExcludedModule_IsFalse()
         {
-            var query = new EntityQuery(excludedModules: new[] { typeof(CreatureModule) });
+            var query = new EntityQuery(RestrictionState.None, null, new[] { typeof(CreatureModule) });
 
             var matches = query.Match(CreateEntity(new CreatureModule()));
 
@@ -107,7 +107,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
             var target = new Entity(null);
             Entity seenEntity = null;
             Entity seenSelf = null;
-            var query = new EntityQuery(predicates: new Func<Entity, Entity, bool>[]
+            var query = new EntityQuery(RestrictionState.None, null, null, new Func<Entity, Entity, bool>[]
             {
                 (entity, querySelf) =>
                 {

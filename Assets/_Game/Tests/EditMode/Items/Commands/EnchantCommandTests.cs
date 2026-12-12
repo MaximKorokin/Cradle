@@ -27,7 +27,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         {
             _randomState = Random.state;
             Random.InitState(1);
-            _context = new ItemCommandTestContext(inventoryCapacity: 3);
+            _context = new ItemCommandTestContext(3);
             _scroll = _context.Items.CreateItem("Scroll", 10);
             _stone = _context.Items.CreateItem("Stone", 10);
             _enchanting = ScriptableObject.CreateInstance<ItemEnchantingDefinition>();
@@ -47,8 +47,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [Test]
         public void Enchant_SuccessfulRoll_RaisesLevelAndConsumesScroll()
         {
-            SetMethod(successChance: 1f, EnchantFailureType.None);
-            PutItems(swordLevel: 0, scrolls: 2);
+            SetMethod(1f, EnchantFailureType.None);
+            PutItems(0, 2);
 
             var result = _context.Handler.Handle(EnchantCommand());
 
@@ -62,8 +62,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [TestCase(EnchantFailureType.Reset, 0)]
         public void Enchant_FailedRoll_AppliesFailureRule(EnchantFailureType failure, int expectedLevel)
         {
-            SetMethod(successChance: 0f, failure);
-            PutItems(swordLevel: 2, scrolls: 1);
+            SetMethod(0f, failure);
+            PutItems(2, 1);
 
             var result = _context.Handler.Handle(EnchantCommand());
 
@@ -75,8 +75,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [Test]
         public void Enchant_FailedRollWithDowngradeAtZero_StaysAtZero()
         {
-            SetMethod(successChance: 0f, EnchantFailureType.Downgrade);
-            PutItems(swordLevel: 0, scrolls: 1);
+            SetMethod(0f, EnchantFailureType.Downgrade);
+            PutItems(0, 1);
 
             _context.Handler.Handle(EnchantCommand());
 
@@ -86,8 +86,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [Test]
         public void Enchant_FailedRollWithDestroy_RemovesItem()
         {
-            SetMethod(successChance: 0f, EnchantFailureType.Destroy);
-            PutItems(swordLevel: 1, scrolls: 1);
+            SetMethod(0f, EnchantFailureType.Destroy);
+            PutItems(1, 1);
 
             var result = _context.Handler.Handle(EnchantCommand());
 
@@ -99,8 +99,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [Test]
         public void Enchant_MaxLevel_ReturnsFalseAndKeepsScroll()
         {
-            SetMethod(successChance: 1f, EnchantFailureType.None);
-            PutItems(swordLevel: MaxLevel, scrolls: 1);
+            SetMethod(1f, EnchantFailureType.None);
+            PutItems(MaxLevel, 1);
 
             var result = _context.Handler.Handle(EnchantCommand());
 
@@ -112,8 +112,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [Test]
         public void Enchant_ItemNotUsedByAnyMethod_ReturnsFalseAndKeepsItem()
         {
-            SetMethod(successChance: 1f, EnchantFailureType.None);
-            PutItems(swordLevel: 0, scrolls: 0);
+            SetMethod(1f, EnchantFailureType.None);
+            PutItems(0, 0);
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_stone, 1));
 
             var result = _context.Handler.Handle(EnchantCommand());
@@ -126,7 +126,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [Test]
         public void Enchant_NotEnchantableItem_ReturnsFalse()
         {
-            SetMethod(successChance: 1f, EnchantFailureType.None);
+            SetMethod(1f, EnchantFailureType.None);
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_scroll, 1));
             _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_shield, 1));
 
@@ -139,8 +139,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [Test]
         public void Enchant_EmptyScrollSlot_ReturnsFalse()
         {
-            SetMethod(successChance: 1f, EnchantFailureType.None);
-            PutItems(swordLevel: 0, scrolls: 0);
+            SetMethod(1f, EnchantFailureType.None);
+            PutItems(0, 0);
 
             var result = _context.Handler.Handle(EnchantCommand());
 

@@ -29,9 +29,9 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_SourceOrTargetWithoutStats_ReturnsZero()
         {
-            var withStats = CreateEntity(attack: 10f, defence: 0f);
+            var withStats = CreateEntity(10f, 0f);
             var withoutStats = new Entity(null);
-            var spec = CreateSpec(DamageType.Physical, flat: 5f, attackScale: 1f);
+            var spec = CreateSpec(DamageType.Physical, 5f, 1f);
 
             Assert.AreEqual(0, _calculator.Calculate(spec, withoutStats, withStats, out var critFromSource));
             Assert.AreEqual(0, _calculator.Calculate(spec, withStats, withoutStats, out var critFromTarget));
@@ -42,10 +42,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_PhysicalWithoutArmor_ReturnsFlatPlusScaledAttack()
         {
-            var source = CreateEntity(attack: 10f, defence: 0f);
-            var target = CreateEntity(attack: 0f, defence: 0f);
+            var source = CreateEntity(10f, 0f);
+            var target = CreateEntity(0f, 0f);
 
-            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, flat: 5f, attackScale: 1.5f), source, target, out var isCritical);
+            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, 5f, 1.5f), source, target, out var isCritical);
 
             Assert.AreEqual(20, damage);
             Assert.IsFalse(isCritical);
@@ -54,10 +54,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_PhysicalWith100Armor_HalvesDamage()
         {
-            var source = CreateEntity(attack: 0f, defence: 0f);
-            var target = CreateEntity(attack: 0f, defence: 100f);
+            var source = CreateEntity(0f, 0f);
+            var target = CreateEntity(0f, 100f);
 
-            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, flat: 40f, attackScale: 0f), source, target, out _);
+            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, 40f, 0f), source, target, out _);
 
             Assert.AreEqual(20, damage);
         }
@@ -66,10 +66,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [TestCase(DamageType.True)]
         public void Calculate_NonPhysical_IgnoresArmor(DamageType type)
         {
-            var source = CreateEntity(attack: 0f, defence: 0f);
-            var target = CreateEntity(attack: 0f, defence: 100f);
+            var source = CreateEntity(0f, 0f);
+            var target = CreateEntity(0f, 100f);
 
-            var damage = _calculator.Calculate(CreateSpec(type, flat: 40f, attackScale: 0f), source, target, out _);
+            var damage = _calculator.Calculate(CreateSpec(type, 40f, 0f), source, target, out _);
 
             Assert.AreEqual(40, damage);
         }
@@ -77,10 +77,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_FractionalDamage_RoundsDown()
         {
-            var source = CreateEntity(attack: 0f, defence: 0f);
-            var target = CreateEntity(attack: 0f, defence: 0f);
+            var source = CreateEntity(0f, 0f);
+            var target = CreateEntity(0f, 0f);
 
-            var damage = _calculator.Calculate(CreateSpec(DamageType.True, flat: 7.9f, attackScale: 0f), source, target, out _);
+            var damage = _calculator.Calculate(CreateSpec(DamageType.True, 7.9f, 0f), source, target, out _);
 
             Assert.AreEqual(7, damage);
         }
@@ -88,10 +88,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_PositiveRawDamageReducedBelowOne_DealsOne()
         {
-            var source = CreateEntity(attack: 0f, defence: 0f);
-            var target = CreateEntity(attack: 0f, defence: 10000f);
+            var source = CreateEntity(0f, 0f);
+            var target = CreateEntity(0f, 10000f);
 
-            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, flat: 1f, attackScale: 0f), source, target, out _);
+            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, 1f, 0f), source, target, out _);
 
             Assert.AreEqual(1, damage);
         }
@@ -100,10 +100,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [TestCase(-5f)]
         public void Calculate_NonPositiveRawDamage_DealsZero(float flat)
         {
-            var source = CreateEntity(attack: 0f, defence: 0f);
-            var target = CreateEntity(attack: 0f, defence: 0f);
+            var source = CreateEntity(0f, 0f);
+            var target = CreateEntity(0f, 0f);
 
-            var damage = _calculator.Calculate(CreateSpec(DamageType.True, flat, attackScale: 0f), source, target, out _);
+            var damage = _calculator.Calculate(CreateSpec(DamageType.True, flat, 0f), source, target, out _);
 
             Assert.AreEqual(0, damage);
         }
@@ -111,10 +111,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_CertainCrit_MultipliesReducedDamage()
         {
-            var source = CreateEntity(attack: 0f, defence: 0f, critChance: 1f, critMultiplier: 2.5f);
-            var target = CreateEntity(attack: 0f, defence: 100f);
+            var source = CreateEntity(0f, 0f, 1f, 2.5f);
+            var target = CreateEntity(0f, 100f);
 
-            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, flat: 40f, attackScale: 0f, canCrit: true), source, target, out var isCritical);
+            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, 40f, 0f, true), source, target, out var isCritical);
 
             Assert.IsTrue(isCritical);
             Assert.AreEqual(50, damage);
@@ -123,10 +123,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_CritDisabledBySpec_NeverCrits()
         {
-            var source = CreateEntity(attack: 0f, defence: 0f, critChance: 1f, critMultiplier: 2.5f);
-            var target = CreateEntity(attack: 0f, defence: 0f);
+            var source = CreateEntity(0f, 0f, 1f, 2.5f);
+            var target = CreateEntity(0f, 0f);
 
-            var damage = _calculator.Calculate(CreateSpec(DamageType.True, flat: 10f, attackScale: 0f, canCrit: false), source, target, out var isCritical);
+            var damage = _calculator.Calculate(CreateSpec(DamageType.True, 10f, 0f, false), source, target, out var isCritical);
 
             Assert.IsFalse(isCritical);
             Assert.AreEqual(10, damage);
@@ -135,12 +135,12 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_ZeroCritChance_NeverCrits()
         {
-            var source = CreateEntity(attack: 0f, defence: 0f, critChance: 0f, critMultiplier: 2.5f);
-            var target = CreateEntity(attack: 0f, defence: 0f);
+            var source = CreateEntity(0f, 0f, 0f, 2.5f);
+            var target = CreateEntity(0f, 0f);
 
             for (int i = 0; i < 100; i++)
             {
-                _calculator.Calculate(CreateSpec(DamageType.True, flat: 10f, attackScale: 0f, canCrit: true), source, target, out var isCritical);
+                _calculator.Calculate(CreateSpec(DamageType.True, 10f, 0f, true), source, target, out var isCritical);
                 Assert.IsFalse(isCritical);
             }
         }
@@ -148,10 +148,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Test]
         public void Calculate_NegativeArmorAboveMinus100_IncreasesDamage()
         {
-            var source = CreateEntity(attack: 0f, defence: 0f);
-            var target = CreateEntity(attack: 0f, defence: -50f);
+            var source = CreateEntity(0f, 0f);
+            var target = CreateEntity(0f, -50f);
 
-            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, flat: 10f, attackScale: 0f), source, target, out _);
+            var damage = _calculator.Calculate(CreateSpec(DamageType.Physical, 10f, 0f), source, target, out _);
 
             Assert.AreEqual(20, damage);
         }
@@ -161,10 +161,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Calculators
         [Ignore("Known bug: armor at or below -100 makes the hyperbolic reduction divide by zero or go negative, so the hit deals 1 damage instead of more")]
         public void Calculate_ArmorAtOrBelowMinus100_DealsAtLeastDamageOfHigherArmor(float armor)
         {
-            var source = CreateEntity(attack: 0f, defence: 0f);
-            var weakTarget = CreateEntity(attack: 0f, defence: armor);
-            var strongerTarget = CreateEntity(attack: 0f, defence: -50f);
-            var spec = CreateSpec(DamageType.Physical, flat: 10f, attackScale: 0f);
+            var source = CreateEntity(0f, 0f);
+            var weakTarget = CreateEntity(0f, armor);
+            var strongerTarget = CreateEntity(0f, -50f);
+            var spec = CreateSpec(DamageType.Physical, 10f, 0f);
 
             var weakDamage = _calculator.Calculate(spec, source, weakTarget, out _);
             var strongerDamage = _calculator.Calculate(spec, source, strongerTarget, out _);

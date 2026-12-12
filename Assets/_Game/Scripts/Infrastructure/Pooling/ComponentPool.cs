@@ -63,7 +63,7 @@ namespace Assets._Game.Scripts.Infrastructure.Pooling
 
             obj.OnReturn();
             obj.gameObject.SetActive(false);
-            obj.transform.SetParent(_root, worldPositionStays: false);
+            obj.transform.SetParent(_root, false);
 
             _stack.Push(obj);
         }

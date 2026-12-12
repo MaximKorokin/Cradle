@@ -59,9 +59,9 @@
             }
             else
             {
-                var h = CalcStepHeight(_root, isRoot: true);
+                var h = CalcStepHeight(_root, true);
                 var r = GUILayoutUtility.GetRect(0f, h, GUILayout.ExpandWidth(true));
-                DrawStepRect(_root, r, isRoot: true);
+                DrawStepRect(_root, r, true);
             }
 
             serializedObject.ApplyModifiedProperties();
@@ -104,7 +104,7 @@
                 ? "Null Step"
                 : NicifyType(stepProp.managedReferenceValue.GetType());
 
-            bool expanded = GetFoldout(stepProp.propertyPath, defaultValue: true);
+            bool expanded = GetFoldout(stepProp.propertyPath, true);
 
             expanded = EditorGUI.Foldout(
                 new Rect(header.x, header.y, header.width - 86, header.height),
@@ -165,9 +165,9 @@
                 }
                 else
                 {
-                    var h = EditorGUI.GetPropertyHeight(it, includeChildren: true);
+                    var h = EditorGUI.GetPropertyHeight(it, true);
                     var r = new Rect(rect.x, y, rect.width, h);
-                    EditorGUI.PropertyField(r, it, includeChildren: true);
+                    EditorGUI.PropertyField(r, it, true);
                     y += h + RowGap;
                 }
 
@@ -211,7 +211,7 @@
                 }
                 else
                 {
-                    h += EditorGUI.GetPropertyHeight(it, includeChildren: true) + RowGap;
+                    h += EditorGUI.GetPropertyHeight(it, true) + RowGap;
                 }
 
             } while (it.NextVisible(false));
@@ -233,7 +233,7 @@
 
             SerializedProperty GetProp() => serializedObject.FindProperty(listPropertyPath);
 
-            var list = new ReorderableList(serializedObject, GetProp(), draggable: true, displayHeader: false, displayAddButton: true, displayRemoveButton: true);
+            var list = new ReorderableList(serializedObject, GetProp(), true, false, true, true);
 
             list.elementHeightCallback = index =>
             {
@@ -270,7 +270,7 @@
                 // не перекрываем drag-handle слева
                 var content = new Rect(rect.x + DragHandlePadX, rect.y, rect.width - DragHandlePadX, rect.height);
 
-                DrawStepRect(el, content, isRoot: false);
+                DrawStepRect(el, content, false);
             };
 
             list.onAddDropdownCallback = (buttonRect, rl) =>

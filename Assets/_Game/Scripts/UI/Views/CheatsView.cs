@@ -70,7 +70,7 @@ namespace Assets._Game.Scripts.UI.Views
                 Identifier = d.Id,
                 Sprite = d.Icon,
                 Text = d.Name
-            }), actionClicked: OnStatusEffectDefinitionClicked);
+            }), null, OnStatusEffectDefinitionClicked);
 
             // Debuffs tab
             _tabbedListViews.AddTab(DebuffsTabId, "Debuffs", data.StatusEffectDefinitions.Where(d => d.Category == StatusEffectCategory.Debuff).Select(d => new SimpleListItemData()
@@ -78,7 +78,7 @@ namespace Assets._Game.Scripts.UI.Views
                 Identifier = d.Id,
                 Sprite = d.Icon,
                 Text = d.Name
-            }), actionClicked: OnStatusEffectDefinitionClicked);
+            }), null, OnStatusEffectDefinitionClicked);
 
             // Quests tab
             _tabbedListViews.AddTab(QuestsTabId, "Quests", data.QuestDefinitions.Select(d => new SimpleListItemData()
@@ -86,7 +86,7 @@ namespace Assets._Game.Scripts.UI.Views
                 Identifier = d.Id,
                 Sprite = null,
                 Text = d.Title
-            }), actionClicked: OnQuestDefinitionClicked);
+            }), null, OnQuestDefinitionClicked);
         }
 
         private void Clear()

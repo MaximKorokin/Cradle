@@ -81,7 +81,7 @@ namespace Assets._Game.Scripts.Entities.Units
 
                 // Break transform hierarchy
                 if (u.gameObject != null)
-                    u.gameObject.transform.SetParent(null, worldPositionStays: false);
+                    u.gameObject.transform.SetParent(null, false);
 
                 // Remove GameObject from scene hierarchy
                 if (destroyGameObjects && u.gameObject != null)
@@ -142,7 +142,7 @@ namespace Assets._Game.Scripts.Entities.Units
             child.Parent = parent;
             parent.Children.Add(child);
 
-            child.gameObject.transform.SetParent(parent.gameObject.transform, worldPositionStays: false);
+            child.gameObject.transform.SetParent(parent.gameObject.transform, false);
             child.gameObject.transform.localPosition = Vector3.zero;
         }
 
@@ -151,7 +151,7 @@ namespace Assets._Game.Scripts.Entities.Units
             unit.Parent = null;
             _roots.Add(unit);
 
-            unit.gameObject.transform.SetParent(_unitsRoot, worldPositionStays: false);
+            unit.gameObject.transform.SetParent(_unitsRoot, false);
             unit.gameObject.transform.localPosition = Vector3.zero;
         }
 

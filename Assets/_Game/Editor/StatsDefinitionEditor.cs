@@ -20,7 +20,7 @@ public sealed class StatsDefinitionEditor : Editor
         _statsProp = serializedObject.FindProperty(StatsPropName);
 
         _list = new ReorderableList(serializedObject, _statsProp,
-            draggable: true, displayHeader: true, displayAddButton: true, displayRemoveButton: true);
+            true, true, true, true);
 
         _list.drawHeaderCallback = rect =>
         {

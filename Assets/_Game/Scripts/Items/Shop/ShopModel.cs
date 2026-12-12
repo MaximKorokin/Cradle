@@ -27,7 +27,7 @@ namespace Assets._Game.Scripts.Items.Shop
                     if (itemDefinition != null)
                     {
                         var stack = _itemStackFactory.Create(itemDefinition.Id, itemDefinition.MaxAmount);
-                        _slots.Add(new ShopSlotData(stack, isInfinite: true));
+                        _slots.Add(new ShopSlotData(stack, true));
                     }
                 }
             }
@@ -83,7 +83,7 @@ namespace Assets._Game.Scripts.Items.Shop
 
             // When adding items (from player selling), they are finite (not infinite)
             var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, snapshot.Amount);
-            _slots.Add(new ShopSlotData(newStack, isInfinite: false));
+            _slots.Add(new ShopSlotData(newStack, false));
 
             var slot = new ShopSlot(_slots.Count - 1);
             ShopChanged?.Invoke(new(slot, ShopChangeKind.Added, newStack.Snapshot));
@@ -179,7 +179,7 @@ namespace Assets._Game.Scripts.Items.Shop
             {
                 int put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
                 var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
-                _slots[slot.Index] = new ShopSlotData(newStack, isInfinite: false);
+                _slots[slot.Index] = new ShopSlotData(newStack, false);
                 ShopChanged?.Invoke(new(slot, ShopChangeKind.Added, _slots[slot.Index].Stack.Snapshot));
                 SlotChanged?.Invoke(slot);
                 Changed?.Invoke();
