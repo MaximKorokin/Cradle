@@ -99,7 +99,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Storage
         }
 
         [Test]
-        [Ignore("Known bug: Remove, Contains and Get throw ArgumentNullException for a null id while TryGet returns false")]
         public void NullId_LookupsAndRemove_DoNotThrow()
         {
             Assert.DoesNotThrow(() => _repository.Contains(null));
