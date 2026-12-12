@@ -19,6 +19,7 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             if (_questModule != null)
             {
                 _questModule.Updated -= OnQuestModuleUpdated;
+                _questModule = null;
             }
 
             if (Entity != null && Entity.TryGetModule<QuestModule>(out var questsModule))
