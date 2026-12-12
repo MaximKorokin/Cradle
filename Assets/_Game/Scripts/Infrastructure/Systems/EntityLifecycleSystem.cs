@@ -15,7 +15,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     public sealed class EntityLifecycleSystem : EntitySystemBase, ITickSystem
     {
         private readonly EntityFactory _entityFactory;
-        private readonly EntityViewService _entityViewService;
+        private readonly IEntityViewSpawner _entityViewSpawner;
         private readonly WorldLocationService _locationService;
 
         protected override EntityQuery EntityQuery { get; } = new(RestrictionState.Disabled, new[] { typeof(DespawnModule) });
@@ -24,11 +24,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             IGlobalEventBus globalEventBus,
             EntityRepository repository,
             EntityFactory entityFactory,
-            EntityViewService entityViewService,
+            IEntityViewSpawner entityViewSpawner,
             WorldLocationService locationService) : base(globalEventBus, repository)
         {
             _entityFactory = entityFactory;
-            _entityViewService = entityViewService;
+            _entityViewSpawner = entityViewSpawner;
             _locationService = locationService;
 
             TrackGlobalEvent<SpawnEntityRequest>(OnEntitySpawnRequested);
@@ -157,7 +157,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _locationService.Place(entity, location, request.Placement);
 
             // 8) Spawn view for the entity
-            _entityViewService.SpawnEntityView(entity);
+            _entityViewSpawner.SpawnEntityView(entity);
 
             // 9) Publish entity spawned event
             GlobalEventBus.Publish(new EntitySpawnedEvent(entity));
@@ -170,7 +170,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             var stateModule = request.Entity.GetModule<RestrictionStateModule>();
             stateModule.Add(RestrictionState.Disabled);
 
-            _entityViewService.DespawnEntityView(request.Entity);
+            _entityViewSpawner.DespawnEntityView(request.Entity);
             // For now entity does not exist if it does not have view
             // There will be a big TODO in the future if this will change
             EntityRepository.Remove(request.Entity.Id);

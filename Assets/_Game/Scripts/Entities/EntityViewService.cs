@@ -3,7 +3,13 @@ using System.Collections.Generic;
 
 namespace Assets._Game.Scripts.Entities
 {
-    public sealed class EntityViewService
+    public interface IEntityViewSpawner
+    {
+        void SpawnEntityView(Entity entity);
+        void DespawnEntityView(Entity entity);
+    }
+
+    public sealed class EntityViewService : IEntityViewSpawner
     {
         private readonly Dictionary<Entity, EntityView> _entitiesMapping = new();
 

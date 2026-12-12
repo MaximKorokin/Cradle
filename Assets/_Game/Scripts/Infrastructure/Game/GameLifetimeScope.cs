@@ -162,7 +162,7 @@ namespace Assets._Game.Scripts.Infrastructure.Game
 
         private void RegisterEntityFeature(IContainerBuilder builder)
         {
-            builder.Register<EntityViewService>(Lifetime.Singleton);
+            builder.Register<EntityViewService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
             builder.Register<StatusEffectDefinitionCatalog>(Lifetime.Singleton);
 
