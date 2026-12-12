@@ -20,6 +20,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         public bool HoldLoads { get; set; }
         public bool HoldUnloads { get; set; }
         public HashSet<LocationDefinition> FailingLocations { get; } = new();
+        public HashSet<LocationDefinition> FailingUnloads { get; } = new();
         public List<(LocationDefinition Definition, int Slot, Vector2 Origin)> LoadCalls { get; } = new();
         public List<LoadedLocation> UnloadCalls { get; } = new();
 
@@ -69,6 +70,11 @@ namespace Assets._Game.Tests.EditMode.Locations
         public Task UnloadAsync(LoadedLocation location)
         {
             UnloadCalls.Add(location);
+
+            if (FailingUnloads.Contains(location.Definition))
+            {
+                return Task.FromException(new InvalidOperationException($"Scene of '{location.Definition.name}' failed to unload."));
+            }
 
             if (!HoldUnloads)
             {

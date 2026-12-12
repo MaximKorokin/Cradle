@@ -86,6 +86,13 @@ namespace Assets._Game.Tests.EditMode.Locations
             return entity;
         }
 
+        public Entity CreateEntityIn(LoadedLocation location, OriginType originType)
+        {
+            var entity = CreateEntity(originType);
+            Service.Place(entity, location, new LocationPlacement(location.Definition));
+            return entity;
+        }
+
         /// <summary>Loads a location whose load is not held.</summary>
         public LoadedLocation Load(LocationDefinition location)
         {

@@ -3,6 +3,7 @@ using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
+using Assets._Game.Scripts.Shared;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -17,9 +18,10 @@ namespace Assets._Game.Scripts.Locations
 
     /// <summary>
     /// Keeps several locations loaded at once, each in its own slot along the X axis,
-    /// and places and moves entities between them.
+    /// and places and moves entities between them. A location without unbound entities
+    /// unloads after <see cref="LocationConfig.UnloadDelay"/> together with its bound entities.
     /// </summary>
-    public sealed class WorldLocationService : ILocationRegistry
+    public sealed class WorldLocationService : ILocationRegistry, ISystem, ITickSystem
     {
         private readonly IGlobalEventBus _globalEventBus;
         private readonly EntityRepository _entityRepository;
@@ -28,10 +30,13 @@ namespace Assets._Game.Scripts.Locations
 
         private readonly Dictionary<string, LoadedLocation> _loadedLocations = new();
         private readonly Dictionary<string, Task<LoadedLocation>> _loadingLocations = new();
+        private readonly Dictionary<string, Task> _unloadingLocations = new();
         private readonly Dictionary<string, float> _idleTimes = new();
-        private readonly Dictionary<string, int> _pendingArrivals = new();
         private readonly HashSet<int> _usedSlots = new();
         private readonly HashSet<string> _movingEntityIds = new();
+        private readonly HashSet<string> _occupiedLocationIds = new();
+        private readonly List<LoadedLocation> _expiredLocations = new();
+        private readonly List<Entity> _entitiesToDespawn = new();
 
         public WorldLocationService(
             IGlobalEventBus globalEventBus,
@@ -48,6 +53,35 @@ namespace Assets._Game.Scripts.Locations
         public static bool IsBoundToLocation(Entity entity)
         {
             return !entity.TryGetModule<OriginModule>(out var originModule) || originModule.IsBoundToLocation;
+        }
+
+        public void Tick(float delta)
+        {
+            _occupiedLocationIds.Clear();
+            foreach (var entity in _entityRepository.All)
+            {
+                if (!IsBoundToLocation(entity) && entity.TryGetModule<LocationModule>(out var locationModule) && locationModule.CurrentLocationId != null)
+                {
+                    _occupiedLocationIds.Add(locationModule.CurrentLocationId);
+                }
+            }
+
+            _expiredLocations.Clear();
+            foreach (var location in _loadedLocations.Values)
+            {
+                var locationId = location.Definition.Id;
+                var idleTime = _occupiedLocationIds.Contains(locationId) ? 0f : _idleTimes[locationId] + delta;
+                _idleTimes[locationId] = idleTime;
+                if (idleTime >= _locationConfig.UnloadDelay)
+                {
+                    _expiredLocations.Add(location);
+                }
+            }
+
+            foreach (var location in _expiredLocations)
+            {
+                BeginUnload(location);
+            }
         }
 
         public bool TryGetLoaded(string locationId, out LoadedLocation location)
@@ -94,8 +128,6 @@ namespace Assets._Game.Scripts.Locations
             {
                 spatialModule.SynchronizePosition(worldPosition);
             }
-            _idleTimes[toLocationId] = 0f;
-
             _globalEventBus.Publish(new EntityLocationChangedEvent(entity, fromLocationId, toLocationId));
         }
 
@@ -114,8 +146,6 @@ namespace Assets._Game.Scripts.Locations
                 throw new InvalidOperationException($"Entity '{entity.Id}' is already moving to another location.");
             }
 
-            var destinationId = placement.Location.Id;
-            ChangePendingArrivals(destinationId, 1);
             try
             {
                 var location = await EnsureLoadedAsync(placement.Location);
@@ -133,7 +163,6 @@ namespace Assets._Game.Scripts.Locations
             finally
             {
                 _movingEntityIds.Remove(entity.Id);
-                ChangePendingArrivals(destinationId, -1);
             }
         }
 
@@ -141,6 +170,11 @@ namespace Assets._Game.Scripts.Locations
         {
             try
             {
+                if (_unloadingLocations.TryGetValue(definition.Id, out var unloading))
+                {
+                    await unloading;
+                }
+
                 var slot = TakeFreeSlot();
                 try
                 {
@@ -164,6 +198,58 @@ namespace Assets._Game.Scripts.Locations
             }
         }
 
+        /// <summary>
+        /// Despawns the entities of the location while it is still registered, so their despawn
+        /// handling can still resolve it, then unregisters it and unloads its scene.
+        /// </summary>
+        private void BeginUnload(LoadedLocation location)
+        {
+            var locationId = location.Definition.Id;
+
+            _entitiesToDespawn.Clear();
+            foreach (var entity in _entityRepository.All)
+            {
+                if (entity.TryGetModule<LocationModule>(out var locationModule) && locationModule.CurrentLocationId == locationId)
+                {
+                    _entitiesToDespawn.Add(entity);
+                }
+            }
+            foreach (var entity in _entitiesToDespawn)
+            {
+                _globalEventBus.Publish(new DespawnEntityRequest(entity));
+            }
+            _entitiesToDespawn.Clear();
+
+            _loadedLocations.Remove(locationId);
+            _idleTimes.Remove(locationId);
+
+            var unload = UnloadAsync(location);
+            // An unload that finished inside the call has already removed its entry
+            if (!unload.IsCompleted)
+            {
+                _unloadingLocations[locationId] = unload;
+            }
+        }
+
+        private async Task UnloadAsync(LoadedLocation location)
+        {
+            try
+            {
+                await _sceneLoader.UnloadAsync(location);
+                _usedSlots.Remove(location.Slot);
+            }
+            catch (Exception exception)
+            {
+                // The slot stays taken: a scene that failed to unload may still occupy it
+                SLog.Exception(exception);
+            }
+            finally
+            {
+                _unloadingLocations.Remove(location.Definition.Id);
+                _globalEventBus.Publish(new LocationUnloadedEvent(location));
+            }
+        }
+
         private int TakeFreeSlot()
         {
             var slot = 0;
@@ -173,20 +259,6 @@ namespace Assets._Game.Scripts.Locations
             }
             _usedSlots.Add(slot);
             return slot;
-        }
-
-        private void ChangePendingArrivals(string locationId, int change)
-        {
-            _pendingArrivals.TryGetValue(locationId, out var arrivals);
-            arrivals += change;
-            if (arrivals > 0)
-            {
-                _pendingArrivals[locationId] = arrivals;
-            }
-            else
-            {
-                _pendingArrivals.Remove(locationId);
-            }
         }
     }
 
