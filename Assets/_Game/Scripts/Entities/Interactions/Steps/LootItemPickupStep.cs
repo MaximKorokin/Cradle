@@ -28,7 +28,9 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
 
             var lootItemModule = context.Target.GetModule<LootItemModule>();
             var inventory = context.Source.GetModule<InventoryModule>().Inventory;
-            var item = _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.Amount);
+            var item = lootItemModule.InstanceData != null
+                ? _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.InstanceData, lootItemModule.Amount)
+                : _itemInstanceDataFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.Amount);
             var added = inventory.Add(item.Snapshot);
 
             if (added <= 0)

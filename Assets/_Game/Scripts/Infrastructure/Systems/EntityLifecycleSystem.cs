@@ -241,16 +241,18 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly ItemDefinition _itemDefinition;
         private readonly int _amount;
+        private readonly IItemInstanceData _instanceData;
 
-        public LootItemEntityPreInitializer(ItemDefinition itemDefinition, int amount)
+        public LootItemEntityPreInitializer(ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData = null)
         {
             _itemDefinition = itemDefinition;
             _amount = amount;
+            _instanceData = instanceData;
         }
 
         public void PreInitialize(Entity entity)
         {
-            entity.AddModule(new LootItemModule(_itemDefinition, _amount));
+            entity.AddModule(new LootItemModule(_itemDefinition, _amount, _instanceData));
         }
     }
 
