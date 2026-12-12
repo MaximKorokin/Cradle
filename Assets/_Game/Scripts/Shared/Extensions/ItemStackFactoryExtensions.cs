@@ -7,6 +7,12 @@ namespace Assets._Game.Scripts.Shared.Extensions
     {
         public static ItemStack CreateAndApply(this ItemStackFactory factory, string definitionId, ItemStackSave save)
         {
+            if (!factory.HasDefinition(definitionId))
+            {
+                SLog.Error($"Skipping saved item {definitionId}: its definition no longer exists");
+                return null;
+            }
+
             var item = factory.Create(definitionId, save.Amount);
             factory.Apply(item, save);
             return item;
