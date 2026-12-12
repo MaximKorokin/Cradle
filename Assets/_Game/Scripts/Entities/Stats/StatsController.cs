@@ -114,7 +114,7 @@ namespace Assets._Game.Scripts.Entities.Stats
         {
             foreach (var kv in _stats)
             {
-                int removed = kv.Value.RemoveBySource(source);
+                var removed = kv.Value.RemoveBySource(source);
                 if (removed > 0)
                 {
                     _statRegulator.RegulateAfterChange(this, kv.Key);

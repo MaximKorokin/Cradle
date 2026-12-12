@@ -160,12 +160,12 @@ namespace Assets._Game.Scripts.UI.Systems.DragDrop
                 "Confirm Sale",
                 amount =>
                 {
-                    int totalPrice = sellPricePerUnit * amount;
+                    var totalPrice = sellPricePerUnit * amount;
                     return $"Sell {amount}x {itemStack.Value.Definition.Name} for {totalPrice}g?";
                 },
                 amount =>
                 {
-                    int totalPrice = sellPricePerUnit * amount;
+                    var totalPrice = sellPricePerUnit * amount;
                     PublishCommand(new SellToShopCommand(
                         shopView.Data.ContainerPath,
                         shopView.Data.BuyerInventoryPath,
@@ -199,12 +199,12 @@ namespace Assets._Game.Scripts.UI.Systems.DragDrop
                 "Confirm Purchase",
                 amount =>
                 {
-                    int totalPrice = buyPricePerUnit * amount;
+                    var totalPrice = buyPricePerUnit * amount;
                     return $"Buy {amount}x {shopItemStack.Value.Definition.Name} for {totalPrice}g?";
                 },
                 amount =>
                 {
-                    int totalPrice = buyPricePerUnit * amount;
+                    var totalPrice = buyPricePerUnit * amount;
                     PublishCommand(new BuyFromShopCommand(
                         shopSlot.SlotView.ContainerPath,
                         shopSlot.ShopView.Data.BuyerInventoryPath,

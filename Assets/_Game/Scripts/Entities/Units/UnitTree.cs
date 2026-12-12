@@ -204,7 +204,7 @@ namespace Assets._Game.Scripts.Entities.Units
         private static void ApplyOrderRecursive(UnitView unit, int parentOrder)
         {
             // Order is relative to the immediate parent
-            int myOrder = parentOrder + unit.RelativeOrderInLayer;
+            var myOrder = parentOrder + unit.RelativeOrderInLayer;
             unit.SpriteRenderer.sortingOrder = myOrder;
 
             for (int i = 0; i < unit.Children.Count; i++)

@@ -79,7 +79,7 @@ namespace Assets._Game.Scripts.Items.Shop
 
         public int Count(ItemKey key)
         {
-            int total = 0;
+            var total = 0;
             foreach (var (_, snapshot) in Enumerate())
             {
                 if (snapshot != null && snapshot.Value.Key.Equals(key))
@@ -122,8 +122,8 @@ namespace Assets._Game.Scripts.Items.Shop
                 return 0;
             }
 
-            int remaining = amount;
-            int removed = 0;
+            var remaining = amount;
+            var removed = 0;
 
             for (int i = _slots.Count - 1; i >= 0 && remaining > 0; i--)
             {
@@ -141,7 +141,7 @@ namespace Assets._Game.Scripts.Items.Shop
                 // For infinite items, we don't actually remove anything
                 if (slotData.IsInfinite)
                 {
-                    int toRemove = Math.Min(remaining, slotData.Stack.Definition.MaxAmount);
+                    var toRemove = Math.Min(remaining, slotData.Stack.Definition.MaxAmount);
                     remaining -= toRemove;
                     removed += toRemove;
 
@@ -154,7 +154,7 @@ namespace Assets._Game.Scripts.Items.Shop
                 }
 
                 // For finite items, remove normally
-                int r = slotData.Stack.RemoveUpTo(remaining);
+                var r = slotData.Stack.RemoveUpTo(remaining);
                 remaining -= r;
                 removed += r;
 
@@ -218,7 +218,7 @@ namespace Assets._Game.Scripts.Items.Shop
 
             if (slotData?.Stack is null)
             {
-                int put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
+                var put = Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
                 var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, put);
                 _slots[slot.Index] = new ShopSlotData(newStack, false);
                 ShopChanged?.Invoke(new(slot, ShopChangeKind.Added, _slots[slot.Index].Stack.Snapshot));
@@ -257,7 +257,7 @@ namespace Assets._Game.Scripts.Items.Shop
             // For infinite items, we don't actually remove anything
             if (slotData.IsInfinite)
             {
-                int removed = Math.Min(amount, slotData.Stack.Definition.MaxAmount);
+                var removed = Math.Min(amount, slotData.Stack.Definition.MaxAmount);
                 // Notify updated but item stays at MaxAmount
                 ShopChanged?.Invoke(new(slot, ShopChangeKind.Updated, Get(slot)));
                 SlotChanged?.Invoke(slot);
@@ -266,7 +266,7 @@ namespace Assets._Game.Scripts.Items.Shop
             }
 
             // For finite items, remove normally
-            int actualRemoved = slotData.Stack.RemoveUpTo(amount);
+            var actualRemoved = slotData.Stack.RemoveUpTo(amount);
             if (actualRemoved <= 0)
             {
                 return 0;

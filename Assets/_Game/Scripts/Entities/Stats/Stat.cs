@@ -18,7 +18,7 @@ namespace Assets._Game.Scripts.Entities.Stats
         private static readonly Comparison<(StatModifierSource Source, StatModifier Modifier)> ModifierComparison =
             (a, b) =>
             {
-                int comparison = ((int)a.Modifier.Stage).CompareTo((int)b.Modifier.Stage);
+                var comparison = ((int)a.Modifier.Stage).CompareTo((int)b.Modifier.Stage);
                 if (comparison != 0)
                 {
                     return comparison;
@@ -61,11 +61,11 @@ namespace Assets._Game.Scripts.Entities.Stats
 
         public float Calculate()
         {
-            float value = BaseValue;
+            var value = BaseValue;
 
-            float addAccumulated = 0f;
-            float multiplyAccumulated = 0f;
-            float postMultiplyAccumulated = 0f;
+            var addAccumulated = 0f;
+            var multiplyAccumulated = 0f;
+            var postMultiplyAccumulated = 0f;
 
             float? overrideValue = null;
             float? clampMin = null;

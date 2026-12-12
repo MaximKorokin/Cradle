@@ -45,8 +45,8 @@ namespace Assets._Game.Scripts.Items
         {
             if (amount <= 0) return 0;
 
-            int space = Math.Max(0, Definition.MaxAmount - Amount);
-            int add = Math.Min(space, amount);
+            var space = Math.Max(0, Definition.MaxAmount - Amount);
+            var add = Math.Min(space, amount);
             Amount += add;
             return add;
         }
@@ -55,7 +55,7 @@ namespace Assets._Game.Scripts.Items
         {
             if (amount <= 0) return 0;
 
-            int rem = Math.Min(Amount, amount);
+            var rem = Math.Min(Amount, amount);
             Amount -= rem;
             return rem;
         }

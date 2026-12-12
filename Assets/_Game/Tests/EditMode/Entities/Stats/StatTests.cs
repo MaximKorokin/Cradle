@@ -98,7 +98,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
                 stat.Calculate();
             }
 
-            float value = stat.Calculate();
+            var value = stat.Calculate();
 
             Assert.AreEqual(overrideCount, value, Tolerance);
         }
@@ -171,7 +171,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
             stat.AddModifier(_source, CreateAdd(1f));
             stat.AddModifier(otherSource, CreateAdd(2f));
 
-            int removed = stat.RemoveBySource(_source);
+            var removed = stat.RemoveBySource(_source);
 
             Assert.AreEqual(2, removed);
             Assert.AreEqual(12f, stat.Calculate(), Tolerance);

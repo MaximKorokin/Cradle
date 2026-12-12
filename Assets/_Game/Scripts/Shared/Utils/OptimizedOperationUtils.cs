@@ -21,7 +21,7 @@ namespace Assets._Game.Scripts.Shared.Utils
 
         public static void Copy<T>(IReadOnlyCollection<T> from, T[] to)
         {
-            int i = 0;
+            var i = 0;
             foreach (var item in from)
             {
                 to[i++] = item;
@@ -30,12 +30,12 @@ namespace Assets._Game.Scripts.Shared.Utils
 
         public static int CollectUnique<T>(T[] source, T[] buffer) where T : class
         {
-            int count = 0;
+            var count = 0;
             for (int i = 0; i < source.Length; i++)
             {
                 if (source[i] == null) break;
 
-                bool exists = false;
+                var exists = false;
                 for (int j = 0; j < count; j++)
                 {
                     if (buffer[j].Equals(source[i]))

@@ -38,7 +38,7 @@ namespace Assets._Game.Scripts.Entities.Modules
                 newActions[i] = _actions[i];
             }
 
-            int index = _actions.Count;
+            var index = _actions.Count;
             foreach (var action in _initialSpecialActions.Values)
             {
                 newActions[index++] = action;
