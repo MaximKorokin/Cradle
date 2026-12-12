@@ -234,6 +234,34 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
             Assert.IsFalse(_service.CanCraft(recipe, max + 1, inventory));
         }
 
+        [Test]
+        public void CanCraft_IngredientWithZeroAmount_IgnoresIt()
+        {
+            var recipe = CreateRecipe(_plank, 1, (_wood, 1), (_stone, 0));
+            var inventory = CreateInventory(4, (_wood, 3));
+
+            Assert.IsTrue(_service.CanCraft(recipe, 1, inventory));
+            Assert.AreEqual(3, _service.CalculateMaxCraftable(recipe, inventory));
+        }
+
+        [Test]
+        public void CanCraftAny_ResultFitsWithoutFreedSpace_ReturnsTrue()
+        {
+            var recipe = CreateRecipe(_plank, 1, (_wood, 1));
+            var inventory = CreateInventory(2, (_wood, 5));
+
+            Assert.IsTrue(_service.CanCraftAny(recipe, inventory));
+        }
+
+        [Test]
+        public void CanCraftAny_NotEnoughIngredients_ReturnsFalse()
+        {
+            var recipe = CreateRecipe(_plank, 1, (_wood, 2));
+            var inventory = CreateInventory(2, (_wood, 1));
+
+            Assert.IsFalse(_service.CanCraftAny(recipe, inventory));
+        }
+
         private InventoryModel CreateInventory(int capacity, params (ItemDefinition Item, int Amount)[] stacks)
         {
             var inventory = _context.CreateInventory(capacity);

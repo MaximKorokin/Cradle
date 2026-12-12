@@ -177,7 +177,9 @@ namespace Assets._Game.Scripts.Shared.Utils
                 fromSlot < 0 ||
                 toSlot < 0 ||
                 (ReferenceEquals(fromContainer, toContainer) && fromSlot == toSlot))
+            {
                 return false;
+            }
 
             var fromSnapshot = fromContainer.Get(fromSlot);
             var toSnapshot = toContainer.Get(toSlot);
@@ -187,10 +189,7 @@ namespace Assets._Game.Scripts.Shared.Utils
                 return false;
             }
 
-            if (fromSnapshot != null &&
-                toSnapshot != null &&
-                fromSnapshot.Value.Key.Equals(toSnapshot.Value.Key) &&
-                fromSnapshot.Value.Amount <= toSnapshot.Value.Definition.MaxAmount - toSnapshot.Value.Amount)
+            if (fromSnapshot != null && toSnapshot != null && CanMergeInto(fromSnapshot.Value, toSnapshot.Value))
             {
                 return TryMoveAmountWithRollback(fromContainer, fromSlot, toContainer, toSlot, fromSnapshot.Value.Amount);
             }
@@ -254,6 +253,11 @@ namespace Assets._Game.Scripts.Shared.Utils
             fromContainer.AddToSlot(fromSlot, fromSnapshot.Value);
             toContainer.AddToSlot(toSlot, toSnapshot.Value);
             return false;
+        }
+
+        public static bool CanMergeInto(ItemStackSnapshot from, ItemStackSnapshot to)
+        {
+            return from.Key.Equals(to.Key) && from.Amount <= to.Definition.MaxAmount - to.Amount;
         }
 
         public static bool Has(this IItemContainer container, ItemKey key, int amount)
@@ -517,6 +521,7 @@ namespace Assets._Game.Scripts.Shared.Utils
                     RollbackRemoveEquipment(equipmentModel, removedItems);
                     return false;
                 }
+
                 removedItems.Add((slot, item));
             }
 

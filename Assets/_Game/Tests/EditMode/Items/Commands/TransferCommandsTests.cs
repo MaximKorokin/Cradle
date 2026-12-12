@@ -157,6 +157,20 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
+        public void TransferToSlot_UnstorableStackFromStorageOntoSameStack_MergesStacks()
+        {
+            var shard = _context.Items.CreateItem("Quest Shard", 10, ItemTestContext.CreateRestrictionTrait(ItemRestrictions.Unstorable));
+            _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(shard, 3));
+            _context.Storage.AddToSlot(new InventorySlot(0), _context.CreateStack(shard, 2));
+
+            var result = _context.Handler.Handle(new TransferToContainerSlotCommand(_context.StoragePath, 0, _context.InventoryPath, 0, 2));
+
+            Assert.IsTrue(result);
+            Assert.AreEqual(5, _context.Inventory.Get(new InventorySlot(0)).Value.Amount);
+            Assert.IsNull(_context.Storage.Get(new InventorySlot(0)));
+        }
+
+        [Test]
         public void Unequip_UnstorableItemToStorage_KeepsItEquipped()
         {
             _context.Equipment.AddToSlot(ItemCommandTestContext.HelmetSlot, _context.CreateStack(_cursedHelmet, 1));
@@ -239,6 +253,20 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
                 _context.StoragePath, 0, _context.EquipmentPath, ItemCommandTestContext.HelmetSlot.ToInt64()));
 
             // The swap would put the unstorable helmet into storage
+            Assert.IsFalse(result);
+            Assert.AreEqual(_cursedHelmet, _context.Equipment.Get(ItemCommandTestContext.HelmetSlot).Value.Definition);
+            Assert.AreEqual(cap, _context.Storage.Get(new InventorySlot(0)).Value.Definition);
+        }
+
+        [Test]
+        public void Transfer_FromStorageIntoEquipmentOverUnstorableItem_KeepsBothInPlace()
+        {
+            var cap = _context.Items.CreateEquipment("Cap", EquipmentSlotType.Helmet);
+            _context.Equipment.AddToSlot(ItemCommandTestContext.HelmetSlot, _context.CreateStack(_cursedHelmet, 1));
+            _context.Storage.AddToSlot(new InventorySlot(0), _context.CreateStack(cap, 1));
+
+            var result = _context.Handler.Handle(new TransferToContainerCommand(_context.StoragePath, 0, _context.EquipmentPath, 1));
+
             Assert.IsFalse(result);
             Assert.AreEqual(_cursedHelmet, _context.Equipment.Get(ItemCommandTestContext.HelmetSlot).Value.Definition);
             Assert.AreEqual(cap, _context.Storage.Get(new InventorySlot(0)).Value.Definition);

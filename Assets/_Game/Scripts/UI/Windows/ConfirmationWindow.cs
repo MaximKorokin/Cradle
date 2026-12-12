@@ -34,10 +34,11 @@ namespace Assets._Game.Scripts.UI.Windows
             _cancelButton.onClick.RemoveListener(OnCancelButtonClicked);
         }
 
-        public void Render(string title, string message)
+        public void Render(string title, string message, bool canConfirm)
         {
             _titleText.text = title;
             _messageText.text = message;
+            _confirmButton.interactable = canConfirm;
         }
 
         private void OnConfirmButtonClicked()

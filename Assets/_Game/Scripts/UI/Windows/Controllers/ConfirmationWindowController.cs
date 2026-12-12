@@ -29,15 +29,15 @@ namespace Assets._Game.Scripts.UI.Windows.Controllers
             Window.ConfirmationResult -= OnConfirmationResult;
         }
 
+        protected override void Redraw()
+        {
+            Window.Render(Arguments.Title, Arguments.Message, Arguments.CanConfirm);
+        }
+
         private void OnConfirmationResult(bool confirmed)
         {
             Arguments.OnDecisionCallback?.Invoke(confirmed);
             _globalEventBus.Publish(new WindowCloseRequest(Window));
-        }
-
-        protected override void Redraw()
-        {
-            Window.Render(Arguments.Title, Arguments.Message);
         }
     }
 
@@ -46,12 +46,14 @@ namespace Assets._Game.Scripts.UI.Windows.Controllers
         public readonly string Title;
         public readonly string Message;
         public readonly Action<bool> OnDecisionCallback;
+        public readonly bool CanConfirm;
 
-        public ConfirmationWindowControllerArguments(string title, string message, Action<bool> onDecisionCallback)
+        public ConfirmationWindowControllerArguments(string title, string message, Action<bool> onDecisionCallback, bool canConfirm = true)
         {
             Title = title;
             Message = message;
             OnDecisionCallback = onDecisionCallback;
+            CanConfirm = canConfirm;
         }
     }
 }

@@ -249,6 +249,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 SlotChanged?.Invoke(slot);
                 Changed?.Invoke();
             }
+
             return added;
         }
 
@@ -298,6 +299,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                     {
                         InventoryChanged?.Invoke(new(slot, InventoryChangeKind.Updated, s.Snapshot));
                     }
+
                     SlotChanged?.Invoke(slot);
                     Changed?.Invoke();
                 }
@@ -337,6 +339,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 {
                     InventoryChanged?.Invoke(new(slot, InventoryChangeKind.Updated, s.Snapshot));
                 }
+
                 SlotChanged?.Invoke(slot);
                 Changed?.Invoke();
             }
@@ -435,6 +438,7 @@ namespace Assets._Game.Scripts.Items.Inventory
             {
                 return 0;
             }
+
             if (!IsValidSlot(slot))
             {
                 return 0;
@@ -472,6 +476,7 @@ namespace Assets._Game.Scripts.Items.Inventory
             {
                 return false;
             }
+
             // Unsubscribe old handlers, swap, then resubscribe so handlers report correct slot
             UnsubscribeSlot(a.Index);
             UnsubscribeSlot(b.Index);
@@ -503,6 +508,7 @@ namespace Assets._Game.Scripts.Items.Inventory
                 SlotChanged?.Invoke(slot);
                 Changed?.Invoke();
             }
+
             slot.InstanceDataChanged += Handler;
             _instanceDataSubscriptions[index] = Handler;
         }

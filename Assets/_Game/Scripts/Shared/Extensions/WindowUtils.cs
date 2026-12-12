@@ -38,7 +38,7 @@ namespace Assets._Game.Scripts.Shared.Extensions
             }
         }
 
-        public static void ShowConfirmation(IGlobalEventBus globalEventBus, string title, string message, Action<bool> onDecision)
+        public static void ShowConfirmation(IGlobalEventBus globalEventBus, string title, string message, Action<bool> onDecision, bool canConfirm = true)
         {
             globalEventBus.Publish(
                 new WindowOpenRequest(
@@ -49,7 +49,8 @@ namespace Assets._Game.Scripts.Shared.Extensions
                         confirmed =>
                         {
                             onDecision?.Invoke(confirmed);
-                        }),
+                        },
+                        canConfirm),
                     default,
                     ScreenUtils.ScreenCenter));
         }
@@ -75,18 +76,24 @@ namespace Assets._Game.Scripts.Shared.Extensions
             }
         }
 
-        public static void ShowAmountPickerThenConfirmation(IGlobalEventBus globalEventBus, int amount, int maxAmount, string title, Func<int, string> messageBuilder, Action<int> onConfirmed)
+        public static void ShowAmountPickerThenConfirmation(IGlobalEventBus globalEventBus, int amount, int maxAmount, string title, Func<int, string> messageBuilder, Action<int> onConfirmed, Func<int, bool> canConfirm = null)
         {
             ShowAmountPickerIfNeeded(globalEventBus, amount, maxAmount, selectedAmount =>
             {
                 var message = messageBuilder(selectedAmount);
-                ShowConfirmation(globalEventBus, title, message, confirmed =>
-                {
-                    if (confirmed)
+                var isConfirmable = canConfirm?.Invoke(selectedAmount) ?? true;
+                ShowConfirmation(
+                    globalEventBus,
+                    title,
+                    message,
+                    confirmed =>
                     {
-                        onConfirmed?.Invoke(selectedAmount);
-                    }
-                });
+                        if (confirmed)
+                        {
+                            onConfirmed?.Invoke(selectedAmount);
+                        }
+                    },
+                    isConfirmable);
             });
         }
 

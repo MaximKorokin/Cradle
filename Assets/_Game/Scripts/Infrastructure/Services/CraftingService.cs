@@ -30,13 +30,23 @@ namespace Assets._Game.Scripts.Infrastructure.Services
 
         public bool CanCraftAny(CraftingRecipeDefinition recipe, InventoryModel inventoryModel)
         {
+            if (recipe == null || inventoryModel == null || recipe.Result.Amount <= 0 || GetMaxCraftsByIngredients(recipe, inventoryModel) <= 0)
+            {
+                return false;
+            }
+
+            if (inventoryModel.PreviewAdd(CreateResult(recipe, 1)) >= recipe.Result.Amount)
+            {
+                return true;
+            }
+
             // Consuming more ingredients can free a slot that a single craft does not
             return CalculateMaxCraftable(recipe, inventoryModel) > 0;
         }
 
         public int CalculateMaxCraftable(CraftingRecipeDefinition recipe, InventoryModel inventoryModel, int maxCount = int.MaxValue)
         {
-            if (recipe == null || inventoryModel == null || maxCount <= 0)
+            if (recipe == null || inventoryModel == null || maxCount <= 0 || recipe.Result.Amount <= 0)
             {
                 return 0;
             }
@@ -55,8 +65,8 @@ namespace Assets._Game.Scripts.Infrastructure.Services
             var resultSpace = working.PreviewAdd(_itemStackFactory.Create(recipe.Result.ItemDefinition.Id, int.MaxValue / 2).Snapshot);
             upperBound = System.Math.Min(upperBound, resultSpace / recipe.Result.Amount);
 
-            // Freed space is not monotonic (one craft may not empty a slot that two crafts do),
-            // so look for the largest count that fits
+            // Whether a count fits is not monotonic: one craft may leave a partial ingredient stack
+            // that two crafts empty, so look for the largest count that fits
             for (int count = upperBound; count > 0; count--)
             {
                 if (FitsAfterIngredients(recipe, count, inventoryModel, working))
@@ -90,6 +100,11 @@ namespace Assets._Game.Scripts.Infrastructure.Services
             var maxCrafts = int.MaxValue;
             foreach (var ingredient in recipe.Ingredients)
             {
+                if (ingredient.Amount <= 0)
+                {
+                    continue;
+                }
+
                 var key = ItemKey.From(ingredient.Item, null);
                 maxCrafts = System.Math.Min(maxCrafts, inventoryModel.Count(key) / ingredient.Amount);
             }
@@ -97,7 +112,7 @@ namespace Assets._Game.Scripts.Infrastructure.Services
             return maxCrafts;
         }
 
-        // The working inventory is overwritten with the source contents first.
+        // The working inventory is overwritten with the source contents first
         private bool FitsAfterIngredients(CraftingRecipeDefinition recipe, int craftCount, InventoryModel source, InventoryModel working)
         {
             CopySlots(source, working);

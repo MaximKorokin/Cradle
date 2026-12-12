@@ -49,13 +49,8 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
                 amount => _craftingService.CanCraft(recipe, amount, Data.InventoryModel)
                     ? $"Craft {amount}x {recipe.Result.ItemDefinition.Name}?"
                     : $"Not enough space to craft {amount}x {recipe.Result.ItemDefinition.Name}",
-                selectedAmount =>
-                {
-                    if (_craftingService.CanCraft(recipe, selectedAmount, Data.InventoryModel))
-                    {
-                        _globalEventBus.Publish(new CraftRequest(Data.InventoryPath, recipe.Id, selectedAmount));
-                    }
-                });
+                selectedAmount => _globalEventBus.Publish(new CraftRequest(Data.InventoryPath, recipe.Id, selectedAmount)),
+                amount => _craftingService.CanCraft(recipe, amount, Data.InventoryModel));
         }
     }
 }

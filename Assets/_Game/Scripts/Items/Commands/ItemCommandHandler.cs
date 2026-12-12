@@ -79,7 +79,9 @@ namespace Assets._Game.Scripts.Items.Commands
             if (!path.HasData || string.IsNullOrWhiteSpace(path.EntityId) ||
                 !_entityRepository.TryGet(path.EntityId, out var entity) ||
                 !entity.TryGetModule<StatModule>(out var statModule))
+            {
                 return null;
+            }
 
             return statModule.Stats.BeginTransaction();
         }
@@ -154,9 +156,12 @@ namespace Assets._Game.Scripts.Items.Commands
                     return false;
                 }
 
-                // Swapping a whole stack would move the target item the other way
+                // A whole stack that does not merge into the target swaps with it, moving the target item the other way
                 var target = to.Get(c.ToSlot);
-                if (item.Value.Amount == c.Amount && target != null && IsBlockedFromStorage(target.Value, c.FromContainer))
+                if (item.Value.Amount == c.Amount
+                    && target != null
+                    && !ItemContainerUtils.CanMergeInto(item.Value, target.Value)
+                    && IsBlockedFromStorage(target.Value, c.FromContainer))
                 {
                     return false;
                 }
@@ -312,6 +317,7 @@ namespace Assets._Game.Scripts.Items.Commands
                 PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDrop, c.FromContainer, default, item.Value.Definition, removedAmount);
                 return true;
             }
+
             return false;
         }
 
@@ -548,6 +554,7 @@ namespace Assets._Game.Scripts.Items.Commands
                     PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDisappear, c.EnchantableItem.ContainerPath, default, itemSnapshot?.Definition, 1);
                     break;
             }
+
             return true;
         }
     }
