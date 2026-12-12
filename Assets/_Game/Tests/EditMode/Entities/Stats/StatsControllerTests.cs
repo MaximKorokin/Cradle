@@ -192,8 +192,6 @@ namespace Assets._Game.Tests.EditMode.Entities.Stats
         }
 
         [Test]
-
-        [Ignore("Known bug: ContainsModifier creates a missing stat as a side effect")]
         public void ContainsModifier_MissingStat_DoesNotCreateStat()
         {
             _stats.ContainsModifier(_source, CreateAdd(StatId.Strength, 1f));
