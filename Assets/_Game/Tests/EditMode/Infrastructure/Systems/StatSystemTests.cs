@@ -7,9 +7,11 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Items.ItemSets;
+using Assets._Game.Scripts.Shared;
 using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
@@ -18,7 +20,9 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
     {
         private readonly List<Object> _createdObjects = new();
 
+        private EntityRepository _entities;
         private StatSystem _system;
+        private RestrictionStateModule _restrictions;
         private StatModule _stats;
         private StatusEffectsController _statusEffects;
         private StatusEffectDefinition _chargedBuff;
@@ -29,8 +33,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var statsConfig = CreateObject<StatsConfig>();
             ItemTestContext.SetAutoProperty(statsConfig, nameof(StatsConfig.TickRate), 1f);
             var levelingConfig = CreateObject<LevelingConfig>();
-            var entities = new EntityRepository();
-            _system = new StatSystem(new GlobalEventBus(), entities, new DerivedStatsCalculator(), statsConfig, levelingConfig, new ItemSetDefinitionCatalog());
+            _entities = new EntityRepository();
+            _system = new StatSystem(new GlobalEventBus(), _entities, new DerivedStatsCalculator(), statsConfig, levelingConfig, new ItemSetDefinitionCatalog());
 
             var statusEffectsConfig = CreateObject<StatusEffectsConfig>();
             ItemTestContext.SetAutoProperty(statusEffectsConfig, nameof(StatusEffectsConfig.Categories), new[]
@@ -60,7 +64,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 (StatId.PhysicalAttackSpeed, 1f),
             }, new StatRegulator()));
             _statusEffects = new StatusEffectsController(statusEffectsConfig);
-            entity.AddModule(new RestrictionStateModule());
+            _restrictions = new RestrictionStateModule();
+            entity.AddModule(_restrictions);
             entity.AddModule(_stats);
             entity.AddModule(new HealthModule());
             entity.AddModule(new StatusEffectModule(_statusEffects));
@@ -69,7 +74,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 module.Initialize();
             }
 
-            entities.Add(entity);
+            _entities.Add(entity);
             entity.MarkCreated();
         }
 
@@ -111,6 +116,67 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _statusEffects.RemoveStatusEffect(_chargedBuff);
 
             Assert.AreEqual(0f, _stats.Stats.Get(StatId.PhysicalDefence));
+        }
+
+        [Test]
+        public void StatusEffectRemoved_WhileDead_RemovesModifiers()
+        {
+            _statusEffects.AddStatusEffect(_chargedBuff);
+            _restrictions.Add(RestrictionState.Dead);
+
+            _statusEffects.RemoveStatusEffect(_chargedBuff);
+
+            Assert.AreEqual(0f, _stats.Stats.Get(StatId.PhysicalDefence));
+        }
+
+        [Test]
+        public void Tick_SeveralRegeneratingEntities_HealsEach()
+        {
+            var first = CreateRegeneratingEntity(2f);
+            var second = CreateRegeneratingEntity(3f);
+            first.ApplyDamage(50f);
+            second.ApplyDamage(50f);
+            ElapseTickInterval();
+
+            _system.Tick(0f);
+
+            Assert.AreEqual(52f, first.CurrentHealth);
+            Assert.AreEqual(53f, second.CurrentHealth);
+        }
+
+        private HealthModule CreateRegeneratingEntity(float hpRegeneration)
+        {
+            var entity = new Entity(null);
+            var health = new HealthModule();
+            entity.AddModule(new RestrictionStateModule());
+            entity.AddModule(new StatModule(new StatsController(new[]
+            {
+                (StatId.HpMax, 100f),
+                (StatId.HpRegeneration, hpRegeneration),
+                (StatId.SizeScale, 1f),
+                (StatId.Strength, 0f),
+                (StatId.Agility, 0f),
+                (StatId.PhysicalRangeMultiplier, 1f),
+                (StatId.PhysicalAttack, 0f),
+                (StatId.PhysicalAttackSpeed, 1f),
+            }, new StatRegulator())));
+            entity.AddModule(health);
+            foreach (var module in entity.Modules)
+            {
+                module.Initialize();
+            }
+
+            _entities.Add(entity);
+            entity.MarkCreated();
+            return health;
+        }
+
+        private void ElapseTickInterval()
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var tickController = typeof(StatSystem).GetField("_tickController", flags).GetValue(_system);
+            var cooldownCounter = (CooldownCounter)typeof(StatTickController).GetField("_cooldownCounter", flags).GetValue(tickController);
+            cooldownCounter.TimeSinceReset = cooldownCounter.Cooldown;
         }
 
         private T CreateObject<T>() where T : ScriptableObject
