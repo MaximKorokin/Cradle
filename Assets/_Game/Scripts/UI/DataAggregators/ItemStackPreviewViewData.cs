@@ -28,7 +28,10 @@ namespace Assets._Game.Scripts.UI.DataAggregators
         {
             var itemStackSnapshot = GetItemStackSnapshot();
 
-            if (!itemStackSnapshot.HasValue) return default;
+            if (!itemStackSnapshot.HasValue)
+            {
+                return default;
+            }
 
             var equipmentPath = ItemContainerPath.Equipment(_itemContainerPath.EntityId);
             ItemContainerResolver.TryResolveContainer(equipmentPath, out EquipmentModel equipmentModel);
@@ -86,13 +89,23 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             NotifyChanged();
         }
 
-        protected override ItemContainerPath GetContainerPath(string entityId) => new(entityId, _itemContainerPath.ContainerId);
+        protected override ItemContainerPath GetContainerPath(string entityId)
+        {
+            return new(entityId, _itemContainerPath.ContainerId);
+        }
 
         private ItemStackSnapshot? GetItemStackSnapshot()
         {
-            if (_itemContainerPath == default) return _itemStackSnapshot;
+            if (_itemContainerPath == default)
+            {
+                return _itemStackSnapshot;
+            }
 
-            if (!ItemContainerResolver.TryResolveContainer(_itemContainerPath, out var container)) return null;
+            if (!ItemContainerResolver.TryResolveContainer(_itemContainerPath, out var container))
+            {
+                return null;
+            }
+
             return container.Get(_slotIndex);
         }
     }
