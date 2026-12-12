@@ -128,7 +128,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             var result = _context.Handler.Handle(new TransferToContainerSlotCommand(_context.InventoryPath, 0, _context.StoragePath, 0, 1));
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(0)), _questItem, 1);
             Assert.IsNull(_context.Storage.Get(new InventorySlot(0)));
         }
 
@@ -140,7 +140,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             var result = _context.Handler.Handle(new TransferToContainerSlotCommand(_context.InventoryPath, 0, _context.InventoryPath, 2, 1));
 
             Assert.IsTrue(result);
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(2)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(2)), _questItem, 1);
         }
 
         [Test]
@@ -179,7 +179,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
                 _context.StoragePath, _context.EquipmentPath, ItemCommandTestContext.HelmetSlot.ToInt64()));
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(_context.Equipment.Get(ItemCommandTestContext.HelmetSlot));
+            ItemAssert.Stack(_context.Equipment.Get(ItemCommandTestContext.HelmetSlot), _cursedHelmet, 1);
         }
 
         [Test]
@@ -227,7 +227,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             var result = _context.Handler.Handle(new TransferToContainerCommand(_context.InventoryPath, 0, _context.StoragePath, 1));
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(0)), _questItem, 1);
         }
 
         [Test]
@@ -282,7 +282,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             Assert.IsTrue(result);
             Assert.IsNull(_context.Inventory.Get(new InventorySlot(0)));
-            Assert.IsNotNull(_context.Equipment.Get(ItemCommandTestContext.WeaponSlot));
+            ItemAssert.Stack(_context.Equipment.Get(ItemCommandTestContext.WeaponSlot), _sword, 1);
         }
 
         [Test]
@@ -309,7 +309,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
                 _context.InventoryPath, 0, _context.EquipmentPath, ItemCommandTestContext.HelmetSlot.ToInt64()));
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(0)), _sword, 1);
             Assert.IsNull(_context.Equipment.Get(ItemCommandTestContext.HelmetSlot));
         }
 
@@ -346,7 +346,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
                 _context.InventoryPath, _context.EquipmentPath, ItemCommandTestContext.WeaponSlot.ToInt64()));
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(_context.Equipment.Get(ItemCommandTestContext.WeaponSlot));
+            ItemAssert.Stack(_context.Equipment.Get(ItemCommandTestContext.WeaponSlot), _sword, 1);
         }
 
         [Test]

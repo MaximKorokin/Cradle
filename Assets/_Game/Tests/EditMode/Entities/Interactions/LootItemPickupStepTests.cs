@@ -45,7 +45,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
 
             Assert.AreEqual(StepStatus.Completed, status);
             var picked = _inventory.Get(new InventorySlot(0));
-            Assert.IsNotNull(picked);
+            ItemAssert.Stack(picked, sword, 1);
             Assert.IsTrue(picked.Value.InstanceData.TryGet<EnchantInstanceData>(out var enchant));
             Assert.AreEqual(3, enchant.Level);
         }
@@ -61,9 +61,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
             _step.Tick(context, 0f);
 
             var picked = _inventory.Get(new InventorySlot(0));
-            Assert.IsNotNull(picked);
-            Assert.AreEqual(scroll, picked.Value.Definition);
-            Assert.AreEqual(4, picked.Value.Amount);
+            ItemAssert.Stack(picked, scroll, 4);
         }
 
         private static Entity CreateLoot(ItemDefinition definition, int amount, IItemInstanceData instanceData)

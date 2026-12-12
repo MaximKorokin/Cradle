@@ -126,7 +126,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             var result = _context.Handler.Handle(new DestroyItemCommand(_context.InventoryPath, 0L, 1));
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(0)), _soulGem, 1);
         }
 
         [Test]
@@ -187,7 +187,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             var result = _context.Handler.Handle(new DropItemCommand(_context.InventoryPath, 0, 1));
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(_context.Inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(_context.Inventory.Get(new InventorySlot(0)), _soulGem, 1);
             Assert.AreEqual(0, _drops.Count);
         }
 
@@ -203,7 +203,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             var result = _context.Handler.Handle(new DropItemCommand(ItemContainerPath.Inventory(chest.Id), 0, 1));
 
             Assert.IsFalse(result);
-            Assert.IsNotNull(inventory.Get(new InventorySlot(0)));
+            ItemAssert.Stack(inventory.Get(new InventorySlot(0)), _scroll, 1);
         }
 
         [Test]

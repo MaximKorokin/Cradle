@@ -149,8 +149,8 @@ namespace Assets._Game.Tests.EditMode.Items
             Assert.AreEqual(1, first);
             Assert.AreEqual(1, second);
             Assert.AreEqual(0, third);
-            Assert.IsNotNull(equipment.Get(_firstRingSlot));
-            Assert.IsNotNull(equipment.Get(_secondRingSlot));
+            ItemAssert.Stack(equipment.Get(_firstRingSlot), _ring, 1);
+            ItemAssert.Stack(equipment.Get(_secondRingSlot), _ring, 1);
         }
 
         [Test]
@@ -312,11 +312,11 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void ToInt64_MaxIndex_IsNonNegative()
+        public void ToInt64_MaxIndex_PacksTypeAboveIndex()
         {
             var key = new EquipmentSlotKey(EquipmentSlotType.Utility, int.MaxValue);
 
-            Assert.GreaterOrEqual(key.ToInt64(), 0);
+            Assert.AreEqual(((long)(int)EquipmentSlotType.Utility << 32) | int.MaxValue, key.ToInt64());
         }
 
         [Test]
