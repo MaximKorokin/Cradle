@@ -63,10 +63,11 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
 
             Assert.IsTrue(result);
             Assert.AreEqual(10, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
+            Assert.AreEqual(1, _analytics.Count);
+            Assert.AreEqual(10f, _analytics[0].Value);
         }
 
         [Test]
-        [Ignore("Known bug: AddItemCommand ignores how much was added, so adding to a full inventory reports success and logs the full amount in analytics")]
         public void Add_FullInventory_ReportsFailure()
         {
             FillInventory();
