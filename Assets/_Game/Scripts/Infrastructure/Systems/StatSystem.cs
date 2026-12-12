@@ -25,7 +25,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly LevelingConfig _levelingConfig;
         private readonly ItemSetDefinitionCatalog _itemSetCatalog;
 
-        // Includes dead entities, so their stats stay in sync with their sources
+        // Includes dead entities, so modifiers from equipment and status effects that change while dead are applied
         private static readonly EntityQuery StatSourcesQuery =
             new EntityQuery(
                 RestrictionState.Disabled,
