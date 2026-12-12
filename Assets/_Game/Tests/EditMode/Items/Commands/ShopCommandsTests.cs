@@ -56,14 +56,14 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Assert.AreEqual(7, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
         }
 
-        [Test]
-        [Ignore("Known bug: buying zero items passes the space check, so the price is charged and nothing is delivered")]
-        public void Buy_ZeroAmount_ChangesNothing()
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void Buy_NonPositiveAmount_ChangesNothing(int amount)
         {
             GiveGold(100);
             _context.Shop.Add(_context.CreateStack(_potion, 5));
 
-            var result = _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 0, price: 10));
+            var result = _context.Handler.Handle(Buy(0, 1, amount, 10));
 
             Assert.IsFalse(result);
             Assert.AreEqual(100, GoldAmount());
@@ -124,18 +124,17 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: buying more than the shop has delivers only the stock but charges the full price")]
-        public void Buy_MoreThanInStock_ChargesOnlyForDeliveredItems()
+        public void Buy_MoreThanInStock_ChangesNothing()
         {
             GiveGold(100);
             _context.Shop.Add(_context.CreateStack(_potion, 2));
 
-            _context.Handler.Handle(Buy(shopSlot: 0, inventorySlot: 1, amount: 5, price: 50));
+            var result = _context.Handler.Handle(Buy(0, 1, 5, 50));
 
-            var delivered = _context.Inventory.Get(new InventorySlot(1))?.Amount ?? 0;
-            var spent = 100 - GoldAmount();
-            // Either the purchase is rejected or the price is reduced in proportion to the delivered amount.
-            Assert.AreEqual(50 * delivered, spent * 5, $"Delivered {delivered}, spent {spent}");
+            Assert.IsFalse(result);
+            Assert.AreEqual(100, GoldAmount());
+            Assert.IsNull(_context.Inventory.Get(new InventorySlot(1)));
+            Assert.AreEqual(2, _context.Shop.Get(new ShopSlot(0)).Value.Amount);
         }
 
         [Test]
@@ -186,31 +185,46 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        [Ignore("Known bug: selling more than the stack has removes only the stack but pays the full price")]
-        public void Sell_MoreThanStack_PaysOnlyForSoldItems()
+        public void Sell_MoreThanStack_ChangesNothing()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 3));
 
-            _context.Handler.Handle(Sell(inventorySlot: 0, amount: 5, price: 50));
+            var result = _context.Handler.Handle(Sell(0, 5, 50));
 
-            var sold = 3 - _context.Inventory.Count(ItemKey.From(_potion, null));
-            // Either the sale is rejected or the price is reduced in proportion to the sold amount.
-            Assert.AreEqual(50 * sold, GoldAmount() * 5, $"Sold {sold}, received {GoldAmount()}");
+            Assert.IsFalse(result);
+            Assert.AreEqual(0, GoldAmount());
+            Assert.AreEqual(3, _context.Inventory.Get(new InventorySlot(0)).Value.Amount);
+            Assert.AreEqual(0, _context.Shop.Capacity);
         }
 
         [Test]
-        [Ignore("Known bug: selling part of a stack from a full inventory without a gold stack removes the items but the gold does not fit and is lost")]
-        public void Sell_PartOfStackFromFullInventory_DoesNotLoseGold()
+        public void Sell_PartOfStackFromFullInventory_RejectsSaleAndKeepsItems()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_potion, 5));
             _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_sword, 1));
             _context.Inventory.AddToSlot(new InventorySlot(2), _context.CreateStack(_sword, 1));
 
-            _context.Handler.Handle(Sell(inventorySlot: 0, amount: 2, price: 20));
+            var result = _context.Handler.Handle(Sell(0, 2, 20));
 
-            var potionsLeft = _context.Inventory.Get(new InventorySlot(0)).Value.Amount;
-            // Either the sale is rejected or the player receives the gold.
-            Assert.IsTrue(potionsLeft == 5 || GoldAmount() == 20, $"Potions left {potionsLeft}, gold {GoldAmount()}");
+            Assert.IsFalse(result);
+            Assert.AreEqual(0, GoldAmount());
+            Assert.AreEqual(5, _context.Inventory.Get(new InventorySlot(0)).Value.Amount);
+            Assert.AreEqual(0, _context.Shop.Capacity);
+        }
+
+        [Test]
+        public void Sell_GoldFitsOnlyPartly_RejectsSaleAndKeepsGoldAndItems()
+        {
+            GiveGold(990);
+            _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_potion, 5));
+            _context.Inventory.AddToSlot(new InventorySlot(2), _context.CreateStack(_sword, 1));
+
+            var result = _context.Handler.Handle(Sell(1, 2, 20));
+
+            Assert.IsFalse(result);
+            Assert.AreEqual(990, GoldAmount());
+            Assert.AreEqual(5, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
+            Assert.AreEqual(0, _context.Shop.Capacity);
         }
 
         private void GiveGold(int amount)

@@ -139,13 +139,19 @@ namespace Assets._Game.Scripts.Items.Shop
                         ShopChanged?.Invoke(new(shiftedSlot, ShopChangeKind.Updated, Get(shiftedSlot)));
                         SlotChanged?.Invoke(shiftedSlot);
                     }
+
+                    // The shift loop already reported this index unless it was the last slot
+                    if (i >= _slots.Count)
+                    {
+                        SlotChanged?.Invoke(finiteSlot);
+                    }
                 }
                 else
                 {
                     ShopChanged?.Invoke(new(finiteSlot, ShopChangeKind.Updated, slotData.Stack.Snapshot));
+                    SlotChanged?.Invoke(finiteSlot);
                 }
 
-                SlotChanged?.Invoke(finiteSlot);
                 Changed?.Invoke();
             }
 
@@ -156,6 +162,10 @@ namespace Assets._Game.Scripts.Items.Shop
         {
             if (snapshot.Definition == null) throw new ArgumentNullException(nameof(snapshot.Definition));
             if (snapshot.Amount <= 0) return 0;
+            if (slot.Index < 0)
+            {
+                return 0;
+            }
 
             // Expand list if necessary
             while (slot.Index >= _slots.Count)
@@ -220,13 +230,19 @@ namespace Assets._Game.Scripts.Items.Shop
                     ShopChanged?.Invoke(new(shiftedSlot, ShopChangeKind.Updated, Get(shiftedSlot)));
                     SlotChanged?.Invoke(shiftedSlot);
                 }
+
+                // The shift loop already reported this index unless it was the last slot
+                if (slot.Index >= _slots.Count)
+                {
+                    SlotChanged?.Invoke(slot);
+                }
             }
             else
             {
                 ShopChanged?.Invoke(new(slot, ShopChangeKind.Updated, slotData.Stack.Snapshot));
+                SlotChanged?.Invoke(slot);
             }
 
-            SlotChanged?.Invoke(slot);
             Changed?.Invoke();
             return actualRemoved;
         }
@@ -249,6 +265,10 @@ namespace Assets._Game.Scripts.Items.Shop
         {
             if (snapshot.Definition == null) return 0;
             if (snapshot.Amount <= 0) return 0;
+            if (slot.Index < 0)
+            {
+                return 0;
+            }
 
             // If slot exists and is occupied, can't add
             if (IsValidSlot(slot) && _slots[slot.Index]?.Stack != null)
