@@ -49,7 +49,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                 if (originModule.OriginId != _entitySpawnSpots[i].Id) continue;
 
                 var spot = _entitySpawnSpots[i];
-                spot.MarkDespawned(e.Victim.Definition.Id);
+                spot.ReleaseSlot(e.Victim.Definition.Id, originModule.SpawnSlot);
                 break;
             }
         }
@@ -90,12 +90,16 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                     var spawnAmount = spot.GetAvailableSpawnsAmount(entityDefinition.Id);
                     for (int k = 0; k < spawnAmount; k++)
                     {
+                        if (!spot.TryReserveSlot(entityDefinition.Id, out var slot))
+                        {
+                            break;
+                        }
+
                         GlobalEventBus.Publish(new SpawnEntityRequest(
                             entityDefinition,
                             _locationDefinition.Id,
-                            GetSpawnPosition(spot.Center, spot.Radius),
-                            new IEntityPreInitializer[] { new OriginEntityPreInitializer(spot.Id, OriginType.SpawnSpot) }));
-                        spot.MarkSpawned(entityDefinition.Id);
+                            GetSpawnPosition(spot.LocalCenter, spot.Radius),
+                            new IEntityPreInitializer[] { new OriginEntityPreInitializer(spot.Id, OriginType.SpawnSpot, slot) }));
                     }
                 }
             }

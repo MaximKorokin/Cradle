@@ -228,18 +228,20 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
     public class OriginEntityPreInitializer : IEntityPreInitializer
     {
-        private readonly string _spawnSourceId;
+        private readonly string _originId;
         private readonly OriginType _originType;
+        private readonly int _spawnSlot;
 
-        public OriginEntityPreInitializer(string spawnSourceId, OriginType originType)
+        public OriginEntityPreInitializer(string originId, OriginType originType, int spawnSlot = -1)
         {
-            _spawnSourceId = spawnSourceId;
+            _originId = originId;
             _originType = originType;
+            _spawnSlot = spawnSlot;
         }
 
         public void PreInitialize(Entity entity)
         {
-            entity.AddModule(new OriginModule(_spawnSourceId, _originType));
+            entity.AddModule(new OriginModule(_originId, _originType, _spawnSlot));
         }
     }
 
