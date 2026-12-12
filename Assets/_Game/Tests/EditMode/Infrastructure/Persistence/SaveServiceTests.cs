@@ -1,4 +1,5 @@
-﻿using Assets._Game.Scripts.Infrastructure.Persistence;
+﻿using Assets._Game.Scripts.Entities.Modules;
+using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.UI.Windows;
 using NUnit.Framework;
 using System;
@@ -181,6 +182,29 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             reloaded.LoadGameSave("slot");
             Assert.AreEqual(new Vector2(5f, 6f), reloaded.LoadWindow(WindowId.Stats));
             Assert.AreEqual(0, _repository.Load("slot").EntitySaves.Count);
+        }
+
+        [Test]
+        public void GetRootEntitySaves_RootAndSpotRecords_ReturnsOnlyRoots()
+        {
+            _repository.Save("slot", new GameSave
+            {
+                EntitySaves = new Dictionary<string, EntitySave>
+                {
+                    ["player"] = new EntitySave { DefinitionId = "hero", OriginSave = new OriginSave { OriginId = "", OriginType = OriginType.Root } },
+                    ["camp/spot-1/chest/0"] = new EntitySave { DefinitionId = "chest", OriginSave = new OriginSave { OriginId = "spot-1", OriginType = OriginType.SpawnSpot } },
+                    ["legacy"] = new EntitySave { DefinitionId = "crate" },
+                },
+                WindowSaves = new Dictionary<WindowId, WindowSave>(),
+            });
+            var service = CreateService();
+            service.LoadGameSave("slot");
+
+            var roots = service.GetRootEntitySaves();
+
+            Assert.AreEqual(1, roots.Count);
+            Assert.AreEqual("player", roots[0].Key);
+            Assert.AreEqual("hero", roots[0].Value.DefinitionId);
         }
 
         private void StoreSave(string slot, bool withWindow, int version = 1, long savedAtUtc = 1)

@@ -4,8 +4,11 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Querying;
-using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Locations;
+using Assets._Game.Scripts.Shared;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -15,6 +18,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly SaveService _saveService;
         private readonly NewGameConfig _newGameConfig;
         private readonly PlayerContext _playerContext;
+        private readonly EntityDefinitionCatalog _entityDefinitionCatalog;
+        private readonly LocationCatalog _locationCatalog;
+        private readonly WorldLocationService _locationService;
 
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
@@ -26,16 +32,24 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             EntityRepository repository,
             SaveService saveService,
             NewGameConfig newGameConfig,
-            PlayerContext playerContext) : base(globalEventBus, repository)
+            PlayerContext playerContext,
+            EntityDefinitionCatalog entityDefinitionCatalog,
+            LocationCatalog locationCatalog,
+            WorldLocationService locationService) : base(globalEventBus, repository)
         {
             _saveService = saveService;
             _newGameConfig = newGameConfig;
             _playerContext = playerContext;
+            _entityDefinitionCatalog = entityDefinitionCatalog;
+            _locationCatalog = locationCatalog;
+            _locationService = locationService;
 
             TrackGlobalEvent<SaveGameRequest>(OnSaveGameRequested);
             TrackGlobalEvent<LoadGameRequest>(OnLoadGameRequested);
             TrackEntityAdded(LoadEntity);
         }
+
+        private LocationPlacement NewGamePlacement => LocationPlacement.FromTransition(_newGameConfig.LocationTransitionDefinition.TransitionData);
 
         private void LoadEntity(Entity entity)
         {
@@ -68,14 +82,88 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void OnLoadGameRequested(LoadGameRequest r)
         {
             _saveService.LoadGameSave(r.SaveName);
+            _ = StartGameAsync(r.SaveName);
+        }
 
-            GlobalEventBus.Publish(new SpawnEntityRequest(
-                _newGameConfig.PlayerEntityDefinition,
-                LocationPlacement.FromTransition(_newGameConfig.LocationTransitionDefinition.TransitionData),
-                new IEntityPreInitializer[] { new OriginEntityPreInitializer("", OriginType.Root) },
-                new IEntityPostInitializer[] { new PlayerEntityPostInitializer(_playerContext) }));
+        /// <summary>
+        /// Spawns the root entities of the save, each once its location is loaded, then announces the loaded game.
+        /// A save without usable root records starts a new game.
+        /// </summary>
+        private async Task StartGameAsync(string saveName)
+        {
+            try
+            {
+                var rootSpawns = new List<(string PersistenceKey, EntityDefinition Definition, LocationPlacement Placement)>();
+                foreach (var rootSave in _saveService.GetRootEntitySaves())
+                {
+                    if (!_entityDefinitionCatalog.TryGet(rootSave.Value.DefinitionId, out var definition))
+                    {
+                        SLog.Warn($"Save record '{rootSave.Key}' has unknown entity definition '{rootSave.Value.DefinitionId}'; skipping it.");
+                        continue;
+                    }
+                    rootSpawns.Add((rootSave.Key, definition, GetSavedPlacement(rootSave.Value)));
+                }
 
-            GlobalEventBus.Publish(new GameLoadedEvent(r.SaveName));
+                if (rootSpawns.Count == 0)
+                {
+                    rootSpawns.Add((null, _newGameConfig.PlayerEntityDefinition, NewGamePlacement));
+                }
+
+                foreach (var rootSpawn in rootSpawns)
+                {
+                    await SpawnRootAsync(rootSpawn.PersistenceKey, rootSpawn.Definition, rootSpawn.Placement);
+                }
+            }
+            catch (Exception exception)
+            {
+                SLog.Exception(exception);
+            }
+
+            GlobalEventBus.Publish(new GameLoadedEvent(saveName));
+        }
+
+        private LocationPlacement GetSavedPlacement(EntitySave entitySave)
+        {
+            var locationSave = entitySave.LocationSave;
+            if (locationSave == null || !_locationCatalog.TryGet(locationSave.LocationId, out var location))
+            {
+                return NewGamePlacement;
+            }
+
+            return new LocationPlacement(location, null, (Vector2)locationSave.Position);
+        }
+
+        private async Task SpawnRootAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)
+        {
+            try
+            {
+                await _locationService.EnsureLoadedAsync(placement.Location);
+            }
+            catch (Exception exception)
+            {
+                SLog.Error($"Location '{placement.Location.name}' of '{definition.name}' failed to load; placing it at the new game location: {exception.Message}");
+                placement = NewGamePlacement;
+                try
+                {
+                    await _locationService.EnsureLoadedAsync(placement.Location);
+                }
+                catch (Exception newGameException)
+                {
+                    SLog.Error($"'{definition.name}' is not spawned because new game location '{placement.Location.name}' failed to load: {newGameException.Message}");
+                    return;
+                }
+            }
+
+            var preInitializers = new List<IEntityPreInitializer> { new OriginEntityPreInitializer(string.Empty, OriginType.Root) };
+            if (persistenceKey != null)
+            {
+                preInitializers.Add(new PersistenceKeyEntityPreInitializer(persistenceKey));
+            }
+            var postInitializers = definition == _newGameConfig.PlayerEntityDefinition
+                ? new IEntityPostInitializer[] { new PlayerEntityPostInitializer(_playerContext) }
+                : null;
+
+            GlobalEventBus.Publish(new SpawnEntityRequest(definition, placement, preInitializers.ToArray(), postInitializers));
         }
     }
 

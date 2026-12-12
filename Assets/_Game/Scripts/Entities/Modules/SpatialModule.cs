@@ -1,5 +1,4 @@
-﻿using Assets._Game.Scripts.Infrastructure.Persistence;
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Entities.Modules
@@ -34,27 +33,11 @@ namespace Assets._Game.Scripts.Entities.Modules
         }
     }
 
-    public sealed class SpatialModuleFactory : IEntityModuleFactory, IEntityModulePersistence
+    public sealed class SpatialModuleFactory : IEntityModuleFactory
     {
         public EntityModuleBase Create(EntityDefinition entityDefinition)
         {
             return new SpatialModule();
-        }
-
-        public void Apply(Entity entity, EntitySave entitySave)
-        {
-            if (!entity.TryGetModule<SpatialModule>(out var spatialModule) || entitySave.LocationSave == null) return;
-
-            spatialModule.SynchronizePosition(entitySave.LocationSave.Position);
-        }
-
-        public void Save(Entity entity, EntitySave entitySave)
-        {
-            if (!entity.TryGetModule<SpatialModule>(out var spatialModule)) return;
-
-            entitySave.LocationSave ??= new LocationSave();
-
-            entitySave.LocationSave.Position = spatialModule.Position;
         }
     }
 }

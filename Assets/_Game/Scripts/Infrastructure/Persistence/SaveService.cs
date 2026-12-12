@@ -2,6 +2,7 @@
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.UI.Windows;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Persistence
@@ -54,6 +55,25 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
                 return entitySave;
             }
             return null;
+        }
+
+        /// <summary>Records of entities that exist independently of any location, such as the player.</summary>
+        public IReadOnlyList<KeyValuePair<string, EntitySave>> GetRootEntitySaves()
+        {
+            var rootSaves = new List<KeyValuePair<string, EntitySave>>();
+            if (_currentSave?.EntitySaves == null)
+            {
+                return rootSaves;
+            }
+
+            foreach (var entitySave in _currentSave.EntitySaves)
+            {
+                if (entitySave.Value?.OriginSave != null && entitySave.Value.OriginSave.OriginType == OriginType.Root)
+                {
+                    rootSaves.Add(entitySave);
+                }
+            }
+            return rootSaves;
         }
 
         public void SaveEntity(Entity entity)

@@ -1,5 +1,4 @@
-﻿using Assets._Game.Scripts.Infrastructure.Configs;
-using Assets._Game.Scripts.Infrastructure.Persistence;
+﻿using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Locations;
 
 namespace Assets._Game.Scripts.Entities.Modules
@@ -25,17 +24,13 @@ namespace Assets._Game.Scripts.Entities.Modules
         }
     }
 
-    public class LocationModuleFactory : IEntityModuleFactory, IEntityModulePersistence
+    public sealed class LocationModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
-        private readonly NewGameConfig _newGameConfig;
-        private readonly LocationCatalog _locationDefinitionCatalog;
+        private readonly ILocationRegistry _locationRegistry;
 
-        public LocationModuleFactory(
-            NewGameConfig newGameConfig,
-            LocationCatalog locationDefinitionCatalog)
+        public LocationModuleFactory(ILocationRegistry locationRegistry)
         {
-            _newGameConfig = newGameConfig;
-            _locationDefinitionCatalog = locationDefinitionCatalog;
+            _locationRegistry = locationRegistry;
         }
 
         public EntityModuleBase Create(EntityDefinition entityDefinition)
@@ -45,27 +40,21 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Apply(Entity entity, EntitySave entitySave)
         {
-            if (!entity.TryGetModule<LocationModule>(out var locationModule)) return;
-
-            if (entitySave.LocationSave == null ||
-                string.IsNullOrWhiteSpace(entitySave.LocationSave.LocationId) ||
-                !_locationDefinitionCatalog.TryGet(entitySave.LocationSave.LocationId, out _))
+            // The current location comes from the spawn placement, so only the revive location is restored here
+            if (!entity.TryGetModule<LocationModule>(out var locationModule) || entitySave.LocationSave == null)
             {
-                var transitionData = _newGameConfig.LocationTransitionDefinition.TransitionData;
-                locationModule.SetCurrentLocation(transitionData.LocationDefinition.Id, transitionData.EntranceDefinition.Id);
-                locationModule.SetReviveLocation(string.Empty, string.Empty);
                 return;
             }
-            else
-            {
-                locationModule.SetCurrentLocation(entitySave.LocationSave.LocationId, entitySave.LocationSave.EntranceId);
-                locationModule.SetReviveLocation(entitySave.LocationSave.ReviveLocationId, entitySave.LocationSave.ReviveEntranceId);
-            }
+
+            locationModule.SetReviveLocation(entitySave.LocationSave.ReviveLocationId, entitySave.LocationSave.ReviveEntranceId);
         }
 
         public void Save(Entity entity, EntitySave entitySave)
         {
-            if (!entity.TryGetModule<LocationModule>(out var locationModule)) return;
+            if (!entity.TryGetModule<LocationModule>(out var locationModule))
+            {
+                return;
+            }
 
             entitySave.LocationSave ??= new LocationSave();
 
@@ -73,6 +62,15 @@ namespace Assets._Game.Scripts.Entities.Modules
             entitySave.LocationSave.EntranceId = locationModule.CurrentLocationEntranceId;
             entitySave.LocationSave.ReviveLocationId = locationModule.ReviveLocationId;
             entitySave.LocationSave.ReviveEntranceId = locationModule.ReviveLocationEntranceId;
+
+            if (entity.TryGetModule<SpatialModule>(out var spatialModule))
+            {
+                // Saved positions are relative to the location origin, which depends on the slot the location is loaded into
+                var position = spatialModule.Position;
+                entitySave.LocationSave.Position = _locationRegistry.TryGetLoaded(locationModule.CurrentLocationId, out var location)
+                    ? location.ToLocal(position)
+                    : position;
+            }
         }
     }
 }
