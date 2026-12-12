@@ -205,7 +205,6 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        [Ignore("Known bug: QuestAddRequest with an id missing from the catalog throws NullReferenceException")]
         public void AddRequest_UnknownQuestId_DoesNotThrow()
         {
             var player = CreatePlayer(4, out var quests, out _);
@@ -216,7 +215,6 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        [Ignore("Known bug: QuestCompleteRequest with an id missing from the catalog throws NullReferenceException while building the error message")]
         public void CompleteRequest_UnknownQuestId_DoesNotThrow()
         {
             var player = CreatePlayer(4, out _, out _);

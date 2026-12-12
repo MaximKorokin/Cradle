@@ -82,16 +82,20 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnQuestAddRequested(Entity entity, QuestAddRequest e)
         {
-            var questDefinition = _questDefinitionCatalog.Get(e.QuestDefinitionId);
+            if (!_questDefinitionCatalog.TryGet(e.QuestDefinitionId, out var questDefinition))
+            {
+                SLog.Error($"Cannot add quest {e.QuestDefinitionId} to entity {entity} because it is missing from the catalog");
+                return;
+            }
+
             entity.GetModule<QuestModule>().AddQuest(questDefinition);
         }
 
         private void OnQuestCompleteRequested(Entity entity, QuestCompleteRequest e)
         {
-            var questDefinition = _questDefinitionCatalog.Get(e.QuestDefinitionId);
             if (!entity.GetModule<QuestModule>().HasQuest(e.QuestDefinitionId))
             {
-                SLog.Error($"Cannot complete quest with name {questDefinition.Title} because entity {entity} does not contain it");
+                SLog.Error($"Cannot complete quest {e.QuestDefinitionId} because entity {entity} does not contain it");
                 return;
             }
             var questState = entity.GetModule<QuestModule>().GetQuestState(e.QuestDefinitionId);
