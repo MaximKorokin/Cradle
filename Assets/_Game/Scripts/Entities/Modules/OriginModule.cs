@@ -36,7 +36,7 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Apply(Entity entity, EntitySave entitySave)
         {
-            // The spawner sets the origin; the saved origin only marks root records for the game start
+            // The saved origin is not applied back to the entity
         }
 
         public void Save(Entity entity, EntitySave entitySave)

@@ -6,8 +6,7 @@ using VContainer.Unity;
 namespace Assets._Game.Scripts.Locations.Core
 {
     /// <summary>
-    /// Scope of one loaded location scene. The scene loader builds it with <see cref="Build(LoadedLocation)"/>
-    /// after the scene content is shifted to its slot origin.
+    /// Scope of one loaded location scene. Build only after the scene content is shifted to its slot origin.
     /// </summary>
     public sealed class LocationLifetimeScope : LifetimeScope
     {

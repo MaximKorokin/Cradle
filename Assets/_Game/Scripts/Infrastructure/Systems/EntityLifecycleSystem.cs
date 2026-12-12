@@ -171,8 +171,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             stateModule.Add(RestrictionState.Disabled);
 
             _entityViewSpawner.DespawnEntityView(request.Entity);
-            // For now entity does not exist if it does not have view
-            // There will be a big TODO in the future if this will change
             EntityRepository.Remove(request.Entity.Id);
         }
     }

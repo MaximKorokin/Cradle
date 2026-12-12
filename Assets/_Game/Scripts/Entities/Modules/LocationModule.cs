@@ -39,7 +39,7 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Apply(Entity entity, EntitySave entitySave)
         {
-            // The current location comes from the spawn placement, so only the revive location is restored here
+            // Only the revive location is restored; the current location is set when the entity is placed
             if (!entity.TryGetModule<LocationModule>(out var locationModule) || entitySave.LocationSave == null)
             {
                 return;

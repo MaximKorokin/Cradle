@@ -68,8 +68,7 @@ namespace Assets._Game.Scripts.Locations.Core
             {
                 if (!string.IsNullOrWhiteSpace(marker.Id) && !ids.Add(marker.Id))
                 {
-                    // A duplicated marker GameObject copies the id of its original
-                    SLog.Error($"Spawn spot marker '{marker.name}' in '{name}' shares id '{marker.Id}' with another marker. Run 'Regenerate Id' on the copy.");
+                    SLog.Error($"Spawn spot marker '{marker.name}' in '{name}' shares id '{marker.Id}' with another marker.");
                 }
             }
         }

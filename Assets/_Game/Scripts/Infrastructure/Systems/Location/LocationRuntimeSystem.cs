@@ -9,8 +9,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 {
     /// <summary>
     /// Spawns the entities of the location spawn spots and respawns them after death.
-    /// Spawning starts when the location service announces this location as loaded and runs only while the service
-    /// lists it as loaded, so an unloading location spawns nothing that would load it back.
+    /// Spawns only while the location service lists this location as loaded.
     /// </summary>
     public sealed class LocationRuntimeSystem : SystemBase, ILocationSystem, ITickSystem
     {
@@ -59,7 +58,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             {
                 return;
             }
-            // Spot ids are unique only inside one scene, and a bound entity stays in the location it spawned in
+            // Spot ids are unique only inside one scene
             if (!e.Victim.TryGetModule<LocationModule>(out var locationModule) || locationModule.CurrentLocationId != _location.Definition.Id)
             {
                 return;
