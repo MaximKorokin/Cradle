@@ -1,5 +1,4 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Persistence;
-using Assets._Game.Scripts.Shared.Extensions;
 using System.Linq;
 
 namespace Assets._Game.Scripts.Items.Inventory
@@ -24,8 +23,10 @@ namespace Assets._Game.Scripts.Items.Inventory
             {
                 foreach (var item in save.Items)
                 {
-                    var itemStack = _itemStackFactory.CreateAndApply(item.Stack.ItemDefinitionId, item.Stack);
-                    if (itemStack != null) model.AddToSlot(item.Slot, itemStack.Snapshot);
+                    if (_itemStackFactory.TryCreate(item.Stack, out var itemStack))
+                    {
+                        model.AddToSlot(item.Slot, itemStack.Snapshot);
+                    }
                 }
             }
 

@@ -3,7 +3,6 @@ using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.Traits;
-using Assets._Game.Scripts.Shared.Extensions;
 using NUnit.Framework;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -40,25 +39,25 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        public void CreateAndApply_SavedPlainStack_RestoresDefinitionAndAmount()
+        public void TryCreate_SavedPlainStack_RestoresDefinitionAndAmount()
         {
             var save = _context.ItemStackFactory.Save(ItemTestContext.CreateSnapshot(_potion, 7, new EmptyInstanceData()));
 
-            var restored = _context.ItemStackFactory.CreateAndApply(save.ItemDefinitionId, save);
+            Assert.IsTrue(_context.ItemStackFactory.TryCreate(save, out var restored));
 
             Assert.AreEqual(_potion, restored.Definition);
             Assert.AreEqual(7, restored.Amount);
         }
 
         [Test]
-        public void CreateAndApply_SavedEnchantedStack_RestoresEnchantLevel()
+        public void TryCreate_SavedEnchantedStack_RestoresEnchantLevel()
         {
             var instanceData = _context.InstanceDataFactory.Create(_enchantableSword.Id);
             Assert.IsTrue(instanceData.TryGet<EnchantInstanceData>(out var enchantData));
             enchantData.Level = 4;
             var save = _context.ItemStackFactory.Save(ItemTestContext.CreateSnapshot(_enchantableSword, 1, instanceData));
 
-            var restored = _context.ItemStackFactory.CreateAndApply(save.ItemDefinitionId, save);
+            Assert.IsTrue(_context.ItemStackFactory.TryCreate(save, out var restored));
 
             Assert.IsTrue(restored.InstanceData.TryGet<EnchantInstanceData>(out var restoredEnchant));
             Assert.AreEqual(4, restoredEnchant.Level);
