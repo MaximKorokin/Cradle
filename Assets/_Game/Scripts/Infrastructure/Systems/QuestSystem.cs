@@ -81,7 +81,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                     continue;
                 }
 
-                // Handle the event for each objective in the quest
                 for (int j = 0; j < quest.Objectives.Length; j++)
                 {
                     var objective = quest.Objectives[j];

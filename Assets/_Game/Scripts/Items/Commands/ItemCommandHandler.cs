@@ -230,7 +230,6 @@ namespace Assets._Game.Scripts.Items.Commands
                     return false;
                 }
 
-                // Secondary slots are automatically unblocked once the item is removed
                 var unequipped = ItemContainerUtils.MoveAmount(equipmentModel, equipmentSlot, toContainer, item.Value.Amount);
                 if (unequipped > 0)
                 {

@@ -103,9 +103,9 @@ namespace Assets._Game.Scripts.Items.Shop
                 return 0;
             }
 
-            // When adding items (from player selling), they are finite (not infinite)
             var newStack = _itemStackFactory.Create(snapshot.Definition.Id, snapshot.InstanceData, snapshot.Amount);
-            _slots.Add(new ShopSlotData(newStack, false));
+            var isInfinite = false;
+            _slots.Add(new ShopSlotData(newStack, isInfinite));
 
             var slot = new ShopSlot(_slots.Count - 1);
             ShopChanged?.Invoke(new(slot, ShopChangeKind.Added, newStack.Snapshot));
@@ -153,7 +153,6 @@ namespace Assets._Game.Scripts.Items.Shop
                     continue;
                 }
 
-                // For finite items, remove normally
                 var r = slotData.Stack.RemoveUpTo(remaining);
                 remaining -= r;
                 removed += r;
@@ -265,7 +264,6 @@ namespace Assets._Game.Scripts.Items.Shop
                 return removed;
             }
 
-            // For finite items, remove normally
             var actualRemoved = slotData.Stack.RemoveUpTo(amount);
             if (actualRemoved <= 0)
             {
@@ -339,13 +337,11 @@ namespace Assets._Game.Scripts.Items.Shop
                 return 0;
             }
 
-            // If slot exists and is occupied, can't add
             if (IsValidSlot(slot) && _slots[slot.Index]?.Stack != null)
             {
                 return 0;
             }
 
-            // Otherwise can add full amount
             return Math.Min(snapshot.Definition.MaxAmount, snapshot.Amount);
         }
 

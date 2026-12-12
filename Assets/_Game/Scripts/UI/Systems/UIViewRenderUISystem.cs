@@ -69,7 +69,7 @@ namespace Assets._Game.Scripts.UI.Systems
                 // Render the view and rebuild the layout after so that view has the correct size and position
                 if (view != null &&
                     view.isActiveAndEnabled &&
-                    view.gameObject.transform.parent != null && // prefab
+                    view.gameObject.transform.parent != null && // Prefab assets have no parent
                     view.TickRender())
                 {
                     LayoutRebuilder.ForceRebuildLayoutImmediate(view.transform as RectTransform);

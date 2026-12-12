@@ -267,7 +267,7 @@
                 rect.y += 2;
                 rect.height -= 2;
 
-                // не перекрываем drag-handle слева
+                // Leave room for the drag handle on the left
                 var content = new Rect(rect.x + DragHandlePadX, rect.y, rect.width - DragHandlePadX, rect.height);
 
                 DrawStepRect(el, content, false);
