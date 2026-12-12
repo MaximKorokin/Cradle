@@ -52,6 +52,7 @@ namespace Assets._Game.Scripts.Items.Commands
                 BuyFromShopCommand c => HandleBuy(c),
                 SellToShopCommand c => HandleSell(c),
                 EnchantItemCommand c => HandleEnchant(c),
+                SortInventoryCommand c => HandleSort(c),
                 _ => throw new NotSupportedException(command.GetType().Name),
             };
         }
@@ -553,6 +554,32 @@ namespace Assets._Game.Scripts.Items.Commands
                     containerModel.Remove(itemKey, 1);
                     PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDisappear, c.EnchantableItem.ContainerPath, default, itemSnapshot?.Definition, 1);
                     break;
+            }
+
+            return true;
+        }
+
+        private bool HandleSort(SortInventoryCommand c)
+        {
+            if (!_itemContainerResolver.TryResolveContainer<InventoryModel>(c.Container, out var inventory))
+            {
+                return false;
+            }
+
+            // Sorting moves each stack as a removal plus an addition; one transaction applies their stat changes together
+            using (BeginStatTransaction(c.Container))
+            {
+                switch (c.SortingType)
+                {
+                    case InventorySortingType.ByName:
+                        inventory.SortByName();
+                        break;
+                    case InventorySortingType.ByPurpose:
+                        inventory.SortByPurpose();
+                        break;
+                    default:
+                        throw new NotSupportedException(c.SortingType.ToString());
+                }
             }
 
             return true;

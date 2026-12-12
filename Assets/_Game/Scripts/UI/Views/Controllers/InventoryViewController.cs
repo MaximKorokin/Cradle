@@ -1,5 +1,6 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
+using Assets._Game.Scripts.Items.Commands;
 using Assets._Game.Scripts.Shared.Extensions;
 using Assets._Game.Scripts.UI.DataAggregators;
 
@@ -54,12 +55,12 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
 
         private void OnOrderByNameButtonClicked()
         {
-            _globalEventBus.Publish(new InventorySortRequest(InventorySortingType.ByName, Data.InventoryModel));
+            _globalEventBus.Publish(new ItemCommandRequest(new SortInventoryCommand(Data.ContainerPath, InventorySortingType.ByName)));
         }
 
         private void OnOrderByPurposeButtonClicked()
         {
-            _globalEventBus.Publish(new InventorySortRequest(InventorySortingType.ByPurpose, Data.InventoryModel));
+            _globalEventBus.Publish(new ItemCommandRequest(new SortInventoryCommand(Data.ContainerPath, InventorySortingType.ByPurpose)));
         }
     }
 }
