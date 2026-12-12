@@ -1,12 +1,13 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Entities.Modules;
-using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
-using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Locations;
+using Assets._Game.Scripts.Shared;
+using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -15,10 +16,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly EntityFactory _entityFactory;
         private readonly EntityViewService _entityViewService;
+        private readonly WorldLocationService _locationService;
 
-        private readonly NewGameConfig _newGameConfig;
-        private readonly LocationCatalog _locationCatalog;
-        
         protected override EntityQuery EntityQuery { get; } = new(RestrictionState.Disabled, new[] { typeof(DespawnModule) });
 
         public EntityLifecycleSystem(
@@ -26,15 +25,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             EntityRepository repository,
             EntityFactory entityFactory,
             EntityViewService entityViewService,
-            NewGameConfig newGameConfig,
-            LocationCatalog locationCatalog) : base(globalEventBus, repository)
+            WorldLocationService locationService) : base(globalEventBus, repository)
         {
             _entityFactory = entityFactory;
             _entityViewService = entityViewService;
+            _locationService = locationService;
 
-            _newGameConfig = newGameConfig;
-            _locationCatalog = locationCatalog;
-            
             TrackGlobalEvent<SpawnEntityRequest>(OnEntitySpawnRequested);
             TrackGlobalEvent<DespawnEntityRequest>(OnEntityDespawnRequested);
 
@@ -104,10 +100,49 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 module.Initialize();
             }
 
-            // 4) Add entity to repository so it can be found by other systems and modules
+            // 4) Add the entity to the world in its location, loading the location first when needed
+            var locationDefinition = request.Placement.Location;
+            if (_locationService.TryGetLoaded(locationDefinition.Id, out var location))
+            {
+                AddToWorld(entity, location, request);
+            }
+            else
+            {
+                _ = AddToWorldAfterLoadAsync(entity, request);
+            }
+        }
+
+        private async Task AddToWorldAfterLoadAsync(Entity entity, SpawnEntityRequest request)
+        {
+            var locationDefinition = request.Placement.Location;
+            LoadedLocation location;
+            try
+            {
+                location = await _locationService.EnsureLoadedAsync(locationDefinition);
+            }
+            catch (Exception exception)
+            {
+                SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because location '{locationDefinition.name}' failed to load: {exception.Message}");
+                entity.Dispose();
+                return;
+            }
+
+            try
+            {
+                AddToWorld(entity, location, request);
+            }
+            catch (Exception exception)
+            {
+                SLog.Exception(exception);
+            }
+        }
+
+        private void AddToWorld(Entity entity, LoadedLocation location, SpawnEntityRequest request)
+        {
+            // 5) Add entity to repository so it can be found by other systems and modules
             EntityRepository.Add(entity);
 
-            // 5) Apply post-add initialization logic (the entity is already observable through the repository)
+            // 6) Apply post-add initialization logic (the entity is already observable through the repository)
             if (request.PostInitializers != null)
             {
                 for (int i = 0; i < request.PostInitializers.Length; i++)
@@ -118,31 +153,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             entity.MarkCreated();
 
-            // 6) Spawn view for the entity
+            // 7) Put the entity into its location; the view below spawns at the placed position
+            _locationService.Place(entity, location, request.Placement);
+
+            // 8) Spawn view for the entity
             _entityViewService.SpawnEntityView(entity);
-
-            // 7) Transit entity to location
-            var locationModule = entity.GetModule<LocationModule>();
-            if (!string.IsNullOrWhiteSpace(locationModule.CurrentLocationId))
-            {
-                var location = _locationCatalog.Get(locationModule.CurrentLocationId);
-                GlobalEventBus.Publish(new LocationTransitionRequest(entity.Id, new LocationTransitionData(location)));
-            }
-            else if (!string.IsNullOrWhiteSpace(request.LocationId))
-            {
-                var location = _locationCatalog.Get(request.LocationId);
-                GlobalEventBus.Publish(new LocationTransitionRequest(entity.Id, new LocationTransitionData(location)));
-            }
-            else
-            {
-                GlobalEventBus.Publish(new LocationTransitionRequest(entity.Id, _newGameConfig.LocationTransitionDefinition.TransitionData));
-            }
-
-            // 8) Reposition entity
-            if (request.Position.HasValue)
-            {
-                entity.Publish(new EntityRepositionRequest(request.Position.Value));
-            }
 
             // 9) Publish entity spawned event
             GlobalEventBus.Publish(new EntitySpawnedEvent(entity));
@@ -165,21 +180,18 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     public readonly struct SpawnEntityRequest : IGlobalEvent
     {
         public readonly EntityDefinition EntityDefinition;
-        public readonly string LocationId;
-        public readonly Vector2? Position;
+        public readonly LocationPlacement Placement;
         public readonly IEntityPreInitializer[] PreInitializers;
         public readonly IEntityPostInitializer[] PostInitializers;
 
         public SpawnEntityRequest(
             EntityDefinition entityDefinition,
-            string locationId,
-            Vector2? position,
+            LocationPlacement placement,
             IEntityPreInitializer[] preInitializers = null,
             IEntityPostInitializer[] postInitializers = null)
         {
             EntityDefinition = entityDefinition;
-            LocationId = locationId;
-            Position = position;
+            Placement = placement;
             PreInitializers = preInitializers;
             PostInitializers = postInitializers;
         }
@@ -242,6 +254,25 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public void PreInitialize(Entity entity)
         {
             entity.AddModule(new OriginModule(_originId, _originType, _spawnSlot));
+        }
+    }
+
+    /// <summary>Gives the entity its own save record when its definition makes it persistent.</summary>
+    public sealed class PersistenceKeyEntityPreInitializer : IEntityPreInitializer
+    {
+        private readonly string _persistenceKey;
+
+        public PersistenceKeyEntityPreInitializer(string persistenceKey)
+        {
+            _persistenceKey = persistenceKey;
+        }
+
+        public void PreInitialize(Entity entity)
+        {
+            if (entity.HasModule<PersistenceModule>())
+            {
+                entity.AddModule(new PersistenceModule(_persistenceKey));
+            }
         }
     }
 

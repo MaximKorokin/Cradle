@@ -5,6 +5,8 @@ using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Loot;
+using Assets._Game.Scripts.Locations;
+using Assets._Game.Scripts.Shared;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -13,6 +15,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly LootConfig _lootConfig;
         private readonly DefaultEntityDefinitionReferences _defaultEntityDefinitionReferences;
+        private readonly ILocationRegistry _locationRegistry;
 
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
@@ -24,10 +27,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             IGlobalEventBus globalEventBus,
             EntityRepository entityRepository,
             LootConfig lootConfig,
-            DefaultEntityDefinitionReferences defaultEntityDefinitionReferences) : base(globalEventBus, entityRepository)
+            DefaultEntityDefinitionReferences defaultEntityDefinitionReferences,
+            ILocationRegistry locationRegistry) : base(globalEventBus, entityRepository)
         {
             _lootConfig = lootConfig;
             _defaultEntityDefinitionReferences = defaultEntityDefinitionReferences;
+            _locationRegistry = locationRegistry;
 
             TrackGlobalEvent<LootDropRequest>(OnLootDropRequested);
             TrackGlobalEvent<LootItemDropRequest>(OnLootItemDropRequested);
@@ -96,11 +101,15 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void CreateLoot(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData)
         {
             var locationId = source.GetModule<LocationModule>().CurrentLocationId;
+            if (!_locationRegistry.TryGetLoaded(locationId, out var location))
+            {
+                SLog.Error($"Loot of entity '{source.Id}' is not dropped because its location '{locationId}' is not loaded.");
+                return;
+            }
 
             GlobalEventBus.Publish(new SpawnEntityRequest(
                 _defaultEntityDefinitionReferences.LootItem,
-                locationId,
-                position,
+                new LocationPlacement(location.Definition, null, location.ToLocal(position)),
                 new IEntityPreInitializer[] {
                     new LootItemEntityPreInitializer(itemDefinition, amount, instanceData),
                     new OriginEntityPreInitializer(source.Id, OriginType.Entity)

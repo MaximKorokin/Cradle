@@ -71,8 +71,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             GlobalEventBus.Publish(new SpawnEntityRequest(
                 _newGameConfig.PlayerEntityDefinition,
-                _newGameConfig.LocationTransitionDefinition.TransitionData.LocationDefinition.Id,
-                null,
+                LocationPlacement.FromTransition(_newGameConfig.LocationTransitionDefinition.TransitionData),
                 new IEntityPreInitializer[] { new OriginEntityPreInitializer("", OriginType.Root) },
                 new IEntityPostInitializer[] { new PlayerEntityPostInitializer(_playerContext) }));
 

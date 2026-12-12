@@ -38,6 +38,19 @@ namespace Assets._Game.Scripts.Locations.Core
             return _entitySpawnSpotRuntimes;
         }
 
+        public LocationEntrancePoint[] GetEntrancePoints(Vector2 origin)
+        {
+            LoadMarkers();
+            var entrancePoints = new LocationEntrancePoint[LocationEntranceMarkers.Length];
+            for (int i = 0; i < LocationEntranceMarkers.Length; i++)
+            {
+                var marker = LocationEntranceMarkers[i];
+                var entranceId = marker.LocationEntranceDefinition != null ? marker.LocationEntranceDefinition.Id : null;
+                entrancePoints[i] = new LocationEntrancePoint(entranceId, (Vector2)marker.Position - origin);
+            }
+            return entrancePoints;
+        }
+
         private void LoadMarkers()
         {
             if (_autoLoadChildrenMarkers)
