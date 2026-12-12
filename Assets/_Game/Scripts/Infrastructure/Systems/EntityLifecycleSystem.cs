@@ -59,8 +59,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             if (entity.TryGetModule<DespawnModule>(out var module))
             {
-                if (module.Trigger == DespawnCounterStartTrigger.OnSpawn) module.StartDespawnTime = Time.time;
-                else if (module.Trigger == DespawnCounterStartTrigger.OnDeath) module.StartDespawnTime = null;
+                if (module.Trigger == DespawnCounterStartTrigger.OnSpawn)
+                {
+                    module.StartDespawnTime = Time.time;
+                }
+                else if (module.Trigger == DespawnCounterStartTrigger.OnDeath)
+                {
+                    module.StartDespawnTime = null;
+                }
             }
         }
 

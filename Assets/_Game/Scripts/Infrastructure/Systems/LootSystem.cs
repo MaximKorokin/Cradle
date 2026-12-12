@@ -36,7 +36,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnEntityCreated(Entity entity)
         {
-            if (!EntityQuery.Match(entity)) return;
+            if (!EntityQuery.Match(entity))
+            {
+                return;
+            }
 
             entity.SubscribeOnce<EntityViewBoundEvent>(e =>
             {
@@ -52,21 +55,30 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void OnLootDropRequested(LootDropRequest e)
         {
             var entries = e.LootTable.LootEntries;
-            if (entries == null) return;
+            if (entries == null)
+            {
+                return;
+            }
 
             for (int i = 0; i < entries.Count; i++)
             {
                 var entry = entries[i];
 
                 if (entry.ItemDefinition == null)
+                {
                     continue;
+                }
 
                 if (Random.value > entry.Chance)
+                {
                     continue;
+                }
 
-                int amount = Random.Range(entry.MinAmount, entry.MaxAmount + 1);
+                var amount = Random.Range(entry.MinAmount, entry.MaxAmount + 1);
                 if (amount <= 0)
+                {
                     continue;
+                }
 
                 var spawnPosition = e.Position + Random.insideUnitCircle * _lootConfig.SpawnRadius;
                 CreateLoot(e.Source, spawnPosition, entry.ItemDefinition, amount, null);

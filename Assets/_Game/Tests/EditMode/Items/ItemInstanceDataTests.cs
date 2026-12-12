@@ -104,7 +104,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var enchant = new EnchantInstanceData(0);
             var composite = new CompositeInstanceData(new IItemInstanceData[] { enchant });
-            int raisedCount = 0;
+            var raisedCount = 0;
             composite.Changed += _ => raisedCount++;
 
             enchant.Level = 1;

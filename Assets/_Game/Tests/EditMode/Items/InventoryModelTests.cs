@@ -41,7 +41,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = _context.CreateInventory(3);
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 4));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 4));
 
             Assert.AreEqual(4, added);
             Assert.AreEqual(4, GetAmount(inventory, 0));
@@ -54,7 +54,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(3);
             inventory.AddToSlot(new InventorySlot(2), ItemTestContext.CreateSnapshot(_potion, 6));
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 3));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 3));
 
             Assert.AreEqual(3, added);
             Assert.AreEqual(9, GetAmount(inventory, 2));
@@ -66,7 +66,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = _context.CreateInventory(4);
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 25));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 25));
 
             Assert.AreEqual(25, added);
             CollectionAssert.AreEqual(new[] { 10, 10, 5, 0 }, GetAmounts(inventory));
@@ -77,7 +77,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = _context.CreateInventory(2);
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 25));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 25));
 
             Assert.AreEqual(20, added);
             CollectionAssert.AreEqual(new[] { 10, 10 }, GetAmounts(inventory));
@@ -89,7 +89,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(2);
             inventory.Add(ItemTestContext.CreateSnapshot(_sword, 2));
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));
 
             Assert.AreEqual(0, added);
             Assert.AreEqual(0, inventory.Count(ItemKey.From(_potion, null)));
@@ -101,7 +101,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(1);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 10));
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));
 
             Assert.AreEqual(0, added);
             Assert.AreEqual(10, GetAmount(inventory, 0));
@@ -112,10 +112,10 @@ namespace Assets._Game.Tests.EditMode.Items
         public void Add_NonPositiveAmount_AddsNothing(int amount)
         {
             var inventory = _context.CreateInventory(2);
-            int changedCount = 0;
+            var changedCount = 0;
             inventory.Changed += () => changedCount++;
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, amount));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, amount));
 
             Assert.AreEqual(0, added);
             Assert.AreEqual(0, changedCount);
@@ -144,7 +144,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(3);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 8));
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 5), AddPolicy.StackOnly);
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 5), AddPolicy.StackOnly);
 
             Assert.AreEqual(2, added);
             CollectionAssert.AreEqual(new[] { 10, 0, 0 }, GetAmounts(inventory));
@@ -156,7 +156,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(3);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 8));
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 5), AddPolicy.EmptyOnly);
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_potion, 5), AddPolicy.EmptyOnly);
 
             Assert.AreEqual(5, added);
             CollectionAssert.AreEqual(new[] { 8, 5, 0 }, GetAmounts(inventory));
@@ -167,7 +167,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = _context.CreateInventory(3);
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(_sword, 2));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(_sword, 2));
 
             Assert.AreEqual(2, added);
             CollectionAssert.AreEqual(new[] { 1, 1, 0 }, GetAmounts(inventory));
@@ -214,7 +214,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var broken = _context.CreateItem("Broken", 0);
             var inventory = _context.CreateInventory(2);
 
-            int added = inventory.Add(ItemTestContext.CreateSnapshot(broken, 3));
+            var added = inventory.Add(ItemTestContext.CreateSnapshot(broken, 3));
 
             Assert.AreEqual(0, added);
             Assert.IsNull(inventory.Get(new InventorySlot(0)));
@@ -247,9 +247,9 @@ namespace Assets._Game.Tests.EditMode.Items
             inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_sword, 1));
             var snapshot = ItemTestContext.CreateSnapshot(_potion, amount);
 
-            int preview = inventory.PreviewAdd(snapshot, policy);
+            var preview = inventory.PreviewAdd(snapshot, policy);
             var amountsAfterPreview = GetAmounts(inventory);
-            int added = inventory.Add(snapshot, policy);
+            var added = inventory.Add(snapshot, policy);
 
             CollectionAssert.AreEqual(new[] { 6, 1, 0 }, amountsAfterPreview);
             Assert.AreEqual(added, preview);
@@ -262,7 +262,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = _context.CreateInventory(3);
 
-            int added = inventory.AddToSlot(new InventorySlot(index), ItemTestContext.CreateSnapshot(_potion, 1));
+            var added = inventory.AddToSlot(new InventorySlot(index), ItemTestContext.CreateSnapshot(_potion, 1));
 
             Assert.AreEqual(0, added);
             CollectionAssert.AreEqual(new[] { 0, 0, 0 }, GetAmounts(inventory));
@@ -274,7 +274,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(2);
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_arrow, 5));
 
-            int added = inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 1));
+            var added = inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 1));
 
             Assert.AreEqual(0, added);
             Assert.AreEqual(_arrow, inventory.Get(new InventorySlot(0)).Value.Definition);
@@ -286,7 +286,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(2);
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 7));
 
-            int added = inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 5));
+            var added = inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 5));
 
             Assert.AreEqual(3, added);
             CollectionAssert.AreEqual(new[] { 10, 0 }, GetAmounts(inventory));
@@ -297,7 +297,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = _context.CreateInventory(2);
 
-            int added = inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 15));
+            var added = inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 15));
 
             Assert.AreEqual(10, added);
             CollectionAssert.AreEqual(new[] { 0, 10 }, GetAmounts(inventory));
@@ -309,7 +309,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = _context.CreateInventory(2);
 
-            int added = inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, amount));
+            var added = inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, amount));
 
             Assert.AreEqual(0, added);
             Assert.IsNull(inventory.Get(new InventorySlot(0)));
@@ -328,8 +328,8 @@ namespace Assets._Game.Tests.EditMode.Items
             var slot = new InventorySlot(index);
             var snapshot = ItemTestContext.CreateSnapshot(_potion, amount);
 
-            int preview = inventory.PreviewAddToSlot(slot, snapshot);
-            int added = inventory.AddToSlot(slot, snapshot);
+            var preview = inventory.PreviewAddToSlot(slot, snapshot);
+            var added = inventory.AddToSlot(slot, snapshot);
 
             Assert.AreEqual(added, preview);
         }
@@ -340,7 +340,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(3);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 25));
 
-            int removed = inventory.Remove(ItemKey.From(_potion, null), 13);
+            var removed = inventory.Remove(ItemKey.From(_potion, null), 13);
 
             Assert.AreEqual(13, removed);
             Assert.IsNull(inventory.Get(new InventorySlot(0)));
@@ -354,7 +354,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(3);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 12));
 
-            int removed = inventory.Remove(ItemKey.From(_potion, null), 100);
+            var removed = inventory.Remove(ItemKey.From(_potion, null), 100);
 
             Assert.AreEqual(12, removed);
             CollectionAssert.AreEqual(new[] { 0, 0, 0 }, GetAmounts(inventory));
@@ -367,7 +367,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(1);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 5));
 
-            int removed = inventory.Remove(ItemKey.From(_potion, null), amount);
+            var removed = inventory.Remove(ItemKey.From(_potion, null), amount);
 
             Assert.AreEqual(0, removed);
             Assert.AreEqual(5, GetAmount(inventory, 0));
@@ -380,7 +380,7 @@ namespace Assets._Game.Tests.EditMode.Items
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 3, new EnchantInstanceData(1)));
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 3));
 
-            int removed = inventory.Remove(ItemKey.From(_potion, null), 10);
+            var removed = inventory.Remove(ItemKey.From(_potion, null), 10);
 
             Assert.AreEqual(3, removed);
             CollectionAssert.AreEqual(new[] { 3, 0, 0 }, GetAmounts(inventory));
@@ -392,7 +392,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(1);
             inventory.Add(ItemTestContext.CreateSnapshot(_arrow, 5));
 
-            int removed = inventory.Remove(ItemKey.From(_potion, null), 1);
+            var removed = inventory.Remove(ItemKey.From(_potion, null), 1);
 
             Assert.AreEqual(0, removed);
         }
@@ -403,7 +403,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(2);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 5));
 
-            int removed = inventory.RemoveFromSlot(new InventorySlot(0), 2);
+            var removed = inventory.RemoveFromSlot(new InventorySlot(0), 2);
 
             Assert.AreEqual(2, removed);
             Assert.AreEqual(3, GetAmount(inventory, 0));
@@ -415,7 +415,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(2);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 5));
 
-            int removed = inventory.RemoveFromSlot(new InventorySlot(0), 99);
+            var removed = inventory.RemoveFromSlot(new InventorySlot(0), 99);
 
             Assert.AreEqual(5, removed);
             Assert.IsNull(inventory.Get(new InventorySlot(0)));
@@ -431,7 +431,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(2);
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 5));
 
-            int removed = inventory.RemoveFromSlot(new InventorySlot(index), amount);
+            var removed = inventory.RemoveFromSlot(new InventorySlot(index), amount);
 
             Assert.AreEqual(0, removed);
             Assert.AreEqual(5, GetAmount(inventory, 0));
@@ -456,7 +456,7 @@ namespace Assets._Game.Tests.EditMode.Items
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 3));
             inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_arrow, 7));
 
-            bool swapped = inventory.Swap(new InventorySlot(0), new InventorySlot(1));
+            var swapped = inventory.Swap(new InventorySlot(0), new InventorySlot(1));
 
             Assert.IsTrue(swapped);
             Assert.AreEqual(_arrow, inventory.Get(new InventorySlot(0)).Value.Definition);
@@ -469,7 +469,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(2);
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 3));
 
-            bool swapped = inventory.Swap(new InventorySlot(0), new InventorySlot(1));
+            var swapped = inventory.Swap(new InventorySlot(0), new InventorySlot(1));
 
             Assert.IsTrue(swapped);
             CollectionAssert.AreEqual(new[] { 0, 3 }, GetAmounts(inventory));
@@ -483,7 +483,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(2);
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_potion, 3));
 
-            bool swapped = inventory.Swap(new InventorySlot(first), new InventorySlot(second));
+            var swapped = inventory.Swap(new InventorySlot(first), new InventorySlot(second));
 
             Assert.IsFalse(swapped);
             CollectionAssert.AreEqual(new[] { 3, 0 }, GetAmounts(inventory));
@@ -511,7 +511,7 @@ namespace Assets._Game.Tests.EditMode.Items
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_sword, 1, new EnchantInstanceData(0)));
             var storedData = (EnchantInstanceData)inventory.Get(new InventorySlot(0)).Value.InstanceData;
             inventory.RemoveFromSlot(new InventorySlot(0), 1);
-            int changedCount = 0;
+            var changedCount = 0;
             inventory.SlotChanged += _ => changedCount++;
 
             storedData.Level = 1;
@@ -598,7 +598,7 @@ namespace Assets._Game.Tests.EditMode.Items
             var inventory = _context.CreateInventory(3);
             inventory.AddToSlot(new InventorySlot(0), ItemTestContext.CreateSnapshot(_arrow, 7));
             inventory.AddToSlot(new InventorySlot(1), ItemTestContext.CreateSnapshot(_potion, 3));
-            int changedCount = 0;
+            var changedCount = 0;
             inventory.Changed += () => changedCount++;
 
             inventory.SortBy(snapshot => snapshot.Definition.Name);
@@ -687,7 +687,7 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var inventory = _context.CreateInventory(1);
             inventory.Add(ItemTestContext.CreateSnapshot(_sword, 1));
-            int changedCount = 0;
+            var changedCount = 0;
             inventory.Changed += () => changedCount++;
 
             inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));

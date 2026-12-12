@@ -59,9 +59,16 @@ namespace Assets._Game.Scripts.Items.Commands
         private void PublishGameAnalyticsEvent(AnalyticsEntryType type, ItemContainerPath fromPath, ItemContainerPath toPath, ItemDefinition itemDefinition, int amount, string details = null)
         {
             Entity fromEntity = null;
-            if (fromPath.HasData && !string.IsNullOrWhiteSpace(fromPath.EntityId)) _entityRepository.TryGet(fromPath.EntityId, out fromEntity);
+            if (fromPath.HasData && !string.IsNullOrWhiteSpace(fromPath.EntityId))
+            {
+                _entityRepository.TryGet(fromPath.EntityId, out fromEntity);
+            }
+
             Entity toEntity = null;
-            if (toPath.HasData && !string.IsNullOrWhiteSpace(toPath.EntityId)) _entityRepository.TryGet(toPath.EntityId, out toEntity);
+            if (toPath.HasData && !string.IsNullOrWhiteSpace(toPath.EntityId))
+            {
+                _entityRepository.TryGet(toPath.EntityId, out toEntity);
+            }
 
             var name = itemDefinition != null ? itemDefinition.Name : null;
             _globalEventBus.Publish(new GameAnalyticsEvent(type, fromEntity, toEntity, amount, details == null ? name : $"{name} {details}"));
@@ -96,12 +103,20 @@ namespace Assets._Game.Scripts.Items.Commands
                     var fromSlot = ContainerSlotConverter.ToInventorySlot(c.FromSlot);
                     moved = ItemContainerUtils.MoveToEquipmentSlot(from, fromSlot, equipmentModel, null, c.Amount,
                         displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
-                    if (moved > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, moved);
+                    if (moved > 0)
+                    {
+                        PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, moved);
+                    }
+
                     return moved > 0;
                 }
 
                 moved = ItemContainerUtils.MoveAmount(from, ContainerSlotConverter.ToInventorySlot(c.FromSlot), to, c.Amount);
-                if (moved > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemTransfer, c.FromContainer, c.ToContainer, item?.Definition, moved);
+                if (moved > 0)
+                {
+                    PublishGameAnalyticsEvent(AnalyticsEntryType.ItemTransfer, c.FromContainer, c.ToContainer, item?.Definition, moved);
+                }
+
                 return moved > 0;
             }
         }
@@ -115,14 +130,22 @@ namespace Assets._Game.Scripts.Items.Commands
                 var to = _itemContainerResolver.ResolveContainer(c.ToContainer);
 
                 var item = from.Get(c.FromSlot);
-                if (item == null) return false;
+                if (item == null)
+                {
+                    return false;
+                }
+
                 if (from is InventoryModel inventoryModel && to is EquipmentModel equipmentModel)
                 {
                     var fromSlot = ContainerSlotConverter.ToInventorySlot(c.FromSlot);
                     var equipmentSlot = ContainerSlotConverter.ToEquipmentSlot(c.ToSlot);
                     var equipped = ItemContainerUtils.MoveToEquipmentSlot(inventoryModel, fromSlot, equipmentModel, equipmentSlot, c.Amount,
                         displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
-                    if (equipped > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, equipped);
+                    if (equipped > 0)
+                    {
+                        PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.ToContainer, item?.Definition, equipped);
+                    }
+
                     return equipped > 0;
                 }
 
@@ -139,7 +162,7 @@ namespace Assets._Game.Scripts.Items.Commands
                 }
 
                 bool success;
-                int movedAmount = c.Amount;
+                var movedAmount = c.Amount;
                 if (item != null && item.Value.Amount == c.Amount)
                 {
                     // If the entire stack is being moved, try to swap the items instead of moving them
@@ -151,7 +174,11 @@ namespace Assets._Game.Scripts.Items.Commands
                     success = movedAmount > 0;
                 }
 
-                if (success) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemTransfer, c.FromContainer, c.ToContainer, item?.Definition, movedAmount);
+                if (success)
+                {
+                    PublishGameAnalyticsEvent(AnalyticsEntryType.ItemTransfer, c.FromContainer, c.ToContainer, item?.Definition, movedAmount);
+                }
+
                 return success;
             }
         }
@@ -169,7 +196,11 @@ namespace Assets._Game.Scripts.Items.Commands
                 var item = fromContainer.Get(fromSlot);
                 var equipped = ItemContainerUtils.MoveToEquipmentSlot(fromContainer, fromSlot, equipmentModel, equipmentSlot, null,
                     displaced => !IsBlockedFromStorage(displaced, c.FromContainer));
-                if (equipped > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.Equipment, item?.Definition, equipped);
+                if (equipped > 0)
+                {
+                    PublishGameAnalyticsEvent(AnalyticsEntryType.ItemEquip, c.FromContainer, c.Equipment, item?.Definition, equipped);
+                }
+
                 return equipped > 0;
             }
         }
@@ -184,7 +215,11 @@ namespace Assets._Game.Scripts.Items.Commands
                 var equipmentSlot = ContainerSlotConverter.ToEquipmentSlot(c.EquipmentSlot);
 
                 var item = equipmentModel.Get(equipmentSlot);
-                if (item == null) return false;
+                if (item == null)
+                {
+                    return false;
+                }
+
                 if (IsBlockedFromStorage(item.Value, c.ToContainer))
                 {
                     return false;
@@ -193,7 +228,11 @@ namespace Assets._Game.Scripts.Items.Commands
                 // Move the item to container
                 // Secondary slots are automatically unblocked once the item is removed
                 var unequipped = ItemContainerUtils.MoveAmount(equipmentModel, equipmentSlot, toContainer, item.Value.Amount);
-                if (unequipped > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemUnequip, c.FromEquipment, c.ToContainer, item?.Definition, unequipped);
+                if (unequipped > 0)
+                {
+                    PublishGameAnalyticsEvent(AnalyticsEntryType.ItemUnequip, c.FromEquipment, c.ToContainer, item?.Definition, unequipped);
+                }
+
                 return unequipped > 0;
             }
         }
@@ -225,25 +264,46 @@ namespace Assets._Game.Scripts.Items.Commands
             var container = _itemContainerResolver.ResolveContainer(c.FromContainer);
             var itemDefinition = c.ItemId != null ? _itemDefinitions.Get(c.ItemId) : container.Get(c.FromSlot)?.Definition;
 
-            if (itemDefinition == null) return false;
-            if (itemDefinition.HasRestriction(ItemRestrictions.Undestructible)) return false;
+            if (itemDefinition == null)
+            {
+                return false;
+            }
+
+            if (itemDefinition.HasRestriction(ItemRestrictions.Undestructible))
+            {
+                return false;
+            }
 
             var removed = c.HasSlot
                 ? container.RemoveFromSlot(c.FromSlot, c.Amount)
                 : container.Remove(ItemKey.From(itemDefinition, null), c.Amount);
-            if (removed > 0) PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDestroy, c.FromContainer, default, itemDefinition, removed);
+            if (removed > 0)
+            {
+                PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDestroy, c.FromContainer, default, itemDefinition, removed);
+            }
+
             return removed > 0;
         }
 
         private bool HandleDrop(DropItemCommand c)
         {
             var entity = _entityRepository.Get(c.FromContainer.EntityId);
-            if (!entity.TryGetModule<SpatialModule>(out var spatialModule)) return false;
+            if (!entity.TryGetModule<SpatialModule>(out var spatialModule))
+            {
+                return false;
+            }
 
             var from = _itemContainerResolver.ResolveContainer(c.FromContainer);
             var item = from.Get(c.FromSlot);
-            if (item == null) return false;
-            if (item.Value.HasRestriction(ItemRestrictions.Undroppable)) return false;
+            if (item == null)
+            {
+                return false;
+            }
+
+            if (item.Value.HasRestriction(ItemRestrictions.Undroppable))
+            {
+                return false;
+            }
 
             var removedAmount = from.RemoveFromSlot(c.FromSlot, c.Amount);
             if (removedAmount > 0)
@@ -272,11 +332,15 @@ namespace Assets._Game.Scripts.Items.Commands
 
             // Check if the item exists and has the Usable trait.
             if (item == null || !item.Value.Definition.TryGetTrait<UsableTrait>(out var usableTrait))
+            {
                 return false;
+            }
 
             // Check cooldown and reset it if the item can be used.
             if (!item.Value.InstanceData.TryGet<CooldownInstanceData>(out var cooldownData) || !cooldownData.CooldownCounter.IsOver())
+            {
                 return false;
+            }
 
             // Check for allowed and limiting RestrictionState
             var entity = _entityRepository.Get(c.Container.EntityId);
@@ -293,7 +357,9 @@ namespace Assets._Game.Scripts.Items.Commands
             var itemUseSettings = c.IsManual ? equipmentModule.ManualItemUseSettings : equipmentModule.AutoItemUseSettings;
             var triggerContext = new ItemTriggerContext(entity, ItemTrigger.OnUse, item.Value, itemUseSettings);
             if (item.Value.GetFunctionalTraits<FunctionalItemTraitBase>(ItemTrigger.OnUse).Any(t => !t.CanTrigger(triggerContext)))
+            {
                 return false;
+            }
 
             // All checks passed, trigger the item use.
             cooldownData.CooldownCounter.Reset();
@@ -325,12 +391,17 @@ namespace Assets._Game.Scripts.Items.Commands
             var shopModel = _itemContainerResolver.ResolveContainer<ShopModel>(c.ShopModelPath);
 
             var itemSnapshot = shopModel.Get(ShopSlot.FromInt64(c.ShopSlot));
-            if (!itemSnapshot.HasValue) return false;
+            if (!itemSnapshot.HasValue)
+            {
+                return false;
+            }
 
             var goldDefinition = _itemsConfig.GetSpecialItemDefinition(SpecialItemId.Gold);
             var goldKey = ItemKey.From(goldDefinition, null);
             if (goldInventoryModel.Count(goldKey) < c.Price)
+            {
                 return false;
+            }
 
             // Try to add to inventory
             var amountToTransfer = Math.Min(c.Amount, itemSnapshot.Value.Amount);
@@ -341,7 +412,10 @@ namespace Assets._Game.Scripts.Items.Commands
                     itemSnapshot.Value.InstanceData,
                     amountToTransfer));
 
-            if (preview != amountToTransfer) return false;
+            if (preview != amountToTransfer)
+            {
+                return false;
+            }
 
             // Remove gold from inventory
             goldInventoryModel.Remove(goldKey, c.Price);
@@ -370,12 +444,22 @@ namespace Assets._Game.Scripts.Items.Commands
             var shopModel = _itemContainerResolver.ResolveContainer<ShopModel>(c.ShopModelPath);
 
             var item = itemContainerModel.Get(c.InventorySlot);
-            if (item == null) return false;
-            if (item.Value.HasRestriction(ItemRestrictions.Unsellable)) return false;
+            if (item == null)
+            {
+                return false;
+            }
+
+            if (item.Value.HasRestriction(ItemRestrictions.Unsellable))
+            {
+                return false;
+            }
 
             // Remove item from inventory
             var removed = itemContainerModel.RemoveFromSlot(c.InventorySlot, c.Amount);
-            if (removed <= 0) return false;
+            if (removed <= 0)
+            {
+                return false;
+            }
 
             var goldDefinition = _itemsConfig.GetSpecialItemDefinition(SpecialItemId.Gold);
             var goldSnapshot = new ItemStackSnapshot(goldDefinition, null, c.Price);
@@ -397,17 +481,38 @@ namespace Assets._Game.Scripts.Items.Commands
             var containerModel = _itemContainerResolver.ResolveContainer(c.EnchantableItem.ContainerPath);
             var itemSnapshot = containerModel.Get(c.EnchantableItem.Slot);
 
-            if (!itemSnapshot.HasValue) return false;
-            if (!itemSnapshot.Value.Definition.TryGetTrait<EnchantableTrait>(out var enchantableTrait)) return false;
-            if (!itemSnapshot.Value.InstanceData.TryGet<EnchantInstanceData>(out var enchantInstanceData)) return false;
-            if (enchantInstanceData.Level >= enchantableTrait.ItemEnchantingDefinition.Levels.Count) return false;
+            if (!itemSnapshot.HasValue)
+            {
+                return false;
+            }
+
+            if (!itemSnapshot.Value.Definition.TryGetTrait<EnchantableTrait>(out var enchantableTrait))
+            {
+                return false;
+            }
+
+            if (!itemSnapshot.Value.InstanceData.TryGet<EnchantInstanceData>(out var enchantInstanceData))
+            {
+                return false;
+            }
+
+            if (enchantInstanceData.Level >= enchantableTrait.ItemEnchantingDefinition.Levels.Count)
+            {
+                return false;
+            }
 
             var enchantingItemContainer = _itemContainerResolver.ResolveContainer(c.EnchantingItem.ContainerPath);
             var enchantingItem = enchantingItemContainer.Get(c.EnchantingItem.Slot);
-            if (enchantingItem == null || enchantingItem.Value.Amount < 1) return false;
+            if (enchantingItem == null || enchantingItem.Value.Amount < 1)
+            {
+                return false;
+            }
 
             var enchantingMethod = enchantableTrait.ItemEnchantingDefinition.Methods.FirstOrDefault(x => x.Item == enchantingItem.Value.Definition);
-            if (enchantingMethod == null) return false;
+            if (enchantingMethod == null)
+            {
+                return false;
+            }
 
             // Checks passed, remove enchanting item from inventory and perform enchantment
             enchantingItemContainer.RemoveFromSlot(c.EnchantingItem.Slot, 1);
@@ -428,7 +533,11 @@ namespace Assets._Game.Scripts.Items.Commands
                 case Enchanting.EnchantFailureType.None:
                     break;
                 case Enchanting.EnchantFailureType.Downgrade:
-                    if (enchantInstanceData.Level > 0) enchantInstanceData.Level--;
+                    if (enchantInstanceData.Level > 0)
+                    {
+                        enchantInstanceData.Level--;
+                    }
+
                     break;
                 case Enchanting.EnchantFailureType.Reset:
                     enchantInstanceData.Level = 0;

@@ -25,9 +25,9 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         [SetUp]
         public void SetUp()
         {
-            _context = new ItemCommandTestContext(inventoryCapacity: 2);
-            _potion = _context.Items.CreateItem("Potion", 10, CreateUsableTrait(consumable: true, cooldown: 10f));
-            _scroll = _context.Items.CreateItem("Scroll", 10, CreateUsableTrait(consumable: false, cooldown: 0f));
+            _context = new ItemCommandTestContext(2);
+            _potion = _context.Items.CreateItem("Potion", 10, CreateUsableTrait(true, 10f));
+            _scroll = _context.Items.CreateItem("Scroll", 10, CreateUsableTrait(false, 0f));
             _sword = _context.Items.CreateItem("Sword", 1);
             _soulGem = _context.Items.CreateItem(
                 "Soul Gem",
@@ -213,7 +213,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
                 "Bomb",
                 5,
                 ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Utility),
-                CreateUsableTrait(consumable: true, cooldown: 0f));
+                CreateUsableTrait(true, 0f));
             _context.Equipment.AddToSlot(ItemCommandTestContext.UtilitySlot, _context.CreateStack(bomb, 3));
 
             var result = _context.Handler.Handle(new UseItemCommand(_context.EquipmentPath, ItemCommandTestContext.UtilitySlot.ToInt64(), false));

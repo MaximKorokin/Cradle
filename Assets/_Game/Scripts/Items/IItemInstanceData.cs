@@ -16,6 +16,7 @@ namespace Assets._Game.Scripts.Items
                 value = t;
                 return true;
             }
+
             value = null;
             return false;
         }
@@ -29,27 +30,26 @@ namespace Assets._Game.Scripts.Items
     public class EmptyInstanceData : IItemInstanceData
     {
         public event Action<IItemInstanceData> Changed { add { } remove { } }
-        public string GetStackingKey() => "";
-        public IItemInstanceData Clone() => new EmptyInstanceData();
+
+        public string GetStackingKey()
+        {
+            return "";
+        }
+
+        public IItemInstanceData Clone()
+        {
+            return new EmptyInstanceData();
+        }
     }
 
     [Serializable]
     public class CompositeInstanceData : IItemInstanceData
     {
         private readonly List<IItemInstanceData> _children;
-        public IReadOnlyList<IItemInstanceData> Children => _children;
+
         public event Action<IItemInstanceData> Changed;
 
-        bool IItemInstanceData.TryGet<T>(out T value)
-        {
-            foreach (var child in Children)
-            {
-                if (child.TryGet(out value))
-                    return true;
-            }
-            value = null;
-            return false;
-        }
+        public IReadOnlyList<IItemInstanceData> Children => _children;
 
         public CompositeInstanceData(IEnumerable<IItemInstanceData> children)
         {
@@ -57,15 +57,36 @@ namespace Assets._Game.Scripts.Items
             {
                 SLog.Error($"Children of {nameof(CompositeInstanceData)} cannot contain composite instance data.");
             }
+
             _children = new List<IItemInstanceData>(children);
             foreach (var c in _children)
             {
                 if (c != null)
+                {
                     c.Changed += OnChildChanged;
+                }
             }
         }
 
-        public string GetStackingKey() => string.Join(",", Children.OrderBy(child => child.GetType().Name).Select(child => child.GetStackingKey()));
+        bool IItemInstanceData.TryGet<T>(out T value)
+        {
+            foreach (var child in Children)
+            {
+                if (child.TryGet(out value))
+                {
+                    return true;
+                }
+            }
+
+            value = null;
+            return false;
+        }
+
+        public string GetStackingKey()
+        {
+            return string.Join(",", Children.OrderBy(child => child.GetType().Name).Select(child => child.GetStackingKey()));
+        }
+
         public IItemInstanceData Clone()
         {
             // Children are mutable (e.g. enchant level), so each copy needs its own
@@ -81,15 +102,20 @@ namespace Assets._Game.Scripts.Items
     [Serializable]
     public class CooldownInstanceData : IItemInstanceData
     {
-        public CooldownCounter CooldownCounter { get; private set; }
         public event Action<IItemInstanceData> Changed { add { } remove { } }
+
+        public CooldownCounter CooldownCounter { get; private set; }
 
         public CooldownInstanceData(float cooldown)
         {
             CooldownCounter = new CooldownCounter(cooldown);
         }
 
-        public string GetStackingKey() => "";
+        public string GetStackingKey()
+        {
+            return "";
+        }
+
         public IItemInstanceData Clone()
         {
             var instanceData = new CooldownInstanceData(CooldownCounter.Cooldown);
@@ -102,6 +128,7 @@ namespace Assets._Game.Scripts.Items
     public class EnchantInstanceData : IItemInstanceData
     {
         private int _level;
+
         public event Action<IItemInstanceData> Changed;
 
         public int Level
@@ -109,7 +136,11 @@ namespace Assets._Game.Scripts.Items
             get => _level;
             set
             {
-                if (_level == value) return;
+                if (_level == value)
+                {
+                    return;
+                }
+
                 _level = value;
                 Changed?.Invoke(this);
             }
@@ -120,7 +151,14 @@ namespace Assets._Game.Scripts.Items
             _level = level;
         }
 
-        public string GetStackingKey() => Level.ToString();
-        public IItemInstanceData Clone() => new EnchantInstanceData(Level);
+        public string GetStackingKey()
+        {
+            return Level.ToString();
+        }
+
+        public IItemInstanceData Clone()
+        {
+            return new EnchantInstanceData(Level);
+        }
     }
 }

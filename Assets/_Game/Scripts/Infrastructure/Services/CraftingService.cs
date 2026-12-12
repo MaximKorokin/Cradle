@@ -71,20 +71,23 @@ namespace Assets._Game.Scripts.Infrastructure.Services
         public void Craft(CraftingRecipeDefinition recipe, int craftCount, InventoryModel inventoryModel)
         {
             if (recipe == null || inventoryModel == null || craftCount <= 0)
+            {
                 return;
+            }
 
             if (!CanCraft(recipe, craftCount, inventoryModel))
+            {
                 return;
+            }
 
             RemoveIngredients(recipe, craftCount, inventoryModel);
 
-            // Add result
             inventoryModel.Add(CreateResult(recipe, craftCount));
         }
 
         private static int GetMaxCraftsByIngredients(CraftingRecipeDefinition recipe, InventoryModel inventoryModel)
         {
-            int maxCrafts = int.MaxValue;
+            var maxCrafts = int.MaxValue;
             foreach (var ingredient in recipe.Ingredients)
             {
                 var key = ItemKey.From(ingredient.Item, null);
