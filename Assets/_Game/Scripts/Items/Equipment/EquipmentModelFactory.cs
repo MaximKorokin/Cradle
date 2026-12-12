@@ -18,7 +18,7 @@ namespace Assets._Game.Scripts.Items.Equipment
             {
                 foreach (var item in save.Items)
                 {
-                    if (_itemStackFactory.TryCreate(item.Stack, out var itemStack))
+                    if (_itemStackFactory.TryLoad(item.Stack, out var itemStack))
                     {
                         model.AddToSlot(new EquipmentSlotKey(item.Type, item.Index), itemStack.Snapshot);
                     }

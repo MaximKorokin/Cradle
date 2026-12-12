@@ -23,7 +23,7 @@ namespace Assets._Game.Scripts.Items.Inventory
             {
                 foreach (var item in save.Items)
                 {
-                    if (_itemStackFactory.TryCreate(item.Stack, out var itemStack))
+                    if (_itemStackFactory.TryLoad(item.Stack, out var itemStack))
                     {
                         model.AddToSlot(item.Slot, itemStack.Snapshot);
                     }

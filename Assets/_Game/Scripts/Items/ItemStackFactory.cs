@@ -26,7 +26,7 @@ namespace Assets._Game.Scripts.Items
             return new ItemStack(definition, itemInstanceData?.Clone(), amount);
         }
 
-        public bool TryCreate(ItemStackSave save, out ItemStack itemStack)
+        public bool TryLoad(ItemStackSave save, out ItemStack itemStack)
         {
             if (!_itemCatalog.TryGet(save.ItemDefinitionId, out var definition))
             {
