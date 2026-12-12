@@ -14,6 +14,7 @@ namespace Assets._Game.Scripts.UI.DataAggregators
         private bool _provideFullData;
 
         private ItemStackSnapshot? _itemStackSnapshot;
+        private IItemInstanceData _observedInstanceData;
 
         public ItemStackPreviewViewData(
             ItemStackFormatter itemStackFormatter,
@@ -37,21 +38,13 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 
         public void SetData(ItemContainerPath itemContainerPath, long slotIndex, bool provideFullData)
         {
-            if (_itemContainerPath != default)
-            {
-                var oldItemStackSnapshot = GetItemStackSnapshot();
-                if (oldItemStackSnapshot.HasValue && oldItemStackSnapshot.Value.InstanceData != null)
-                {
-                    oldItemStackSnapshot.Value.InstanceData.Changed -= OnItemStackInstanceDataChanged;
-                }
-            }
-
-            var itemStackSnapshot = GetItemStackSnapshot();
-            SetData(itemStackSnapshot, provideFullData);
-
             _itemContainerPath = itemContainerPath;
             _slotIndex = slotIndex;
             _provideFullData = provideFullData;
+            _itemStackSnapshot = null;
+
+            ObserveInstanceData(null);
+            NotifyChanged();
         }
 
         /// <summary> Binds to snapshot directly </summary>
@@ -60,15 +53,9 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             _itemContainerPath = default;
             _slotIndex = default;
             _provideFullData = provideFullData;
-
             _itemStackSnapshot = itemStackSnapshot;
 
-            if (itemStackSnapshot.HasValue && itemStackSnapshot.Value.InstanceData != null)
-            {
-                itemStackSnapshot.Value.InstanceData.Changed -= OnItemStackInstanceDataChanged;
-                itemStackSnapshot.Value.InstanceData.Changed += OnItemStackInstanceDataChanged;
-            }
-
+            ObserveInstanceData(itemStackSnapshot?.InstanceData);
             NotifyChanged();
         }
 
@@ -76,10 +63,21 @@ namespace Assets._Game.Scripts.UI.DataAggregators
         {
             base.Dispose();
 
-            var itemStackSnapshot = GetItemStackSnapshot();
-            if (itemStackSnapshot.HasValue && itemStackSnapshot.Value.InstanceData != null)
+            ObserveInstanceData(null);
+        }
+
+        private void ObserveInstanceData(IItemInstanceData instanceData)
+        {
+            if (_observedInstanceData != null)
             {
-                itemStackSnapshot.Value.InstanceData.Changed -= OnItemStackInstanceDataChanged;
+                _observedInstanceData.Changed -= OnItemStackInstanceDataChanged;
+            }
+
+            _observedInstanceData = instanceData;
+
+            if (_observedInstanceData != null)
+            {
+                _observedInstanceData.Changed += OnItemStackInstanceDataChanged;
             }
         }
 

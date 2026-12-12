@@ -10,7 +10,7 @@ namespace Assets._Game.Scripts.UI.DataAggregators
         private StatusEffectDefinition _statusEffectDefinition;
 
         public StatusEffectSnapshot StatusEffectSnapshot =>
-            _statusEffectModule.StatusEffects.HasStatusEffect(_statusEffectDefinition)
+            _statusEffectModule != null && _statusEffectModule.StatusEffects.HasStatusEffect(_statusEffectDefinition)
                 ? _statusEffectModule.StatusEffects.GetStatusEffect(_statusEffectDefinition).Snapshot
                 : default;
 
@@ -28,7 +28,12 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             if (_statusEffectModule != null)
                 _statusEffectModule.StatusEffects.StatusEffectChanged -= OnStatusEffectChanged;
 
-            if (!Entity.TryGetModule(out _statusEffectModule)) return;
+            _statusEffectModule = null;
+
+            if (Entity == null || !Entity.TryGetModule(out _statusEffectModule))
+            {
+                return;
+            }
 
             _statusEffectModule.StatusEffects.StatusEffectChanged += OnStatusEffectChanged;
         }

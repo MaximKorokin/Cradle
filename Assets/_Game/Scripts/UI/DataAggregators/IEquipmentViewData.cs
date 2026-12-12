@@ -19,12 +19,12 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             ItemContainerResolver itemContainerResolver,
             EntityRepository entityRepository) : base(itemContainerResolver, entityRepository) { }
 
-        public EquipmentModel EquipmentModel => _equipmentModule.Equipment;
-        public ItemUseSettings ItemUseSettings => _equipmentModule.AutoItemUseSettings;
+        public EquipmentModel EquipmentModel => _equipmentModule?.Equipment;
+        public ItemUseSettings ItemUseSettings => _equipmentModule?.AutoItemUseSettings ?? default;
 
         protected override void OnBoundEntityChanged()
         {
-            _equipmentModule = Entity.GetModule<EquipmentModule>();
+            _equipmentModule = Entity?.GetModule<EquipmentModule>();
 
             base.OnBoundEntityChanged();
         }

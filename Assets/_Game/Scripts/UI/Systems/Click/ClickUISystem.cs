@@ -35,10 +35,7 @@ namespace Assets._Game.Scripts.UI.Systems.Click
                 GlobalEventBus.Publish(new ClickEffectRequest(e.Context.ScreenPosition));
             }
 
-            if (e.Context.UnderlyingElement.TryGetComponentInParent<IClickTarget>(out var clickTarget))
-            {
-                _currentClickTarget = clickTarget;
-            }
+            e.Context.UnderlyingElement.TryGetComponentInParent(out _currentClickTarget);
         }
 
         private void OnPointerUp(PointerUpEvent e)

@@ -34,13 +34,26 @@ namespace Assets._Game.Scripts.UI.DataAggregators
                 _healthModule.Changed -= OnHealthChanged;
             }
 
-            if (!Entity.TryGetModule<HealthModule>(out _healthModule)) return;
+            _healthModule = null;
+            HealthRatio = 0f;
+            Level = null;
+            Name = null;
 
-            HealthRatio = _healthModule.HealthRatio;
-            _healthModule.Changed += OnHealthChanged;
+            if (Entity == null)
+            {
+                return;
+            }
 
             Level = Entity.TryGetModule<LevelingModule>(out var levelingModule) ? levelingModule.Level.ToString() : "";
             Name = Entity.Definition.DisplayName;
+
+            if (!Entity.TryGetModule<HealthModule>(out _healthModule))
+            {
+                return;
+            }
+
+            HealthRatio = _healthModule.HealthRatio;
+            _healthModule.Changed += OnHealthChanged;
         }
 
         private void OnHealthChanged(float previous, float current)
