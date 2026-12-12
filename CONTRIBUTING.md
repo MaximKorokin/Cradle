@@ -58,6 +58,8 @@ public LevelingSystem(
 - A comment explains non-obvious behavior of the code it sits on. It does not describe the change that introduced the code, the bug it fixes or logic that lives elsewhere: that belongs in the commit message and the pull request. Check: the comment must make sense to someone who never saw the old code.
   - Bad: `// One shared tick rate for all entities, so check it once per frame` (explains the fixed bug; the check before the loop is already visible).
   - Good: `// Rebuilt lazily on the next lookup` (explains why the field is set to `null` here).
+  - Words such as *twice*, *too*, *again*, *otherwise*, *instead*, *now*, *no longer*, *anymore*, *still*, *never* and *previously* often compare the code with an older version of it. When a comment contains one, reread it against the final code alone and rewrite it if it only makes sense next to the old code.
+- Prefer a clear method or variable name over a comment: a step that needs a description usually reads better as a well-named method.
 
 ### Braces
 
@@ -149,6 +151,9 @@ private RectTransform _statsParent;
 
 - Log through `SLog` (`SLog.Error`, `SLog.Warn`, `SLog.Info`, `SLog.Exception`), not `Debug.Log`.
 - Throw `InvalidOperationException` (or a more specific exception) for broken setup that must not continue, e.g. a missing reference in a lifetime scope.
+- Log and exception messages follow the comment rule: they state what is known at that spot (the failed operation and the values involved), not the behavior of code elsewhere or the history of a fix.
+  - Bad: `Faction {factionName} is missing, so it is neutral to everyone` (describes what the relation resolver does with it later).
+  - Good: `Faction {factionName} of entity {entityName} is missing from the faction relations table`.
 
 ## Architecture
 
