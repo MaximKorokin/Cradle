@@ -69,7 +69,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             // Only show experience gain for the player
             if (entity != _playerProvider.Player) return;
 
-            var experienceText = $"{experienceChangedEvent.NewAmount - experienceChangedEvent.OldAmount} XP";
+            var experienceText = $"{experienceChangedEvent.Gained} XP";
             var position = entity.GetModule<SpatialModule>().Position;
 
             GlobalEventBus.Publish(new FloatingTextRequest(experienceText, position, _floatingTextConfig.ExperienceStyle));
