@@ -194,7 +194,6 @@ namespace Assets._Game.Tests.EditMode.Items
         }
 
         [Test]
-        [Ignore("Known bug: CompositeInstanceData.Clone shares child instances with the original")]
         public void AddToSlot_InfiniteShopItemTwice_CopiesDoNotShareEnchantLevel()
         {
             var enchantableSword = _context.CreateItem("Enchantable sword", 1, new EnchantableTrait());
