@@ -35,7 +35,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 
         public void Tick(float delta)
         {
-            if (_isLoaded && _locationRegistry.TryGetLoaded(_location.Definition.Id, out var location) && location == _location)
+            if (_isLoaded && _locationRegistry.IsLoaded(_location))
             {
                 SpawnAvailable();
             }

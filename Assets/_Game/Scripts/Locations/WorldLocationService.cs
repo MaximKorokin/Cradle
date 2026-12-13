@@ -15,6 +15,9 @@ namespace Assets._Game.Scripts.Locations
     public interface ILocationRegistry
     {
         bool TryGetLoaded(string locationId, out LocationInstance location);
+
+        /// <summary>True while this instance is the loaded one of its location; false once it unloads, even when its location loads again.</summary>
+        bool IsLoaded(LocationInstance location);
     }
 
     /// <summary>
@@ -88,6 +91,11 @@ namespace Assets._Game.Scripts.Locations
             return false;
         }
 
+        public bool IsLoaded(LocationInstance location)
+        {
+            return _loadedLocations.TryGetValue(location.Definition.Id, out var record) && record.Location == location;
+        }
+
         public Task<LocationInstance> EnsureLoadedAsync(LocationDefinition definition)
         {
             if (_loadedLocations.TryGetValue(definition.Id, out var record))
@@ -111,11 +119,13 @@ namespace Assets._Game.Scripts.Locations
 
         public void PlaceEntity(Entity entity, LocationInstance location, LocationPlacement placement)
         {
-            var toLocationId = location.Definition.Id;
-            if (!_loadedLocations.TryGetValue(toLocationId, out var toRecord) || toRecord.Location != location)
+            if (!IsLoaded(location))
             {
                 throw new InvalidOperationException($"Entity '{entity.Id}' cannot be placed: the given location '{location.Definition.name}' in slot {location.Slot} is not the loaded one.");
             }
+
+            var toLocationId = location.Definition.Id;
+            var toRecord = _loadedLocations[toLocationId];
 
             var worldPosition = location.GetWorldPosition(placement);
             var locationModule = entity.GetModule<LocationModule>();

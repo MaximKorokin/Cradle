@@ -143,6 +143,33 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
+        public void IsLoaded_LoadedInstance_ReturnsTrue()
+        {
+            var camp = _context.Load(_camp);
+
+            Assert.IsTrue(_context.Service.IsLoaded(camp));
+        }
+
+        [Test]
+        public void IsLoaded_UnloadedInstance_ReturnsFalse()
+        {
+            var camp = _context.Load(_camp);
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+
+            Assert.IsFalse(_context.Service.IsLoaded(camp));
+        }
+
+        [Test]
+        public void IsLoaded_InstanceOfEarlierLoad_ReturnsFalse()
+        {
+            var earlierCamp = _context.Load(_camp);
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+            _context.Load(_camp);
+
+            Assert.IsFalse(_context.Service.IsLoaded(earlierCamp));
+        }
+
+        [Test]
         public void PlaceEntity_UnloadedLocation_ThrowsAndKeepsEntityOutOfIt()
         {
             var camp = _context.Load(_camp);

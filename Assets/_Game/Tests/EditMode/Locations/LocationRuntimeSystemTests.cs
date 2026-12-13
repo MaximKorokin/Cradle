@@ -242,6 +242,11 @@ namespace Assets._Game.Tests.EditMode.Locations
             {
                 return Loaded.TryGetValue(locationId, out location);
             }
+
+            public bool IsLoaded(LocationInstance location)
+            {
+                return Loaded.TryGetValue(location.Definition.Id, out var loadedLocation) && loadedLocation == location;
+            }
         }
     }
 }

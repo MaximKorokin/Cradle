@@ -172,7 +172,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                 Complete(request, false);
                 return;
             }
-            if (!_locationService.TryGetLoaded(locationDefinition.Id, out var loadedLocation) || loadedLocation != location)
+            if (!_locationService.IsLoaded(location))
             {
                 SLog.Error($"Entity '{entity.Id}' cannot move to location '{locationDefinition.name}' because the location unloaded right after it loaded.");
                 Complete(request, false);
