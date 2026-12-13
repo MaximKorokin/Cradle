@@ -155,6 +155,25 @@ private RectTransform _statsParent;
   - Bad: `Faction {factionName} is missing, so it is neutral to everyone` (describes what the relation resolver does with it later).
   - Good: `Faction {factionName} of entity {entityName} is missing from the faction relations table`.
 
+## Design principles
+
+These rules decide where state and logic live. Check a design against them before writing code: which class owns each piece of state, and how data flows between classes. A change that follows the style rules but breaks one of these still needs rework.
+
+- **One source of truth.** Each piece of state is stored in exactly one place. Do not add a second collection, cache or flag that mirrors existing state: extra data about an element goes into the value the existing collection already holds, and anything that can be computed from the state is computed when needed.
+  - Bad: a `Dictionary<string, Location>` of loaded locations, plus a `List<Location>` of the same locations for iteration and a `Dictionary<string, float>` of their idle times.
+  - Good: one dictionary whose value holds the location and its idle time; iterate its `Values`.
+- **The owner of a state change records it.** When one class is the only place that changes some state, it updates whatever depends on that state (or publishes an event) at the moment of the change. Do not scan all objects every frame to discover changes that only one class can make. Per-frame scans are for state that really changes every frame, such as positions.
+  - Bad: a service moves entities between locations, and a per-frame loop checks the location of every entity to keep per-location lists up to date.
+  - Good: the service updates the per-location entity sets in the same method that moves the entity.
+- **Behavior lives with the data it describes.** A question about an object's own data (a predicate, a derived value) is a member of the type that holds that data, not a helper in the service or system that asks it. Systems still own game logic (see [Systems](#systems)); they ask objects about themselves instead of re-deriving their rules.
+  - Bad: `EntityLifecycleSystem` compares `Time.time` with the despawn start time and delay of a `DespawnModule` to decide whether the entity should despawn.
+  - Good: `DespawnModule.IsExpired`, which the system reads.
+- **Extract instead of copying.** When two places need the same logic, move it into one method or type and call it from both. Before writing a helper, look for an existing one in `Shared` (`Extensions`, `Utils`) and in the base classes.
+  - Bad: two classes each build an id with `Guid.NewGuid().ToString("N")`.
+  - Good: both call `IdUtils.GenerateId()`.
+- **Prefer identity the engine already provides.** Persisted ids of assets and scene objects come from Unity identity (asset GUID, `GlobalObjectId`), not from a random value stored in a serialized field: Ctrl+D, file copies and prefab instances copy stored values, so a stored random id ends up shared by several objects. More generally, before building a mechanism, check whether Unity or an existing project service already provides it.
+- **Make invalid states impossible instead of detecting them.** When a bug comes from a design that allows invalid state (duplicate ids, two copies of the same data out of sync), change the design so that state cannot occur. Validation that finds and repairs such state afterwards is a fallback, not the fix.
+
 ## Architecture
 
 ### Dependency injection (VContainer)
