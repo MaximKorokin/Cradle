@@ -3,12 +3,7 @@
     public sealed class PersistenceModule : EntityModuleBase
     {
         public string PersistenceKey { get; private set; }
-        public bool HasKey => !string.IsNullOrEmpty(PersistenceKey);
-
-        public PersistenceModule(string persistenceKey)
-        {
-            PersistenceKey = persistenceKey;
-        }
+        public bool HasKey => PersistenceKey != null;
 
         public void SetKeyIfMissing(string persistenceKey)
         {
@@ -23,9 +18,9 @@
     {
         public EntityModuleBase Create(EntityDefinition entityDefinition)
         {
-            if (entityDefinition.TryGetModuleDefinition<PersistenceModuleDefinition>(out var definition))
+            if (entityDefinition.TryGetModuleDefinition<PersistenceModuleDefinition>(out _))
             {
-                return new PersistenceModule(definition.PersistenceKey);
+                return new PersistenceModule();
             }
             return null;
         }

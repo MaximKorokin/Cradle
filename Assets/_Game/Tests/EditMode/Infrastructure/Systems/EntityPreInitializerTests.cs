@@ -11,18 +11,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void PreInitialize_PersistentEntityWithoutKey_SetsKey()
         {
             var entity = new Entity(null);
-            entity.AddModule(new PersistenceModule(null));
-
-            new PersistenceKeyEntityPreInitializer("camp/spot-1/chest/0").PreInitialize(entity);
-
-            Assert.AreEqual("camp/spot-1/chest/0", entity.GetModule<PersistenceModule>().PersistenceKey);
-        }
-
-        [Test]
-        public void PreInitialize_PersistentEntityWithEmptyKey_SetsKey()
-        {
-            var entity = new Entity(null);
-            entity.AddModule(new PersistenceModule(string.Empty));
+            entity.AddModule(new PersistenceModule());
 
             new PersistenceKeyEntityPreInitializer("camp/spot-1/chest/0").PreInitialize(entity);
 
@@ -33,11 +22,13 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void PreInitialize_PersistentEntityWithKey_KeepsItsKey()
         {
             var entity = new Entity(null);
-            entity.AddModule(new PersistenceModule("Player"));
+            var persistenceModule = new PersistenceModule();
+            persistenceModule.SetKeyIfMissing("Player_0");
+            entity.AddModule(persistenceModule);
 
-            new PersistenceKeyEntityPreInitializer("Player_0").PreInitialize(entity);
+            new PersistenceKeyEntityPreInitializer("Player_1").PreInitialize(entity);
 
-            Assert.AreEqual("Player", entity.GetModule<PersistenceModule>().PersistenceKey);
+            Assert.AreEqual("Player_0", entity.GetModule<PersistenceModule>().PersistenceKey);
         }
 
         [Test]

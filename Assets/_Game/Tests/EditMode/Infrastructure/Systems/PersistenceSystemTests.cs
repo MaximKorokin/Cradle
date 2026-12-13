@@ -80,15 +80,14 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void LoadGame_NoSave_SpawnsPlayerAtNewGameEntrance()
+        public void LoadGame_NoSave_SpawnsPlayerWithNewKeyAtNewGameEntrance()
         {
             _context.Bus.Publish(new LoadGameRequest(SaveName));
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
             AssertPlayerSpawn(_requests[0]);
-            var entity = Prepare(_requests[0], "Hero_0");
-            Assert.AreEqual("Hero_0", entity.GetModule<PersistenceModule>().PersistenceKey);
+            Assert.IsTrue(Prepare(_requests[0]).GetModule<PersistenceModule>().HasKey);
             CollectionAssert.AreEqual(new[] { "spawn", "loaded" }, _events);
         }
 
@@ -225,10 +224,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             };
         }
 
-        private static Entity Prepare(SpawnEntityRequest request, string definitionPersistenceKey = null)
+        private static Entity Prepare(SpawnEntityRequest request)
         {
             var entity = new Entity(request.EntityDefinition);
-            entity.AddModule(new PersistenceModule(definitionPersistenceKey));
+            entity.AddModule(new PersistenceModule());
             foreach (var preInitializer in request.PreInitializers)
             {
                 preInitializer.PreInitialize(entity);

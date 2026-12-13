@@ -6,6 +6,7 @@ using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.Shared;
+using Assets._Game.Scripts.Shared.Utils;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -112,7 +113,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
                 if (rootSpawns.Count == 0)
                 {
-                    rootSpawns.Add((null, _newGameConfig.PlayerEntityDefinition, NewGamePlacement));
+                    rootSpawns.Add((IdUtils.GenerateId(), _newGameConfig.PlayerEntityDefinition, NewGamePlacement));
                 }
 
                 foreach (var rootSpawn in rootSpawns)
@@ -160,16 +161,16 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 }
             }
 
-            var preInitializers = new List<IEntityPreInitializer> { new OriginEntityPreInitializer(string.Empty, OriginType.Root) };
-            if (persistenceKey != null)
+            var preInitializers = new IEntityPreInitializer[]
             {
-                preInitializers.Add(new PersistenceKeyEntityPreInitializer(persistenceKey));
-            }
+                new OriginEntityPreInitializer(string.Empty, OriginType.Root),
+                new PersistenceKeyEntityPreInitializer(persistenceKey),
+            };
             var postInitializers = definition == _newGameConfig.PlayerEntityDefinition
                 ? new IEntityPostInitializer[] { new PlayerEntityPostInitializer(_playerContext) }
                 : null;
 
-            GlobalEventBus.Publish(new SpawnEntityRequest(definition, placement, preInitializers.ToArray(), postInitializers));
+            GlobalEventBus.Publish(new SpawnEntityRequest(definition, placement, preInitializers, postInitializers));
         }
     }
 

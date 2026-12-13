@@ -218,7 +218,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             var definition = ScriptableObject.CreateInstance<EntityDefinition>();
             definition.name = "Chest";
             var entity = new Entity(definition);
-            entity.AddModule(new PersistenceModule(null));
+            entity.AddModule(new PersistenceModule());
 
             LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
             service.SaveEntity(entity);
@@ -236,7 +236,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             var definition = ScriptableObject.CreateInstance<EntityDefinition>();
             definition.name = "Chest";
             var entity = new Entity(definition);
-            entity.AddModule(new PersistenceModule(null));
+            entity.AddModule(new PersistenceModule());
 
             LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
 
