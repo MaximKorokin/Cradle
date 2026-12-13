@@ -3,11 +3,10 @@ using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
+using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.Shared;
-using System;
-using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -16,7 +15,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly EntityFactory _entityFactory;
         private readonly IEntityViewSpawner _entityViewSpawner;
-        private readonly WorldLocationService _locationService;
 
         protected override EntityQuery EntityQuery { get; } = new(RestrictionState.Disabled, new[] { typeof(DespawnModule) });
 
@@ -24,12 +22,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             IGlobalEventBus globalEventBus,
             EntityRepository repository,
             EntityFactory entityFactory,
-            IEntityViewSpawner entityViewSpawner,
-            WorldLocationService locationService) : base(globalEventBus, repository)
+            IEntityViewSpawner entityViewSpawner) : base(globalEventBus, repository)
         {
             _entityFactory = entityFactory;
             _entityViewSpawner = entityViewSpawner;
-            _locationService = locationService;
 
             TrackGlobalEvent<SpawnEntityRequest>(OnEntitySpawnRequested);
             TrackGlobalEvent<DespawnEntityRequest>(OnEntityDespawnRequested);
@@ -100,51 +96,21 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 module.Initialize();
             }
 
-            // 4) Add the entity to the world in its location, loading the location first when needed
-            var locationDefinition = request.Placement.Location;
-            if (_locationService.TryGetLoaded(locationDefinition.Id, out var location))
+            // 4) Put the entity into its location, which may wait for the location to load; the spawn goes on once the entity is placed
+            GlobalEventBus.Publish(new MoveEntityRequest(entity, request.Placement, placed =>
             {
-                AddToWorld(entity, location, request);
-            }
-            else
-            {
-                _ = AddToWorldAfterLoadAsync(entity, request);
-            }
+                if (placed)
+                {
+                    AddToWorld(entity, request);
+                    return;
+                }
+
+                SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
+                entity.Dispose();
+            }));
         }
 
-        private async Task AddToWorldAfterLoadAsync(Entity entity, SpawnEntityRequest request)
-        {
-            var locationDefinition = request.Placement.Location;
-            LocationInstance location;
-            try
-            {
-                location = await _locationService.EnsureLoadedAsync(locationDefinition);
-            }
-            catch (Exception exception)
-            {
-                SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because location '{locationDefinition.name}' failed to load: {exception.Message}");
-                entity.Dispose();
-                return;
-            }
-
-            if (!_locationService.TryGetLoaded(locationDefinition.Id, out var loadedLocation) || loadedLocation != location)
-            {
-                SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because location '{locationDefinition.name}' unloaded before the entity was added to it.");
-                entity.Dispose();
-                return;
-            }
-
-            try
-            {
-                AddToWorld(entity, location, request);
-            }
-            catch (Exception exception)
-            {
-                SLog.Exception(exception);
-            }
-        }
-
-        private void AddToWorld(Entity entity, LocationInstance location, SpawnEntityRequest request)
+        private void AddToWorld(Entity entity, SpawnEntityRequest request)
         {
             // 5) Add entity to repository so it can be found by other systems and modules
             EntityRepository.Add(entity);
@@ -160,13 +126,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             entity.MarkCreated();
 
-            // 7) Put the entity into its location; the view below spawns at the placed position
-            _locationService.PlaceEntity(entity, location, request.Placement);
-
-            // 8) Spawn view for the entity
+            // 7) Spawn view for the entity at its placed position
             _entityViewSpawner.SpawnEntityView(entity);
 
-            // 9) Publish entity spawned event
+            // 8) Publish entity spawned event
             GlobalEventBus.Publish(new EntitySpawnedEvent(entity));
         }
 

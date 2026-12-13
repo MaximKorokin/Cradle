@@ -14,11 +14,12 @@ namespace Assets._Game.Tests.EditMode.Locations
     /// unless held; a held one finishes when the test completes or fails it.
     /// Entrances are marker objects placed at the location origin plus their local position;
     /// a location without entrances set by the test gets one entrance without a definition at its origin.
+    /// Every location gets a box collider of its own as its camera border.
     /// </summary>
     public sealed class FakeLocationSceneLoader : ILocationSceneLoader, IDisposable
     {
         private readonly Dictionary<LocationDefinition, (LocationEntranceDefinition Entrance, Vector2 LocalPosition)[]> _entrances = new();
-        private readonly List<GameObject> _markerObjects = new();
+        private readonly List<GameObject> _sceneObjects = new();
         private readonly Dictionary<LocationDefinition, (TaskCompletionSource<LocationInstance> Completion, LocationInstance Location)> _heldLoads = new();
         private readonly Dictionary<LocationDefinition, TaskCompletionSource<bool>> _heldUnloads = new();
 
@@ -52,7 +53,9 @@ namespace Assets._Game.Tests.EditMode.Locations
                 return Task.FromException<LocationInstance>(new InvalidOperationException($"Scene of '{definition.name}' failed to load."));
             }
 
-            var location = new LocationInstance(definition, slot, origin, CreateEntranceMarkers(definition, origin), null);
+            var cameraBorderObject = new GameObject($"{definition.name} camera border");
+            _sceneObjects.Add(cameraBorderObject);
+            var location = new LocationInstance(definition, slot, origin, CreateEntranceMarkers(definition, origin), cameraBorderObject.AddComponent<BoxCollider2D>());
 
             if (!HoldLoads)
             {
@@ -106,11 +109,11 @@ namespace Assets._Game.Tests.EditMode.Locations
 
         public void Dispose()
         {
-            for (int i = 0; i < _markerObjects.Count; i++)
+            for (int i = 0; i < _sceneObjects.Count; i++)
             {
-                Object.DestroyImmediate(_markerObjects[i]);
+                Object.DestroyImmediate(_sceneObjects[i]);
             }
-            _markerObjects.Clear();
+            _sceneObjects.Clear();
         }
 
         private LocationEntranceMarker[] CreateEntranceMarkers(LocationDefinition definition, Vector2 origin)
@@ -124,7 +127,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             for (int i = 0; i < entrances.Length; i++)
             {
                 markers[i] = CreateEntranceMarker(entrances[i].Entrance, origin + entrances[i].LocalPosition);
-                _markerObjects.Add(markers[i].gameObject);
+                _sceneObjects.Add(markers[i].gameObject);
             }
             return markers;
         }

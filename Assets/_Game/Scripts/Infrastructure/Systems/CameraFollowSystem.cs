@@ -1,4 +1,5 @@
-﻿using Assets._Game.Scripts.Infrastructure.Game;
+﻿using Assets._Game.Scripts.Entities.Modules;
+using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Locations;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -23,7 +24,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             TrackGlobalEvent<EntityLocationChangedEvent>(OnEntityLocationChanged);
         }
 
-        public void OnEntitySpawned(EntitySpawnedEvent e)
+        /// <summary>
+        /// The first location change of the player comes before it becomes the player,
+        /// so the spawn of the player sets the border of its location.
+        /// </summary>
+        private void OnEntitySpawned(EntitySpawnedEvent e)
         {
             if (e.Entity != _playerProvider.Player)
             {
@@ -31,6 +36,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
 
             _cameraService.Follow(e.Entity);
+            if (_locationRegistry.TryGetLoaded(e.Entity.GetModule<LocationModule>().CurrentLocationId, out var location))
+            {
+                _cameraService.SetConfiner(location.CameraBorder);
+            }
             _cameraService.SnapToTarget();
         }
 

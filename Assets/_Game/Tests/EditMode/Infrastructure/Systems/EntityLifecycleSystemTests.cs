@@ -29,7 +29,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _context = new LocationTestContext();
             _views = new FakeEntityViewSpawner();
             var entityFactory = new EntityFactory(Array.Empty<IEntityModuleFactory>(), Array.Empty<IEntityModulePersistence>());
-            _system = new EntityLifecycleSystem(_context.Bus, _context.Entities, entityFactory, _views, _context.Service);
+            _system = new EntityLifecycleSystem(_context.Bus, _context.Entities, entityFactory, _views);
 
             _wolf = _context.CreateObject<EntityDefinition>();
             _wolf.name = "Wolf";
@@ -63,6 +63,18 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void SpawnRequest_LocationLoaded_PlacesEntityBeforeAddingItToRepository()
+        {
+            _context.Load(_camp);
+            string locationIdWhenAdded = null;
+            _context.Entities.Added += entity => locationIdWhenAdded = entity.GetModule<LocationModule>().CurrentLocationId;
+
+            _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { new SpatialModulesPreInitializer() }));
+
+            Assert.AreEqual(_camp.Id, locationIdWhenAdded);
+        }
+
+        [Test]
         public void SpawnRequest_LocationLoading_SpawnsAfterLoad()
         {
             _context.Loader.HoldLoads = true;
@@ -85,7 +97,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _context.Loader.FailingLocations.Add(_camp);
             var preInitializer = new SpatialModulesPreInitializer();
 
-            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned because location 'Camp' failed to load"));
+            LogAssert.Expect(LogType.Error, new Regex("cannot move to location 'Camp' because the location failed to load"));
+            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned because it could not be placed in location 'Camp'"));
             _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { preInitializer }));
 
             Assert.AreEqual(0, _spawned.Count);
@@ -102,7 +115,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var preInitializer = new SpatialModulesPreInitializer();
 
             _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { preInitializer }));
-            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned because location 'Camp' unloaded before"));
+            LogAssert.Expect(LogType.Error, new Regex("cannot move to location 'Camp' because the location unloaded"));
+            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned because it could not be placed in location 'Camp'"));
             _context.Loader.CompleteLoad(_camp);
 
             Assert.AreEqual(0, _spawned.Count);
