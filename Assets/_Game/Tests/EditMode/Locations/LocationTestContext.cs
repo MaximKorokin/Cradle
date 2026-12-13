@@ -89,7 +89,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         public Entity CreateEntityIn(LoadedLocation location, OriginType originType)
         {
             var entity = CreateEntity(originType);
-            Service.Place(entity, location, new LocationPlacement(location.Definition));
+            Service.PlaceEntity(entity, location, new LocationPlacement(location.Definition));
             return entity;
         }
 

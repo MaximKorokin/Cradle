@@ -109,7 +109,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                     return;
                 }
 
-                await _locationService.MoveAsync(entity, LocationPlacement.FromTransition(transitionData));
+                await _locationService.MoveEntityAsync(entity, LocationPlacement.FromTransition(transitionData));
             }
             catch (Exception exception)
             {

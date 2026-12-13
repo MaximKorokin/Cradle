@@ -21,7 +21,7 @@ namespace Assets._Game.Scripts.Locations
     /// Keeps several locations loaded at once, each in its own slot along the X axis,
     /// and places and moves entities between them. A location without unbound entities
     /// unloads after <see cref="LocationConfig.UnloadDelay"/> together with its bound entities.
-    /// An entity counts as being in a location from the moment <see cref="Place"/> puts it there
+    /// An entity counts as being in a location from the moment <see cref="PlaceEntity"/> puts it there
     /// until it is placed in another location or leaves the entity repository.
     /// </summary>
     public sealed class WorldLocationService : ILocationRegistry, ISystem, ITickSystem, IDisposable
@@ -111,7 +111,7 @@ namespace Assets._Game.Scripts.Locations
             return load;
         }
 
-        public void Place(Entity entity, LoadedLocation location, LocationPlacement placement)
+        public void PlaceEntity(Entity entity, LoadedLocation location, LocationPlacement placement)
         {
             var toLocationId = location.Definition.Id;
             if (!_loadedLocations.TryGetValue(toLocationId, out var toRecord) || toRecord.Location != location)
@@ -142,7 +142,7 @@ namespace Assets._Game.Scripts.Locations
         /// Loads the destination if needed and teleports the entity there. Fails for an entity bound to its location,
         /// for an entity that is already moving and when the destination cannot be loaded; the entity then stays where it was.
         /// </summary>
-        public async Task MoveAsync(Entity entity, LocationPlacement placement)
+        public async Task MoveEntityAsync(Entity entity, LocationPlacement placement)
         {
             if (entity.IsBoundToLocation())
             {
@@ -161,7 +161,7 @@ namespace Assets._Game.Scripts.Locations
                     return;
                 }
 
-                Place(entity, location, placement);
+                PlaceEntity(entity, location, placement);
                 if (entity.TryGetModule<SpatialModule>(out var spatialModule))
                 {
                     entity.Publish(new EntityRepositionRequest(spatialModule.Position));

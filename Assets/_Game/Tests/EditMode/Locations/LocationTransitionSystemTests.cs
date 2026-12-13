@@ -246,7 +246,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var player = CreatePlayer(1, 1);
             var location = _context.Load(_location);
-            _context.Service.Place(player, location, new LocationPlacement(_location, null, new Vector2(3f, 4f)));
+            _context.Service.PlaceEntity(player, location, new LocationPlacement(_location, null, new Vector2(3f, 4f)));
             var events = new List<EntityLocationChangedEvent>();
             _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
 

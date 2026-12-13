@@ -161,7 +161,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             entity.MarkCreated();
 
             // 7) Put the entity into its location; the view below spawns at the placed position
-            _locationService.Place(entity, location, request.Placement);
+            _locationService.PlaceEntity(entity, location, request.Placement);
 
             // 8) Spawn view for the entity
             _entityViewSpawner.SpawnEntityView(entity);

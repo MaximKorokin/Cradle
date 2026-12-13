@@ -35,7 +35,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         {
             var meadows = _context.Load(_meadows);
             var entity = _context.CreateEntity(OriginType.Root);
-            _context.Service.Place(entity, meadows, new LocationPlacement(_meadows, "gate", new Vector2(3f, 4f)));
+            _context.Service.PlaceEntity(entity, meadows, new LocationPlacement(_meadows, "gate", new Vector2(3f, 4f)));
             entity.GetModule<LocationModule>().SetReviveLocation("camp-id", "camp-gate");
             var save = new EntitySave();
 

@@ -128,7 +128,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var player = _context.CreateEntityIn(_campLocation, OriginType.Root);
             _context.Service.Tick(LocationTestContext.UnloadDelay);
 
-            var move = _context.Service.MoveAsync(player, new LocationPlacement(_meadows));
+            var move = _context.Service.MoveEntityAsync(player, new LocationPlacement(_meadows));
             _context.Service.Tick(LocationTestContext.UnloadDelay - 0.1f);
             var loadedBeforeDelay = _context.Service.TryGetLoaded(_camp.Id, out _);
             _context.Service.Tick(0.1f);
@@ -172,7 +172,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var meadows = _context.Load(_meadows);
             _context.CreateEntityIn(meadows, OriginType.Root);
             var mob = _context.CreateEntityIn(_campLocation, OriginType.SpawnSpot);
-            _context.Service.Place(mob, meadows, new LocationPlacement(_meadows));
+            _context.Service.PlaceEntity(mob, meadows, new LocationPlacement(_meadows));
 
             _context.Service.Tick(LocationTestContext.UnloadDelay);
 

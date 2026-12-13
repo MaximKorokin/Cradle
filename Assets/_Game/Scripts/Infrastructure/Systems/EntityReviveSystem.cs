@@ -49,7 +49,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             {
                 try
                 {
-                    await _locationService.MoveAsync(entity, destination);
+                    await _locationService.MoveEntityAsync(entity, destination);
                 }
                 catch (Exception exception)
                 {
