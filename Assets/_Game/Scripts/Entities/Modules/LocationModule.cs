@@ -11,10 +11,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         public string ReviveLocationId { get; private set; }
         public string ReviveLocationEntranceId { get; private set; }
 
-        /// <summary>
-        /// Called by <see cref="WorldLocationService.PlaceEntity"/> when it places the entity. It only records the id:
-        /// the entity does not move and no location change is published.
-        /// </summary>
+        /// <summary>Records the id only: the entity does not move and no location change is published.</summary>
         public void SetCurrentLocation(string locationId)
         {
             CurrentLocationId = locationId;

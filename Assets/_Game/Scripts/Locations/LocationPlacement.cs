@@ -2,11 +2,7 @@
 
 namespace Assets._Game.Scripts.Locations
 {
-    /// <summary>
-    /// Where to put an entity: a location and, inside it, a position relative to the location origin or an entrance.
-    /// A local position wins over an entrance id. Without a position, an entrance id that is missing or unknown
-    /// means the first entrance, and a location without entrances places the entity at its origin.
-    /// </summary>
+    /// <summary>Where to put an entity: a location and, inside it, a position relative to the location origin or an entrance.</summary>
     public readonly struct LocationPlacement
     {
         public readonly LocationDefinition Location;

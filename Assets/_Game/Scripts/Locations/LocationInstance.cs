@@ -5,11 +5,7 @@ using UnityEngine;
 
 namespace Assets._Game.Scripts.Locations
 {
-    /// <summary>
-    /// A location scene loaded into its slot. The scene content is shifted by <see cref="Origin"/>,
-    /// so local positions authored in the scene become world positions by adding the origin,
-    /// and the entrance markers of the scene already stand at their world positions.
-    /// </summary>
+    /// <summary>A location loaded into one of the world slots. Its local positions are relative to <see cref="Origin"/>.</summary>
     public sealed class LocationInstance
     {
         private readonly IReadOnlyList<LocationEntranceMarker> _entrances;
@@ -43,6 +39,10 @@ namespace Assets._Game.Scripts.Locations
             return worldPosition - Origin;
         }
 
+        /// <summary>
+        /// A local position wins over an entrance id. Without a local position, an entrance id that is missing or unknown
+        /// means the first entrance, and a location without entrances gives its origin.
+        /// </summary>
         public Vector2 GetWorldPosition(LocationPlacement placement)
         {
             if (placement.LocalPosition.HasValue)

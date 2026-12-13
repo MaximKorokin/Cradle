@@ -43,7 +43,7 @@ namespace Assets._Game.Scripts.Entities
         public bool Enabled = true;
     }
 
-    /// <summary>Makes the entity persistent. Its spawner gives it the key of its save record.</summary>
+    /// <summary>Makes the entity persistent.</summary>
     [Serializable]
     public class PersistenceModuleDefinition : EntityModuleDefinition
     {

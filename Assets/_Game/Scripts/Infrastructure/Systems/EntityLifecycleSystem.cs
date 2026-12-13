@@ -255,7 +255,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         }
     }
 
-    /// <summary>Gives the entity its own save record when its definition makes it persistent.</summary>
     public sealed class PersistenceKeyEntityPreInitializer : IEntityPreInitializer
     {
         private readonly string _persistenceKey;
