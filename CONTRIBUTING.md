@@ -171,6 +171,9 @@ These rules decide where state and logic live. Check a design against them befor
 - **Extract instead of copying.** When two places need the same logic, move it into one method or type and call it from both. Before writing a helper, look for an existing one in `Shared` (`Extensions`, `Utils`) and in the base classes.
   - Bad: two classes each build an id with `Guid.NewGuid().ToString("N")`.
   - Good: both call `IdUtils.GenerateId()`.
+- **Keep single-use simple code at its call site.** A short expression or check used in one place is written where it is used, not moved into a private method. Such a method removes no copy and makes the reader jump to see a one-line condition. Extract it when a second caller appears or when a name explains a longer step of the caller.
+  - Bad: `private bool IsRegistered() => _registry.TryGetLoaded(_location.Definition.Id, out var location) && location == _location;`, called only from `Tick`.
+  - Good: the condition written in the `if` of `Tick`.
 - **Prefer identity the engine already provides.** Persisted ids of assets and scene objects come from Unity identity (asset GUID, `GlobalObjectId`), not from a random value stored in a serialized field: Ctrl+D, file copies and prefab instances copy stored values, so a stored random id ends up shared by several objects. More generally, before building a mechanism, check whether Unity or an existing project service already provides it.
 - **Make invalid states impossible instead of detecting them.** When a bug comes from a design that allows invalid state (duplicate ids, two copies of the same data out of sync), change the design so that state cannot occur. Validation that finds and repairs such state afterwards is a fallback, not the fix.
 
