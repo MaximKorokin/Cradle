@@ -23,6 +23,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         private LocationDefinition _temple;
         private LocationDefinition _camp;
         private LocationDefinition _meadows;
+        private LocationEntranceDefinition _meadowsGate;
         private EntityReviveSystem _system;
         private List<EntityRevivedEvent> _revived;
 
@@ -34,7 +35,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _temple = _context.CreateLocation("Temple");
             _camp = _context.CreateLocation("Camp", _context.CreateTransition(_shrine, _context.CreateEntrance("ShrineAltar")));
             _meadows = _context.CreateLocation("Meadows");
-            _context.Loader.SetEntrances(_meadows, new LocationEntrancePoint("gate", new Vector2(7f, 1f)));
+            _meadowsGate = _context.CreateEntrance("MeadowsGate");
+            _context.Loader.SetEntrances(_meadows, (_meadowsGate, new Vector2(7f, 1f)));
             _locations = TestLocationCatalog.Create(_shrine, _temple, _camp, _meadows);
 
             _config = _context.CreateObject<EntityReviveConfig>();
@@ -57,7 +59,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void ReviveAway_ModuleHasReviveLocation_MovesThereThenRevives()
         {
             var player = CreateDeadPlayerIn(_camp);
-            player.GetModule<LocationModule>().SetReviveLocation(_meadows.Id, "gate");
+            player.GetModule<LocationModule>().SetReviveLocation(_meadows.Id, _meadowsGate.Id);
 
             _context.Bus.Publish(new EntityReviveRequest(player, false));
 
@@ -142,7 +144,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void ReviveInPlace_Requested_StaysInLocation()
         {
             var player = CreateDeadPlayerIn(_camp);
-            player.GetModule<LocationModule>().SetReviveLocation(_meadows.Id, "gate");
+            player.GetModule<LocationModule>().SetReviveLocation(_meadows.Id, _meadowsGate.Id);
 
             _context.Bus.Publish(new EntityReviveRequest(player, true));
 

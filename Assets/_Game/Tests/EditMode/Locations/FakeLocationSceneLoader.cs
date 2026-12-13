@@ -1,19 +1,24 @@
 ﻿using Assets._Game.Scripts.Locations;
+using Assets._Game.Scripts.Locations.Markers;
+using Assets._Game.Tests.EditMode.Items;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Assets._Game.Tests.EditMode.Locations
 {
     /// <summary>
     /// Scene loader that builds <see cref="LocationInstance"/>s in memory. Loads and unloads finish at once
     /// unless held; a held one finishes when the test completes or fails it.
-    /// A location without entrances set by the test gets one entrance "start" at its origin.
+    /// Entrances are marker objects placed at the location origin plus their local position;
+    /// a location without entrances set by the test gets one entrance without a definition at its origin.
     /// </summary>
-    public sealed class FakeLocationSceneLoader : ILocationSceneLoader
+    public sealed class FakeLocationSceneLoader : ILocationSceneLoader, IDisposable
     {
-        private readonly Dictionary<LocationDefinition, LocationEntrancePoint[]> _entrances = new();
+        private readonly Dictionary<LocationDefinition, (LocationEntranceDefinition Entrance, Vector2 LocalPosition)[]> _entrances = new();
+        private readonly List<GameObject> _markerObjects = new();
         private readonly Dictionary<LocationDefinition, (TaskCompletionSource<LocationInstance> Completion, LocationInstance Location)> _heldLoads = new();
         private readonly Dictionary<LocationDefinition, TaskCompletionSource<bool>> _heldUnloads = new();
 
@@ -24,7 +29,16 @@ namespace Assets._Game.Tests.EditMode.Locations
         public List<(LocationDefinition Definition, int Slot, Vector2 Origin)> LoadCalls { get; } = new();
         public List<LocationInstance> UnloadCalls { get; } = new();
 
-        public void SetEntrances(LocationDefinition definition, params LocationEntrancePoint[] entrances)
+        public static LocationEntranceMarker CreateEntranceMarker(LocationEntranceDefinition entrance, Vector2 worldPosition)
+        {
+            var markerObject = new GameObject(entrance != null ? entrance.name : "Entrance");
+            markerObject.transform.position = worldPosition;
+            var marker = markerObject.AddComponent<LocationEntranceMarker>();
+            ItemTestContext.SetAutoProperty(marker, nameof(LocationEntranceMarker.LocationEntranceDefinition), entrance);
+            return marker;
+        }
+
+        public void SetEntrances(LocationDefinition definition, params (LocationEntranceDefinition Entrance, Vector2 LocalPosition)[] entrances)
         {
             _entrances[definition] = entrances;
         }
@@ -38,10 +52,7 @@ namespace Assets._Game.Tests.EditMode.Locations
                 return Task.FromException<LocationInstance>(new InvalidOperationException($"Scene of '{definition.name}' failed to load."));
             }
 
-            var entrances = _entrances.TryGetValue(definition, out var definedEntrances)
-                ? definedEntrances
-                : new[] { new LocationEntrancePoint("start", Vector2.zero) };
-            var location = new LocationInstance(definition, slot, origin, entrances, null);
+            var location = new LocationInstance(definition, slot, origin, CreateEntranceMarkers(definition, origin), null);
 
             if (!HoldLoads)
             {
@@ -91,6 +102,31 @@ namespace Assets._Game.Tests.EditMode.Locations
             var completion = _heldUnloads[definition];
             _heldUnloads.Remove(definition);
             completion.SetResult(true);
+        }
+
+        public void Dispose()
+        {
+            for (int i = 0; i < _markerObjects.Count; i++)
+            {
+                Object.DestroyImmediate(_markerObjects[i]);
+            }
+            _markerObjects.Clear();
+        }
+
+        private LocationEntranceMarker[] CreateEntranceMarkers(LocationDefinition definition, Vector2 origin)
+        {
+            if (!_entrances.TryGetValue(definition, out var entrances))
+            {
+                entrances = new (LocationEntranceDefinition Entrance, Vector2 LocalPosition)[] { (null, Vector2.zero) };
+            }
+
+            var markers = new LocationEntranceMarker[entrances.Length];
+            for (int i = 0; i < entrances.Length; i++)
+            {
+                markers[i] = CreateEntranceMarker(entrances[i].Entrance, origin + entrances[i].LocalPosition);
+                _markerObjects.Add(markers[i].gameObject);
+            }
+            return markers;
         }
     }
 }

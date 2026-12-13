@@ -108,7 +108,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         public void LocationLoaded_OtherLocation_SpawnsNothing()
         {
             CreateSystem(_location);
-            var meadows = new LocationInstance(_context.CreateLocation("Meadows"), 0, Vector2.zero, Array.Empty<LocationEntrancePoint>(), null);
+            var meadows = new LocationInstance(_context.CreateLocation("Meadows"), 0, Vector2.zero, Array.Empty<LocationEntranceMarker>(), null);
 
             _context.Bus.Publish(new LocationLoadedEvent(meadows));
 
@@ -194,7 +194,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         private LocationInstance CreateLocationInstance(int slot)
         {
             var origin = new Vector2(slot * LocationTestContext.LocationSpacing, 0f);
-            return new LocationInstance(_camp, slot, origin, Array.Empty<LocationEntrancePoint>(), null);
+            return new LocationInstance(_camp, slot, origin, Array.Empty<LocationEntranceMarker>(), null);
         }
 
         private Entity Prepare(SpawnEntityRequest request)

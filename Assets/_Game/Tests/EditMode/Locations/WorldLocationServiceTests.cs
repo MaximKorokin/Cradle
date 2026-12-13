@@ -15,6 +15,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         private LocationTestContext _context;
         private LocationDefinition _camp;
         private LocationDefinition _meadows;
+        private LocationEntranceDefinition _gate;
 
         [SetUp]
         public void SetUp()
@@ -22,9 +23,10 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context = new LocationTestContext();
             _camp = _context.CreateLocation("Camp");
             _meadows = _context.CreateLocation("Meadows");
+            _gate = _context.CreateEntrance("Gate");
             _context.Loader.SetEntrances(_meadows,
-                new LocationEntrancePoint("camp", new Vector2(5f, 5f)),
-                new LocationEntrancePoint("gate", new Vector2(7f, 1f)));
+                (_context.CreateEntrance("Camp"), new Vector2(5f, 5f)),
+                (_gate, new Vector2(7f, 1f)));
         }
 
         [TearDown]
@@ -132,7 +134,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var events = new List<EntityLocationChangedEvent>();
             _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
 
-            _context.Service.PlaceEntity(entity, meadows, new LocationPlacement(_meadows, "gate"));
+            _context.Service.PlaceEntity(entity, meadows, new LocationPlacement(_meadows, _gate.Id));
 
             Assert.AreEqual(new Vector2(1007f, 1f), entity.GetModule<SpatialModule>().Position);
             Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
@@ -179,7 +181,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
             _context.Loader.HoldLoads = true;
 
-            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows, "gate"));
+            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows, _gate.Id));
             var locationWhileLoading = entity.GetModule<LocationModule>().CurrentLocationId;
             _context.Loader.CompleteLoad(_meadows);
 
@@ -205,7 +207,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var events = new List<EntityLocationChangedEvent>();
             _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
 
-            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows, "gate"));
+            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows, _gate.Id));
 
             Assert.IsTrue(move.IsCompleted);
             Assert.AreEqual(1, _context.Loader.LoadCalls.Count);

@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Locations;
+using Assets._Game.Scripts.Locations.Markers;
 using NUnit.Framework;
 using System;
 using System.Text.RegularExpressions;
@@ -11,7 +12,9 @@ namespace Assets._Game.Tests.EditMode.Locations
     public sealed class LocationInstanceTests
     {
         private LocationDefinition _definition;
+        private LocationEntranceDefinition _camp;
         private LocationEntranceDefinition _gate;
+        private LocationEntranceMarker[] _entrances;
         private LocationInstance _location;
 
         [SetUp]
@@ -19,19 +22,25 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             _definition = ScriptableObject.CreateInstance<LocationDefinition>();
             _definition.name = "Meadows";
+            _camp = ScriptableObject.CreateInstance<LocationEntranceDefinition>();
             _gate = ScriptableObject.CreateInstance<LocationEntranceDefinition>();
-            var entrances = new[]
+            _entrances = new[]
             {
-                new LocationEntrancePoint("camp", new Vector2(5f, 5f)),
-                new LocationEntrancePoint("gate", new Vector2(7f, 1f)),
+                FakeLocationSceneLoader.CreateEntranceMarker(_camp, new Vector2(1005f, 5f)),
+                FakeLocationSceneLoader.CreateEntranceMarker(_gate, new Vector2(1007f, 1f)),
             };
-            _location = new LocationInstance(_definition, 1, new Vector2(1000f, 0f), entrances, null);
+            _location = new LocationInstance(_definition, 1, new Vector2(1000f, 0f), _entrances, null);
         }
 
         [TearDown]
         public void TearDown()
         {
+            for (int i = 0; i < _entrances.Length; i++)
+            {
+                Object.DestroyImmediate(_entrances[i].gameObject);
+            }
             Object.DestroyImmediate(_definition);
+            Object.DestroyImmediate(_camp);
             Object.DestroyImmediate(_gate);
         }
 
@@ -48,7 +57,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         [Test]
         public void GetWorldPosition_LocalPosition_IgnoresEntrance()
         {
-            var position = _location.GetWorldPosition(new LocationPlacement(_definition, "gate", new Vector2(1f, 2f)));
+            var position = _location.GetWorldPosition(new LocationPlacement(_definition, _gate.Id, new Vector2(1f, 2f)));
 
             Assert.AreEqual(new Vector2(1001f, 2f), position);
         }
@@ -56,7 +65,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         [Test]
         public void GetWorldPosition_KnownEntrance_ReturnsEntranceInWorld()
         {
-            var position = _location.GetWorldPosition(new LocationPlacement(_definition, "gate"));
+            var position = _location.GetWorldPosition(new LocationPlacement(_definition, _gate.Id));
 
             Assert.AreEqual(new Vector2(1007f, 1f), position);
         }
@@ -81,7 +90,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         [Test]
         public void GetWorldPosition_LocationWithoutEntrances_LogsErrorAndReturnsOrigin()
         {
-            var location = new LocationInstance(_definition, 1, new Vector2(1000f, 0f), Array.Empty<LocationEntrancePoint>(), null);
+            var location = new LocationInstance(_definition, 1, new Vector2(1000f, 0f), Array.Empty<LocationEntranceMarker>(), null);
 
             LogAssert.Expect(LogType.Error, new Regex("has no entrances"));
             var position = location.GetWorldPosition(new LocationPlacement(_definition));

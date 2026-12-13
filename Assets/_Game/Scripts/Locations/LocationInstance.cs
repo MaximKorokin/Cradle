@@ -1,4 +1,5 @@
-﻿using Assets._Game.Scripts.Shared;
+﻿using Assets._Game.Scripts.Locations.Markers;
+using Assets._Game.Scripts.Shared;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,11 +7,12 @@ namespace Assets._Game.Scripts.Locations
 {
     /// <summary>
     /// A location scene loaded into its slot. The scene content is shifted by <see cref="Origin"/>,
-    /// so local positions authored in the scene become world positions by adding the origin.
+    /// so local positions authored in the scene become world positions by adding the origin,
+    /// and the entrance markers of the scene already stand at their world positions.
     /// </summary>
     public sealed class LocationInstance
     {
-        private readonly IReadOnlyList<LocationEntrancePoint> _entrances;
+        private readonly IReadOnlyList<LocationEntranceMarker> _entrances;
 
         public LocationDefinition Definition { get; }
         public int Slot { get; }
@@ -21,7 +23,7 @@ namespace Assets._Game.Scripts.Locations
             LocationDefinition definition,
             int slot,
             Vector2 origin,
-            IReadOnlyList<LocationEntrancePoint> entrances,
+            IReadOnlyList<LocationEntranceMarker> entrances,
             Collider2D cameraBorder)
         {
             Definition = definition;
@@ -58,28 +60,17 @@ namespace Assets._Game.Scripts.Locations
             {
                 for (int i = 0; i < _entrances.Count; i++)
                 {
-                    if (_entrances[i].EntranceId == placement.EntranceId)
+                    var entrance = _entrances[i].LocationEntranceDefinition;
+                    if (entrance != null && entrance.Id == placement.EntranceId)
                     {
-                        return ToWorld(_entrances[i].LocalPosition);
+                        return _entrances[i].Position;
                     }
                 }
 
                 SLog.Warn($"Location '{Definition.name}' has no entrance '{placement.EntranceId}'; placing at its first entrance.");
             }
 
-            return ToWorld(_entrances[0].LocalPosition);
-        }
-    }
-
-    public readonly struct LocationEntrancePoint
-    {
-        public readonly string EntranceId;
-        public readonly Vector2 LocalPosition;
-
-        public LocationEntrancePoint(string entranceId, Vector2 localPosition)
-        {
-            EntranceId = entranceId;
-            LocalPosition = localPosition;
+            return _entrances[0].Position;
         }
     }
 }

@@ -41,7 +41,7 @@ namespace Assets._Game.Scripts.Locations.Core
 
                 var scope = FindScope(roots, definition);
                 var cameraBorder = scope.BordersContext != null ? scope.BordersContext.CameraBorder : null;
-                var location = new LocationInstance(definition, slot, origin, scope.MarkersContext.GetEntrancePoints(origin), cameraBorder);
+                var location = new LocationInstance(definition, slot, origin, scope.MarkersContext.GetEntranceMarkers(), cameraBorder);
                 scope.Build(location);
 
                 _scenes[location] = scene;
