@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: CommonerSword
   m_EditorClassIdentifier: 
-  _id: 780db064-ca6a-4b9d-bc23-64e34a86403a
+  _id: 2553f7c280d74064998c49651134c581
   <Name>k__BackingField: Commoner Sword
   <Icon>k__BackingField: {fileID: -7727811773610990791, guid: b304dad9fbacac44ebf4fdab2513e341, type: 3}
   <Sprite>k__BackingField: {fileID: 9147546874185701050, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

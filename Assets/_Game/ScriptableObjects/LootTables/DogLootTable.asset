@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95e32430b7022d740aee558bec618ace, type: 3}
   m_Name: DogLootTable
   m_EditorClassIdentifier: 
-  _id: 5a412d8170ce459a834e3fe31dfdbe28
+  _id: 1c23f13fa1671864f8541337d71c4d2f
   _lootEntries:
   - ItemDefinition: {fileID: 11400000, guid: 8def6da0c958e1c41ba548b4b206f9ba, type: 2}
     MinAmount: 1

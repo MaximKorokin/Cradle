@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: WolfFang
   m_EditorClassIdentifier: 
-  _id: df1063723d0b4bdcafb2e5eaeafef380
+  _id: bc930d976e31aab4e8df68ea9f434ba7
   <Name>k__BackingField: 'Wolf Fang '
   <Icon>k__BackingField: {fileID: -8160811844406572245, guid: e933a5ec60a337b4b978e93a94b2704c, type: 3}
   <Sprite>k__BackingField: {fileID: -3212882744364061700, guid: 198a99c34dcd5794180a2514ddd792c0, type: 3}

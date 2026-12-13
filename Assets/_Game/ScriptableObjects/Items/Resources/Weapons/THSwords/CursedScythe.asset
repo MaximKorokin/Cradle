@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: CursedScythe
   m_EditorClassIdentifier: 
-  _id: b39cb859822a4734b6e41d50c526b66e
+  _id: b7b8baf4087a79c4ea724501b40c01dc
   <Name>k__BackingField: Cursed Scythe
   <Icon>k__BackingField: {fileID: 451120176890737772, guid: 4f5752cf3563b6e42a694559a9a713dd, type: 3}
   <Sprite>k__BackingField: {fileID: -474731701, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

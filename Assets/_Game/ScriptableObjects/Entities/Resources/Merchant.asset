@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e9f35f49a53fe948b248d5d68c30172, type: 3}
   m_Name: Merchant
   m_EditorClassIdentifier: 
-  _id: e9998e56dd1d40afb06b7d49dc2b2903
+  _id: b045704cf788a7a45a228b371df7fb11
   <VisualModel>k__BackingField: {fileID: 11400000, guid: 1ee04069484c23c4eb367251bdab556f, type: 2}
   <DisplayName>k__BackingField: Merchant
   _modules:
@@ -57,7 +57,7 @@ MonoBehaviour:
       type: {class: EquipmentModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
-        EquipmentSlots: 140000001e00000032000000
+        EquipmentSlots: 140000001e00000032000000i
         ManualItemUseSettings:
           HpPercent: 0
           OverrideStatusEffects: 0

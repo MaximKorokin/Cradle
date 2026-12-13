@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: ClosedIronHelmet
   m_EditorClassIdentifier: 
-  _id: d1488de9b5b0413b91db650593526968
+  _id: 81abfc73d36f517459482ec814a01ac5
   <Name>k__BackingField: Closed Iron Helmet
   <Icon>k__BackingField: {fileID: -4593610227131382681, guid: 7ad737543b8cb6d43a05f1d7441b7e62, type: 3}
   <Sprite>k__BackingField: {fileID: -2181531001292581395, guid: b6e6023625bc48b42bbe7f1d06ab7d02, type: 3}
@@ -62,5 +62,4 @@ MonoBehaviour:
     - rid: 3564180708408164444
       type: {class: DescriptionTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
-        <Description>k__BackingField: Is it actual symbiosis when an entity makes
-          you stronger but slowly kills?
+        <Description>k__BackingField: Is it actual symbiosis when an entity makes you stronger but slowly kills?

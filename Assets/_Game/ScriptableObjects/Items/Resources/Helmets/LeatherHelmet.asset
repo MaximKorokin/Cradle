@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: LeatherHelmet
   m_EditorClassIdentifier: 
-  _id: d7ea6edce0eb459cb649cd6584a377a3
+  _id: 38cf82123267291419afbf94deb540e9
   <Name>k__BackingField: Leather Helmet
   <Icon>k__BackingField: {fileID: -2806466515258389058, guid: 315a1061eb4ff6c4a9751e98b0595395, type: 3}
   <Sprite>k__BackingField: {fileID: -867696522777932473, guid: b6e6023625bc48b42bbe7f1d06ab7d02, type: 3}

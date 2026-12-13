@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52f5c390e91f1144ea45c5bf3875049d, type: 3}
   m_Name: BiteMAA
   m_EditorClassIdentifier: 
-  _id: b8e8cf59f5c340d6a048203ac48245cd
+  _id: 652e0a937eccc3b4eaa020f529c4c65b
   <Name>k__BackingField: Physical Attack
   <Description>k__BackingField: 
   <Icon>k__BackingField: {fileID: 6689699355126921553, guid: 692ce18cf22f2934ab8a66d461037786, type: 3}

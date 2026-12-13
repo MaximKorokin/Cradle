@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3dfd7b7b1aea6c4da7553816a00a2f1, type: 3}
   m_Name: SetAdventurersGlory
   m_EditorClassIdentifier: 
-  _id: 78d82fff526b44c5b5bb30d0eb732e42
+  _id: 8dce531020f771c44a7f9f8f1b3a967e
   <DisplayName>k__BackingField: Adventurer's Glory
   _setItems:
   - {fileID: 11400000, guid: 9a4b43b665d6b0f44985561bdb68eaa7, type: 2}

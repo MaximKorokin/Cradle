@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: BanditFists
   m_EditorClassIdentifier: 
-  _id: 9390478919cd4031bdb513c0db4bf3f3
+  _id: d5b5e2483479ede4681d96edbb3c4836
   <Name>k__BackingField: Bandit Fists
   <Icon>k__BackingField: {fileID: -4475383642248805965, guid: c00f79ee568dced44b78e78a61a0fdd1, type: 3}
   <Sprite>k__BackingField: {fileID: -3776783329477156521, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}
@@ -51,7 +51,7 @@ MonoBehaviour:
     - rid: 3564180224909246581
       type: {class: EquippableVisualTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
-        <Slots>k__BackingField: 0f000000
+        <Slots>k__BackingField: 0f000000i
         <Rule>k__BackingField: 10
     - rid: 3564180343019798628
       type: {class: PriceTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}

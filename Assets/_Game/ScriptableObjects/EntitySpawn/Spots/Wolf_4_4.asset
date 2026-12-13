@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8165201c216a5104385007faa191843d, type: 3}
   m_Name: Wolf_4_4
   m_EditorClassIdentifier: 
-  _id: 8b7627be0bbc42b381e110df44c613bd
+  _id: 6d42c3a076fa771408cd3654a93a59cf
   <Entities>k__BackingField:
   - EntityDefinition: {fileID: 11400000, guid: d52724609bd1c004c9df88bdb5afe673, type: 2}
     RespawnTime: 5

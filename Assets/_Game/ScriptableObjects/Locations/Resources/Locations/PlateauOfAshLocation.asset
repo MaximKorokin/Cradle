@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5fb3b5a04a988f34cb0d4cd6797a2845, type: 3}
   m_Name: PlateauOfAshLocation
   m_EditorClassIdentifier: 
-  _id: 4578715ea62040ad9ad6b46799885fe0
+  _id: 121a29130d1cc5548b781e84a3e38098
   <DisplayName>k__BackingField: Plateau of Ash
   <SceneName>k__BackingField: Loc_Camp
   <Type>k__BackingField: 1
+  <ReviveLocationTransitionDefinition>k__BackingField: {fileID: 0}

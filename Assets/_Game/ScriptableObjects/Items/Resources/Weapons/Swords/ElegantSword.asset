@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: ElegantSword
   m_EditorClassIdentifier: 
-  _id: 9723cf5116814ac9b87c2efc9ee12c47
+  _id: 2dcf7560ba0e237488f98e56e153ca7e
   <Name>k__BackingField: Elegant Sword
   <Icon>k__BackingField: {fileID: -4476766532575880775, guid: 65946fc4beff8b04eac535da52a8680a, type: 3}
   <Sprite>k__BackingField: {fileID: -8951780388439148649, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

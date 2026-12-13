@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: AdventurerGloves
   m_EditorClassIdentifier: 
-  _id: 801c623cd76547c2adae70f0f44e8aa2
+  _id: 1f9ae7ca36e9e85478e4efe500850f24
   <Name>k__BackingField: Adventurer Gloves
   <Icon>k__BackingField: {fileID: 6279872808434019898, guid: a37e93bd40b27634496d3e4a0fb2103b, type: 3}
   <Sprite>k__BackingField: {fileID: 828061012, guid: a1a087c604dd2314a92ccefa47553a58, type: 3}

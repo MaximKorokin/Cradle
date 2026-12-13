@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: EnchantScroll
   m_EditorClassIdentifier: 
-  _id: e6e7255116194de69cafb80b7f683875
+  _id: ef995ccb4bb12a74ea91a36341daad12
   <Name>k__BackingField: Enchant Scroll
   <Icon>k__BackingField: {fileID: -2310519330489012030, guid: becdd46447d158743b86ca292b0c8cc7, type: 3}
   <Sprite>k__BackingField: {fileID: -2310519330489012030, guid: becdd46447d158743b86ca292b0c8cc7, type: 3}

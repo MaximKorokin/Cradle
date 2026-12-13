@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: PoorManTwoHander
   m_EditorClassIdentifier: 
-  _id: 89498f3bf6b745ecbca854494185914c
+  _id: 7fc0cfaa9237bf64b9d31860ccde14c7
   <Name>k__BackingField: Poor Man Two Hander
   <Icon>k__BackingField: {fileID: -828649706775136433, guid: 6f760fb88d3f214469ba43d68d44135a, type: 3}
   <Sprite>k__BackingField: {fileID: -2039780932, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

@@ -12,13 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: Psycha
   m_EditorClassIdentifier: 
-  _id: 44a2dacaa7a0444c919e7bd75f7d51ac
+  _id: 65aa77f90dc1acd45930b2e7106abf1a
   <Name>k__BackingField: Psycha
   <Icon>k__BackingField: {fileID: 6937840606085141033, guid: 086f2dd012e988a40b12665f2298a00a, type: 3}
   <Sprite>k__BackingField: {fileID: 6937840606085141033, guid: 086f2dd012e988a40b12665f2298a00a, type: 3}
   <MaxAmount>k__BackingField: 2147483647
   <Weight>k__BackingField: 0
-  <ItemRestrictions>k__BackingField: 0
   <Traits>k__BackingField:
   - rid: 3564180708408164438
   references:

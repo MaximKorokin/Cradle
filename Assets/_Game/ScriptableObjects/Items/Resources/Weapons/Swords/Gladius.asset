@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: Gladius
   m_EditorClassIdentifier: 
-  _id: c71f3eca8b804dfdbe29390a20a527f5
+  _id: e5824ac13f80a3b4586ef306430b2532
   <Name>k__BackingField: Gladius
   <Icon>k__BackingField: {fileID: 3055394113914448023, guid: 8762b24d2141b8d42a09b42b5b8058d3, type: 3}
   <Sprite>k__BackingField: {fileID: -1313661880, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

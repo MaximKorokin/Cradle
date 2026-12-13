@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: MerchantPoncho
   m_EditorClassIdentifier: 
-  _id: d8bf3a0234a04157bc51481417c4ca09
+  _id: 7b6cfd1c46d79bf4da066e9c0ca1d319
   <Name>k__BackingField: Merchant Poncho
   <Icon>k__BackingField: {fileID: -2239954216375100083, guid: 5c05dcc7afc6fd948bfa6c964069d44b, type: 3}
   <Sprite>k__BackingField: {fileID: 1520845475, guid: a1a087c604dd2314a92ccefa47553a58, type: 3}

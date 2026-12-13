@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: AchamothDress
   m_EditorClassIdentifier: 
-  _id: 7ba643b50437467b8602725f5e958723
+  _id: 2e1acb10835da964d833bf9d4590d813
   <Name>k__BackingField: Achamoth Dress
   <Icon>k__BackingField: {fileID: -2239954216375100083, guid: 5c05dcc7afc6fd948bfa6c964069d44b, type: 3}
   <Sprite>k__BackingField: {fileID: -3307908607864323987, guid: 8d65e01f0a390a446a17d9b7e9e8d8c8, type: 3}

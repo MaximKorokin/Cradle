@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: NobleFists
   m_EditorClassIdentifier: 
-  _id: ea5edbdcce3147b5b43bf08bbdd34065
+  _id: 5e22550bbbc7d6a4bbe5e5be7bf691c4
   <Name>k__BackingField: Noble Fists
   <Icon>k__BackingField: {fileID: -245133025207972798, guid: 9e9d08c21f2050d42b12ad9687f652c7, type: 3}
   <Sprite>k__BackingField: {fileID: 7834802711767081893, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}
@@ -57,13 +57,13 @@ MonoBehaviour:
     - rid: 2155386514830000226
       type: {class: EquippableVisualTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
-        <Slots>k__BackingField: 0f000000
+        <Slots>k__BackingField: 0f000000i
         <Rule>k__BackingField: 10
     - rid: 2859158637052690515
       type: {class: EquippableTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <Slot>k__BackingField: 10
-        <SecondarySlots>k__BackingField: 0f000000
+        <SecondarySlots>k__BackingField: 0f000000i
     - rid: 3564180343019798630
       type: {class: PriceTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:

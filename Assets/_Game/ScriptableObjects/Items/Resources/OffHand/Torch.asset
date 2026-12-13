@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: Torch
   m_EditorClassIdentifier: 
-  _id: f442340152664a05ac0643a543325f30
+  _id: ce4f60cbd114b3e4d91acf73820d0d3d
   <Name>k__BackingField: Torch
   <Icon>k__BackingField: {fileID: -1992286717970965064, guid: a6e518d2a0aafd54cba86a2136d331ef, type: 3}
   <Sprite>k__BackingField: {fileID: -1313661880, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

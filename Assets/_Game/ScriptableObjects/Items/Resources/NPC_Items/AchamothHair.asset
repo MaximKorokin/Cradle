@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: AchamothHair
   m_EditorClassIdentifier: 
-  _id: 2d3d8205d7434fb998443dc0c4239f9a
+  _id: fd0c5f6c5c2204542ae7813e2a4f7200
   <Name>k__BackingField: Achamoth Hair
   <Icon>k__BackingField: {fileID: -2239954216375100083, guid: 5c05dcc7afc6fd948bfa6c964069d44b, type: 3}
   <Sprite>k__BackingField: {fileID: -4945545942895856504, guid: 8d65e01f0a390a446a17d9b7e9e8d8c8, type: 3}

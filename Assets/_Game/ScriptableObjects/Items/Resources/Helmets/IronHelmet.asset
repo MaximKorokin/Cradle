@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: IronHelmet
   m_EditorClassIdentifier: 
-  _id: c631233806f04eb590d06adb78eb66de
+  _id: 99291ffd3f840f64a9140e059ce5977e
   <Name>k__BackingField: Iron Helmet
   <Icon>k__BackingField: {fileID: -4593610227131382681, guid: 7ad737543b8cb6d43a05f1d7441b7e62, type: 3}
   <Sprite>k__BackingField: {fileID: 5973168979162390250, guid: b6e6023625bc48b42bbe7f1d06ab7d02, type: 3}
