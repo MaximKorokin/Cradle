@@ -101,6 +101,7 @@ namespace Assets._Game.Tests.EditMode.Locations
 
         public void Dispose()
         {
+            Service.Dispose();
             SynchronizationContext.SetSynchronizationContext(_previousContext);
             foreach (var createdObject in _createdObjects)
             {

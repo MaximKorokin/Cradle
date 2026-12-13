@@ -95,6 +95,23 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void SpawnRequest_LocationUnloadsRightAfterLoad_DisposesEntityAndLogsError()
+        {
+            _context.Loader.HoldLoads = true;
+            _context.Bus.Subscribe<LocationLoadedEvent>(e => _context.Service.Tick(LocationTestContext.UnloadDelay));
+            var preInitializer = new SpatialModulesPreInitializer();
+
+            _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { preInitializer }));
+            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned because location 'Camp' unloaded before"));
+            _context.Loader.CompleteLoad(_camp);
+
+            Assert.AreEqual(0, _spawned.Count);
+            Assert.AreEqual(0, _context.Entities.All.Count);
+            CollectionAssert.IsEmpty(_views.Spawned);
+            CollectionAssert.IsEmpty(preInitializer.Entity.Modules);
+        }
+
+        [Test]
         public void SpawnRequest_Any_PublishesNoLocationTransitionRequest()
         {
             var transitions = new List<LocationTransitionRequest>();

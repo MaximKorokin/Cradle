@@ -3,6 +3,7 @@ using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Locations;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -25,7 +26,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _meadows = _context.CreateLocation("Meadows");
             _campLocation = _context.Load(_camp);
             _despawns = new List<DespawnEntityRequest>();
-            _context.Bus.Subscribe<DespawnEntityRequest>(_despawns.Add);
+            _context.Bus.Subscribe<DespawnEntityRequest>(OnDespawnRequested);
         }
 
         [TearDown]
@@ -139,6 +140,71 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
+        public void Tick_UnboundEntityRemoved_CountsDelayFromRemoval()
+        {
+            var player = _context.CreateEntityIn(_campLocation, OriginType.Root);
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+
+            _context.Entities.Remove(player.Id);
+            _context.Service.Tick(LocationTestContext.UnloadDelay - 0.1f);
+            var loadedBeforeDelay = _context.Service.TryGetLoaded(_camp.Id, out _);
+            _context.Service.Tick(0.1f);
+
+            Assert.IsTrue(loadedBeforeDelay);
+            Assert.IsFalse(_context.Service.TryGetLoaded(_camp.Id, out _));
+        }
+
+        [Test]
+        public void Tick_RemovedBoundEntity_IsNotDespawned()
+        {
+            var mob = _context.CreateEntityIn(_campLocation, OriginType.SpawnSpot);
+            _context.Entities.Remove(mob.Id);
+
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+
+            Assert.AreEqual(0, _despawns.Count);
+            Assert.IsFalse(_context.Service.TryGetLoaded(_camp.Id, out _));
+        }
+
+        [Test]
+        public void Tick_BoundEntityPlacedInOtherLocation_IsNotDespawned()
+        {
+            var meadows = _context.Load(_meadows);
+            _context.CreateEntityIn(meadows, OriginType.Root);
+            var mob = _context.CreateEntityIn(_campLocation, OriginType.SpawnSpot);
+            _context.Service.Place(mob, meadows, new LocationPlacement(_meadows));
+
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+
+            Assert.AreEqual(0, _despawns.Count);
+            Assert.IsFalse(_context.Service.TryGetLoaded(_camp.Id, out _));
+        }
+
+        [Test]
+        public void Tick_Unload_DespawnsEveryBoundEntity()
+        {
+            var first = _context.CreateEntityIn(_campLocation, OriginType.SpawnSpot);
+            var second = _context.CreateEntityIn(_campLocation, OriginType.SpawnSpot);
+
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+
+            CollectionAssert.AreEquivalent(new[] { first, second }, _despawns.Select(despawn => despawn.Entity));
+        }
+
+        [Test]
+        public void Tick_EntityPlacedDuringUnload_LogsWarningAndUnloads()
+        {
+            _context.CreateEntityIn(_campLocation, OriginType.SpawnSpot);
+            _context.Bus.Subscribe<DespawnEntityRequest>(request => _context.CreateEntityIn(_campLocation, OriginType.SpawnSpot));
+
+            LogAssert.Expect(LogType.Warning, new Regex("is left in location 'Camp' when the location unloads"));
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+
+            Assert.AreEqual(1, _despawns.Count);
+            Assert.IsFalse(_context.Service.TryGetLoaded(_camp.Id, out _));
+        }
+
+        [Test]
         public void Tick_UnloadingLocation_UnloadsOnce()
         {
             _context.Loader.HoldUnloads = true;
@@ -187,6 +253,13 @@ namespace Assets._Game.Tests.EditMode.Locations
 
             Assert.IsFalse(_context.Service.TryGetLoaded(_camp.Id, out _));
             Assert.AreEqual(1, meadows.Slot);
+        }
+
+        /// <summary>Records the request and removes the entity from the repository, as a despawn in the game does.</summary>
+        private void OnDespawnRequested(DespawnEntityRequest request)
+        {
+            _despawns.Add(request);
+            _context.Entities.Remove(request.Entity.Id);
         }
     }
 }

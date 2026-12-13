@@ -127,6 +127,13 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 return;
             }
 
+            if (!_locationService.TryGetLoaded(locationDefinition.Id, out var loadedLocation) || loadedLocation != location)
+            {
+                SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because location '{locationDefinition.name}' unloaded before the entity was added to it.");
+                entity.Dispose();
+                return;
+            }
+
             try
             {
                 AddToWorld(entity, location, request);

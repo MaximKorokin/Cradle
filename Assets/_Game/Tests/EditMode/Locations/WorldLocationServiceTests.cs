@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Locations
 {
-    public sealed class LocationServiceTests
+    public sealed class WorldLocationServiceTests
     {
         private LocationTestContext _context;
         private LocationDefinition _camp;
@@ -140,6 +140,31 @@ namespace Assets._Game.Tests.EditMode.Locations
             Assert.AreSame(entity, events[0].Entity);
             Assert.IsNull(events[0].FromLocationId);
             Assert.AreEqual(_meadows.Id, events[0].ToLocationId);
+        }
+
+        [Test]
+        public void Place_UnloadedLocation_ThrowsAndKeepsEntityOutOfIt()
+        {
+            var camp = _context.Load(_camp);
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+            var entity = _context.CreateEntity(OriginType.Root);
+
+            var exception = Assert.Throws<InvalidOperationException>(() => _context.Service.Place(entity, camp, new LocationPlacement(_camp)));
+
+            StringAssert.Contains("is not the loaded one", exception.Message);
+            Assert.IsNull(entity.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Place_LocationOfEarlierLoad_ThrowsAndKeepsEntityOutOfIt()
+        {
+            var earlierCamp = _context.Load(_camp);
+            _context.Service.Tick(LocationTestContext.UnloadDelay);
+            _context.Load(_camp);
+            var entity = _context.CreateEntity(OriginType.Root);
+
+            Assert.Throws<InvalidOperationException>(() => _context.Service.Place(entity, earlierCamp, new LocationPlacement(_camp)));
+            Assert.IsNull(entity.GetModule<LocationModule>().CurrentLocationId);
         }
 
         [Test]
