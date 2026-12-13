@@ -266,7 +266,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             if (entity.TryGetModule<PersistenceModule>(out var persistenceModule))
             {
-                persistenceModule.SetKeyIfMissing(_persistenceKey);
+                persistenceModule.SetKey(_persistenceKey);
             }
         }
     }

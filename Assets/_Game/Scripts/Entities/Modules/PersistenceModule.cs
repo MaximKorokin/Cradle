@@ -1,16 +1,20 @@
-﻿namespace Assets._Game.Scripts.Entities.Modules
+﻿using System;
+
+namespace Assets._Game.Scripts.Entities.Modules
 {
     public sealed class PersistenceModule : EntityModuleBase
     {
         public string PersistenceKey { get; private set; }
         public bool HasKey => PersistenceKey != null;
 
-        public void SetKeyIfMissing(string persistenceKey)
+        public void SetKey(string persistenceKey)
         {
-            if (!HasKey)
+            if (HasKey)
             {
-                PersistenceKey = persistenceKey;
+                throw new InvalidOperationException($"Persistence key '{PersistenceKey}' is already set and cannot change to '{persistenceKey}'.");
             }
+
+            PersistenceKey = persistenceKey;
         }
     }
 

@@ -19,19 +19,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void PreInitialize_PersistentEntityWithKey_KeepsItsKey()
-        {
-            var entity = new Entity(null);
-            var persistenceModule = new PersistenceModule();
-            persistenceModule.SetKeyIfMissing("Player_0");
-            entity.AddModule(persistenceModule);
-
-            new PersistenceKeyEntityPreInitializer("Player_1").PreInitialize(entity);
-
-            Assert.AreEqual("Player_0", entity.GetModule<PersistenceModule>().PersistenceKey);
-        }
-
-        [Test]
         public void PreInitialize_EntityWithoutPersistence_AddsNothing()
         {
             var entity = new Entity(null);
