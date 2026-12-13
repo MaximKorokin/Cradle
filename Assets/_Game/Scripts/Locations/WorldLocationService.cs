@@ -32,7 +32,6 @@ namespace Assets._Game.Scripts.Locations
         private readonly LocationConfig _locationConfig;
 
         private readonly Dictionary<string, LocationRecord> _loadedLocations = new();
-        private readonly Dictionary<Entity, LocationRecord> _entityLocations = new();
         private readonly Dictionary<string, Task<LocationInstance>> _loadingLocations = new();
         private readonly Dictionary<string, Task> _unloadingLocations = new();
         private readonly HashSet<int> _usedSlots = new();
@@ -123,12 +122,11 @@ namespace Assets._Game.Scripts.Locations
             var locationModule = entity.GetModule<LocationModule>();
             var fromLocationId = locationModule.CurrentLocationId;
 
-            if (_entityLocations.TryGetValue(entity, out var fromRecord))
+            if (fromLocationId != null && _loadedLocations.TryGetValue(fromLocationId, out var fromRecord))
             {
                 fromRecord.Remove(entity);
             }
             toRecord.Add(entity);
-            _entityLocations[entity] = toRecord;
 
             locationModule.SetCurrentLocation(toLocationId);
             if (entity.TryGetModule<SpatialModule>(out var spatialModule))
@@ -180,7 +178,9 @@ namespace Assets._Game.Scripts.Locations
 
         private void OnEntityRemoved(Entity entity)
         {
-            if (_entityLocations.Remove(entity, out var record))
+            if (entity.TryGetModule<LocationModule>(out var locationModule)
+                && locationModule.CurrentLocationId != null
+                && _loadedLocations.TryGetValue(locationModule.CurrentLocationId, out var record))
             {
                 record.Remove(entity);
             }
@@ -235,7 +235,7 @@ namespace Assets._Game.Scripts.Locations
             }
             _entityBuffer.Clear();
 
-            DropEntitiesLeftIn(record);
+            WarnAboutEntitiesLeftIn(record);
             _loadedLocations.Remove(locationId);
 
             var unload = UnloadAsync(location);
@@ -247,18 +247,16 @@ namespace Assets._Game.Scripts.Locations
         }
 
         /// <summary>
-        /// Forgets the entities that are in the record after the despawn requests of its unload,
+        /// Warns about the entities that are still in the record after the despawn requests of its unload,
         /// such as an entity placed in the location during those despawns.
         /// </summary>
-        private void DropEntitiesLeftIn(LocationRecord record)
+        private void WarnAboutEntitiesLeftIn(LocationRecord record)
         {
             _entityBuffer.Clear();
             record.CopyEntitiesTo(_entityBuffer);
             for (int i = 0; i < _entityBuffer.Count; i++)
             {
-                var entity = _entityBuffer[i];
-                SLog.Warn($"Entity '{entity.Id}' is left in location '{record.Location.Definition.name}' when the location unloads.");
-                _entityLocations.Remove(entity);
+                SLog.Warn($"Entity '{_entityBuffer[i].Id}' is left in location '{record.Location.Definition.name}' when the location unloads.");
             }
             _entityBuffer.Clear();
         }
