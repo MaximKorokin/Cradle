@@ -43,7 +43,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 return;
             }
 
-            GlobalEventBus.Publish(new MoveEntityRequest(entity, destination, moved =>
+            GlobalEventBus.Publish(new MoveEntityRequest(entity, destination, null, moved =>
             {
                 if (!moved)
                 {

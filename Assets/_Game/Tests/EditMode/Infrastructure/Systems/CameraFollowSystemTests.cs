@@ -36,15 +36,27 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void PlayerSpawned_InLoadedLocation_FollowsWithinLocationBorder()
+        public void PlayerSpawned_FollowsAndSnapsToPlayer()
         {
-            var camp = _context.Load(_context.CreateLocation("Camp"));
-            var player = _context.CreateEntityIn(camp, OriginType.Root);
+            var player = _context.CreateEntityIn(_context.Load(_context.CreateLocation("Camp")), OriginType.Root);
             _players.Player = player;
 
             _context.Bus.Publish(new EntitySpawnedEvent(player));
 
             Assert.AreSame(player, _camera.Target);
+            Assert.AreEqual(1, _camera.Snaps);
+        }
+
+        [Test]
+        public void PlayerPlacedInLocation_TakesLocationBorderAndSnaps()
+        {
+            var camp = _context.Load(_context.CreateLocation("Camp"));
+            var player = _context.CreateEntity(OriginType.Root);
+            _players.Player = player;
+
+            _context.Service.PlaceEntity(player, camp, new LocationPlacement(camp.Definition));
+
+            Assert.IsNotNull(camp.CameraBorder);
             CollectionAssert.AreEqual(new[] { camp.CameraBorder }, _camera.Confiners);
             Assert.AreEqual(1, _camera.Snaps);
         }

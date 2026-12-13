@@ -1,6 +1,4 @@
-﻿using Assets._Game.Scripts.Entities.Modules;
-using Assets._Game.Scripts.Infrastructure.Game;
-using Assets._Game.Scripts.Infrastructure.Systems;
+﻿using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.UI.Views.Widgets;
 using VContainer;
@@ -26,36 +24,17 @@ namespace Assets._Game.Scripts.UI.Systems
             _playerProvider = playerProvider;
             _locationAnnounceView = locationAnnounceView;
 
-            TrackGlobalEvent<EntitySpawnedEvent>(OnEntitySpawned);
             TrackGlobalEvent<EntityLocationChangedEvent>(OnEntityLocationChanged);
-        }
-
-        /// <summary>
-        /// The first location change of the player comes before it becomes the player,
-        /// so the spawn of the player announces the location it spawned in.
-        /// </summary>
-        private void OnEntitySpawned(EntitySpawnedEvent e)
-        {
-            if (e.Entity == _playerProvider.Player)
-            {
-                Announce(e.Entity.GetModule<LocationModule>().CurrentLocationId);
-            }
         }
 
         private void OnEntityLocationChanged(EntityLocationChangedEvent e)
         {
-            if (e.Entity == _playerProvider.Player)
+            if (e.Entity != _playerProvider.Player || !_locationCatalog.TryGet(e.ToLocationId, out var locationDefinition))
             {
-                Announce(e.ToLocationId);
+                return;
             }
-        }
 
-        private void Announce(string locationId)
-        {
-            if (_locationCatalog.TryGet(locationId, out var locationDefinition))
-            {
-                _locationAnnounceView.Show(locationDefinition.DisplayName);
-            }
+            _locationAnnounceView.Show(locationDefinition.DisplayName);
         }
     }
 }

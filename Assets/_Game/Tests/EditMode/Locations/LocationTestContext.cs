@@ -86,6 +86,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             entity.AddModule(new SpatialModule());
             entity.AddModule(new OriginModule(string.Empty, originType));
             Entities.Add(entity);
+            entity.MarkCreated();
             return entity;
         }
 

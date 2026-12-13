@@ -63,15 +63,15 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void SpawnRequest_LocationLoaded_PlacesEntityBeforeAddingItToRepository()
+        public void SpawnRequest_LocationLoaded_CreatesEntityBeforePlacingIt()
         {
             _context.Load(_camp);
-            string locationIdWhenAdded = null;
-            _context.Entities.Added += entity => locationIdWhenAdded = entity.GetModule<LocationModule>().CurrentLocationId;
+            var createdEntitiesWhenPlaced = new List<bool>();
+            _context.Bus.Subscribe<EntityLocationChangedEvent>(e => createdEntitiesWhenPlaced.Add(e.Entity.IsCreated && _context.Entities.Contains(e.Entity.Id)));
 
             _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { new SpatialModulesPreInitializer() }));
 
-            Assert.AreEqual(_camp.Id, locationIdWhenAdded);
+            CollectionAssert.AreEqual(new[] { true }, createdEntitiesWhenPlaced);
         }
 
         [Test]
@@ -151,16 +151,17 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void SpawnRequest_PostInitializerThrows_LogsExceptionAndStillReportsEntity()
+        public void SpawnRequest_PostInitializerThrows_LogsExceptionAndReportsNull()
         {
             _context.Load(_camp);
             var results = new List<Entity>();
 
             LogAssert.Expect(LogType.Exception, new Regex("post-initializer failed"));
+            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned"));
             _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { new SpatialModulesPreInitializer() }, new IEntityPostInitializer[] { new ThrowingPostInitializer() }, results.Add));
 
-            Assert.AreEqual(1, results.Count);
-            Assert.IsNotNull(results[0]);
+            CollectionAssert.AreEqual(new Entity[] { null }, results);
+            Assert.AreEqual(0, _spawned.Count);
         }
 
         [Test]

@@ -50,7 +50,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Load(_meadows);
             var repositions = SubscribeRepositions(entity);
 
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows, _gate.Id), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows, _gate.Id), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { true }, _results);
             Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
@@ -67,7 +67,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _locationChanges.Clear();
             _context.Loader.HoldLoads = true;
 
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows, _gate.Id), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows, _gate.Id), onCompleted: _results.Add));
             var resultsWhileLoading = _results.Count;
             var locationWhileLoading = entity.GetModule<LocationModule>().CurrentLocationId;
             _context.Loader.CompleteLoad(_meadows);
@@ -92,7 +92,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var repositions = SubscribeRepositions(entity);
             _locationChanges.Clear();
 
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows, _gate.Id), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows, _gate.Id), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { true }, _results);
             Assert.AreEqual(1, _context.Loader.LoadCalls.Count);
@@ -113,7 +113,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             entity.AddModule(new OriginModule("spot", OriginType.SpawnSpot));
             var repositions = SubscribeRepositions(entity);
 
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_camp, null, new Vector2(2f, 3f)), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_camp, null, new Vector2(2f, 3f)), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { true }, _results);
             Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
@@ -122,12 +122,27 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
-        public void Move_BoundEntityInWorld_LogsErrorAndKeepsLocation()
+        public void Move_BoundEntityInRepositoryNotCreatedYet_PlacesIt()
+        {
+            _context.Load(_camp);
+            var entity = new Entity(null);
+            entity.AddModule(new LocationModule());
+            entity.AddModule(new OriginModule("spot", OriginType.SpawnSpot));
+            _context.Entities.Add(entity);
+
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_camp), onCompleted: _results.Add));
+
+            CollectionAssert.AreEqual(new[] { true }, _results);
+            Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Move_CreatedBoundEntity_LogsErrorAndKeepsLocation()
         {
             var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.SpawnSpot);
 
             LogAssert.Expect(LogType.Error, new Regex("is bound to its location"));
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { false }, _results);
             Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
@@ -135,14 +150,15 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
-        public void Move_EntityInWorldWithoutOrigin_IsTreatedAsBound()
+        public void Move_CreatedEntityWithoutOrigin_IsTreatedAsBound()
         {
             var entity = new Entity(null);
             entity.AddModule(new LocationModule());
             _context.Entities.Add(entity);
+            entity.MarkCreated();
 
             LogAssert.Expect(LogType.Error, new Regex("is bound to its location"));
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { false }, _results);
             Assert.IsNull(entity.GetModule<LocationModule>().CurrentLocationId);
@@ -157,7 +173,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Loader.FailingLocations.Add(_meadows);
 
             LogAssert.Expect(LogType.Error, new Regex("cannot move to location 'Meadows' because the location failed to load"));
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { false }, _results);
             Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
@@ -170,9 +186,9 @@ namespace Assets._Game.Tests.EditMode.Locations
             var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
             _context.Loader.HoldLoads = true;
 
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
             LogAssert.Expect(LogType.Warning, new Regex("is already moving"));
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
             _context.Loader.CompleteLoad(_meadows);
 
             CollectionAssert.AreEqual(new[] { false, true }, _results);
@@ -184,8 +200,8 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
 
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_camp), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_camp), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { true, true }, _results);
             Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
@@ -197,7 +213,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
             _context.Loader.HoldLoads = true;
 
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
             _context.Entities.Remove(entity.Id);
             _context.Loader.CompleteLoad(_meadows);
 
@@ -212,12 +228,89 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Loader.HoldLoads = true;
             _context.Bus.Subscribe<LocationLoadedEvent>(e => _context.Service.Tick(LocationTestContext.UnloadDelay));
 
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
             LogAssert.Expect(LogType.Error, new Regex("cannot move to location 'Meadows' because the location unloaded"));
             _context.Loader.CompleteLoad(_meadows);
 
             CollectionAssert.AreEqual(new[] { false }, _results);
             Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Move_PrepareArrival_RunsAfterLoadRightBeforePlacing()
+        {
+            var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
+            var locationsWhenPreparing = new List<string>();
+            _context.Loader.HoldLoads = true;
+
+            _context.Bus.Publish(new MoveEntityRequest(
+                entity,
+                new LocationPlacement(_meadows),
+                () =>
+                {
+                    locationsWhenPreparing.Add(entity.GetModule<LocationModule>().CurrentLocationId);
+                    return true;
+                },
+                _results.Add));
+            var preparationsWhileLoading = locationsWhenPreparing.Count;
+            _context.Loader.CompleteLoad(_meadows);
+
+            Assert.AreEqual(0, preparationsWhileLoading);
+            CollectionAssert.AreEqual(new[] { _camp.Id }, locationsWhenPreparing);
+            CollectionAssert.AreEqual(new[] { true }, _results);
+            Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Move_PrepareArrivalReturnsFalse_KeepsEntityAndReportsFailure()
+        {
+            var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
+            _context.Load(_meadows);
+            _locationChanges.Clear();
+
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), () => false, _results.Add));
+
+            CollectionAssert.AreEqual(new[] { false }, _results);
+            Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
+            CollectionAssert.IsEmpty(_locationChanges);
+        }
+
+        [Test]
+        public void Move_PrepareArrivalThrows_LogsExceptionAndReportsFailure()
+        {
+            var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
+
+            LogAssert.Expect(LogType.Exception, new Regex("preparation failed"));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), () => throw new InvalidOperationException("preparation failed"), _results.Add));
+
+            CollectionAssert.AreEqual(new[] { false }, _results);
+            Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Move_NewEntityCreatedInPrepareArrival_PlacesItWithoutReposition()
+        {
+            _context.Load(_camp);
+            var entity = new Entity(null);
+            entity.AddModule(new LocationModule());
+            entity.AddModule(new SpatialModule());
+            entity.AddModule(new OriginModule(string.Empty, OriginType.Root));
+            var repositions = SubscribeRepositions(entity);
+
+            _context.Bus.Publish(new MoveEntityRequest(
+                entity,
+                new LocationPlacement(_camp),
+                () =>
+                {
+                    _context.Entities.Add(entity);
+                    entity.MarkCreated();
+                    return true;
+                },
+                _results.Add));
+
+            CollectionAssert.AreEqual(new[] { true }, _results);
+            Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
+            CollectionAssert.IsEmpty(repositions);
         }
 
         [Test]
@@ -227,7 +320,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Bus.Subscribe<EntityLocationChangedEvent>(e => throw new InvalidOperationException("listener failed"));
 
             LogAssert.Expect(LogType.Exception, new Regex("listener failed"));
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { true }, _results);
             Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
@@ -241,7 +334,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Bus.Subscribe<EntityLocationChangedEvent>(e => throw new InvalidOperationException("listener failed"));
 
             LogAssert.Expect(LogType.Exception, new Regex("listener failed"));
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { true }, _results);
         }
@@ -252,7 +345,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
 
             LogAssert.Expect(LogType.Exception, new Regex("callback failed"));
-            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), moved => throw new InvalidOperationException("callback failed")));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: moved => throw new InvalidOperationException("callback failed")));
 
             Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
         }

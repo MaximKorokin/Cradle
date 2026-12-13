@@ -97,28 +97,17 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 module.Initialize();
             }
 
-            // 4) Put the entity into its location, which may wait for the location to load; the spawn goes on once the entity is placed
-            GlobalEventBus.Publish(new MoveEntityRequest(entity, request.Placement, placed =>
-            {
-                if (!placed)
-                {
-                    SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
-                    entity.Dispose();
-                    request.OnSpawned?.Invoke(null);
-                    return;
-                }
-
-                // The requester gets its answer even when a part of the spawn throws
-                try
+            // 4) Put the entity into its location, which may wait for the location to load.
+            //    The entity joins the world right before it is placed, and its view appears after that
+            GlobalEventBus.Publish(new MoveEntityRequest(
+                entity,
+                request.Placement,
+                () =>
                 {
                     AddToWorld(entity, request);
-                }
-                catch (Exception exception)
-                {
-                    SLog.Exception(exception);
-                }
-                request.OnSpawned?.Invoke(entity);
-            }));
+                    return true;
+                },
+                placed => OnSpawnPlaced(entity, request, placed)));
         }
 
         private void AddToWorld(Entity entity, SpawnEntityRequest request)
@@ -136,12 +125,32 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
 
             entity.MarkCreated();
+        }
 
-            // 7) Spawn view for the entity at its placed position
-            _entityViewSpawner.SpawnEntityView(entity);
+        /// <summary>The requester gets its answer even when a part of the spawn throws.</summary>
+        private void OnSpawnPlaced(Entity entity, SpawnEntityRequest request, bool placed)
+        {
+            if (!placed)
+            {
+                SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
+                entity.Dispose();
+                request.OnSpawned?.Invoke(null);
+                return;
+            }
 
-            // 8) Publish entity spawned event
-            GlobalEventBus.Publish(new EntitySpawnedEvent(entity));
+            try
+            {
+                // 7) Spawn view for the entity at its placed position
+                _entityViewSpawner.SpawnEntityView(entity);
+
+                // 8) Publish entity spawned event
+                GlobalEventBus.Publish(new EntitySpawnedEvent(entity));
+            }
+            catch (Exception exception)
+            {
+                SLog.Exception(exception);
+            }
+            request.OnSpawned?.Invoke(entity);
         }
 
         private void OnEntityDespawnRequested(DespawnEntityRequest request)
@@ -163,8 +172,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public readonly IEntityPreInitializer[] PreInitializers;
         public readonly IEntityPostInitializer[] PostInitializers;
         /// <summary>
-        /// Called once with the spawned entity, or with null when the entity is not spawned:
-        /// inside the publish call when its location is loaded, otherwise after the location loads.
+        /// Called once with the spawned entity, or with null when the entity is not spawned.
+        /// Like <see cref="MoveEntityRequest.OnCompleted"/>, it may be called inside the publish call.
         /// </summary>
         public readonly Action<Entity> OnSpawned;
 
