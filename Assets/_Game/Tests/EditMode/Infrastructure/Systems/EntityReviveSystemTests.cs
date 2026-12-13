@@ -43,7 +43,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             ItemTestContext.SetAutoProperty(_config, nameof(EntityReviveConfig.HealthRestorePercentage), 0.5f);
             ItemTestContext.SetAutoProperty(_config, nameof(EntityReviveConfig.DefaultReviveLocationTransitionDefinition), _context.CreateTransition(_temple));
 
-            _system = new EntityReviveSystem(_context.Bus, _config, _locations);
+            _system = new EntityReviveSystem(_context.Bus, _context.Entities, _config, _locations);
             _revived = new List<EntityRevivedEvent>();
             _context.Bus.Subscribe<EntityRevivedEvent>(_revived.Add);
         }
@@ -114,6 +114,20 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             Assert.AreEqual(0, revivedWhileLoading);
             Assert.IsTrue(deadWhileLoading);
             AssertRevivedIn(player, _shrine);
+        }
+
+        [Test]
+        public void ReviveAway_EntityRemovedWhileDestinationLoads_DoesNotReviveIt()
+        {
+            var player = CreateDeadPlayerIn(_camp);
+            _context.Loader.HoldLoads = true;
+
+            _context.Bus.Publish(new EntityReviveRequest(player, false));
+            _context.Entities.Remove(player.Id);
+            _context.Loader.CompleteLoad(_shrine);
+
+            CollectionAssert.IsEmpty(_revived);
+            Assert.IsTrue(IsDead(player));
         }
 
         [Test]

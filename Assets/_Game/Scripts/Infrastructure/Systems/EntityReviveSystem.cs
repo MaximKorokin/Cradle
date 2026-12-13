@@ -10,14 +10,17 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 {
     public sealed class EntityReviveSystem : SystemBase
     {
+        private readonly EntityRepository _entityRepository;
         private readonly EntityReviveConfig _reviveConfig;
         private readonly LocationCatalog _locationCatalog;
 
         public EntityReviveSystem(
             IGlobalEventBus globalEventBus,
+            EntityRepository entityRepository,
             EntityReviveConfig reviveConfig,
             LocationCatalog locationCatalog) : base(globalEventBus)
         {
+            _entityRepository = entityRepository;
             _reviveConfig = reviveConfig;
             _locationCatalog = locationCatalog;
 
@@ -26,7 +29,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         /// <summary>
         /// A revive away moves the entity to its revive destination and revives it there.
-        /// Without a destination, or when the move fails, the entity revives where it died.
+        /// Without a destination, or when the move fails, the entity revives where it died;
+        /// an entity that left the entity repository during its move is not revived.
         /// </summary>
         private void OnEntityReviveRequested(EntityReviveRequest reviveRequest)
         {
@@ -45,11 +49,16 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             GlobalEventBus.Publish(new MoveEntityRequest(entity, destination, null, moved =>
             {
-                if (!moved)
+                if (moved)
+                {
+                    Revive(entity);
+                    return;
+                }
+                if (_entityRepository.Contains(entity.Id))
                 {
                     SLog.Warn($"Entity '{entity.Id}' could not move to revive location '{destination.Location.name}'; reviving it in place.");
+                    Revive(entity);
                 }
-                Revive(entity);
             }));
         }
 
