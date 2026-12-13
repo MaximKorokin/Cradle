@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Shared;
+using Assets._Game.Scripts.Shared.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -53,11 +54,6 @@ namespace Assets._Game.Scripts.Locations
             _locationConfig = locationConfig;
         }
 
-        public static bool IsBoundToLocation(Entity entity)
-        {
-            return !entity.TryGetModule<OriginModule>(out var originModule) || originModule.IsBoundToLocation;
-        }
-
         public void Tick(float delta)
         {
             _occupiedLocationIds.Clear();
@@ -65,7 +61,7 @@ namespace Assets._Game.Scripts.Locations
             for (int i = 0; i < entityCount; i++)
             {
                 var entity = _entityBuffer[i];
-                if (!IsBoundToLocation(entity) && entity.TryGetModule<LocationModule>(out var locationModule) && locationModule.CurrentLocationId != null)
+                if (!entity.IsBoundToLocation() && entity.TryGetModule<LocationModule>(out var locationModule) && locationModule.CurrentLocationId != null)
                 {
                     _occupiedLocationIds.Add(locationModule.CurrentLocationId);
                 }
@@ -144,7 +140,7 @@ namespace Assets._Game.Scripts.Locations
         /// </summary>
         public async Task MoveAsync(Entity entity, LocationPlacement placement)
         {
-            if (IsBoundToLocation(entity))
+            if (entity.IsBoundToLocation())
             {
                 throw new InvalidOperationException($"Entity '{entity.Id}' is bound to its location and cannot move to location '{placement.Location.name}'.");
             }
