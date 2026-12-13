@@ -98,7 +98,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var preInitializer = new SpatialModulesPreInitializer();
 
             LogAssert.Expect(LogType.Error, new Regex("cannot move to location 'Camp' because the location failed to load"));
-            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned because it could not be placed in location 'Camp'"));
+            LogAssert.Expect(LogType.Warning, new Regex("'Wolf' is not spawned because it could not be placed in location 'Camp'"));
             _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { preInitializer }));
 
             Assert.AreEqual(0, _spawned.Count);
@@ -116,7 +116,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { preInitializer }));
             LogAssert.Expect(LogType.Error, new Regex("cannot move to location 'Camp' because the location unloaded"));
-            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned because it could not be placed in location 'Camp'"));
+            LogAssert.Expect(LogType.Warning, new Regex("'Wolf' is not spawned because it could not be placed in location 'Camp'"));
             _context.Loader.CompleteLoad(_camp);
 
             Assert.AreEqual(0, _spawned.Count);
@@ -144,7 +144,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var results = new List<Entity>();
 
             LogAssert.Expect(LogType.Error, new Regex("because the location failed to load"));
-            LogAssert.Expect(LogType.Error, new Regex("is not spawned"));
+            LogAssert.Expect(LogType.Warning, new Regex("is not spawned"));
             _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { new SpatialModulesPreInitializer() }, null, results.Add));
 
             CollectionAssert.AreEqual(new Entity[] { null }, results);
@@ -157,11 +157,16 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var results = new List<Entity>();
 
             LogAssert.Expect(LogType.Exception, new Regex("post-initializer failed"));
-            LogAssert.Expect(LogType.Error, new Regex("'Wolf' is not spawned"));
+            Entity addedEntity = null;
+            _context.Entities.Added += entity => addedEntity = entity;
+
+            LogAssert.Expect(LogType.Warning, new Regex("'Wolf' is not spawned"));
             _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { new SpatialModulesPreInitializer() }, new IEntityPostInitializer[] { new ThrowingPostInitializer() }, results.Add));
 
             CollectionAssert.AreEqual(new Entity[] { null }, results);
             Assert.AreEqual(0, _spawned.Count);
+            Assert.IsNotNull(addedEntity);
+            Assert.IsFalse(_context.Entities.Contains(addedEntity.Id));
         }
 
         [Test]

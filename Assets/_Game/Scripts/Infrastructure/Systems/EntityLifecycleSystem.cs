@@ -132,7 +132,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             if (!placed)
             {
-                SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
+                SLog.Warn($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
+                // A spawn can fail after the entity joined the world, so it is taken back out of the repository
+                EntityRepository.Remove(entity.Id);
                 entity.Dispose();
                 request.OnSpawned?.Invoke(null);
                 return;
@@ -172,8 +174,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public readonly IEntityPreInitializer[] PreInitializers;
         public readonly IEntityPostInitializer[] PostInitializers;
         /// <summary>
-        /// Called once with the spawned entity, or with null when the entity is not spawned.
+        /// Called once with the spawned entity, or with null when the entity could not be placed in its location.
         /// Like <see cref="MoveEntityRequest.OnCompleted"/>, it may be called inside the publish call.
+        /// An exception from the entity factory, a pre-initializer or module initialization reaches the publisher instead.
         /// </summary>
         public readonly Action<Entity> OnSpawned;
 

@@ -93,7 +93,7 @@ namespace Assets._Game.Scripts.Locations
 
         public bool IsLoaded(LocationInstance location)
         {
-            return _loadedLocations.TryGetValue(location.Definition.Id, out var record) && record.Location == location;
+            return TryGetLoadedRecord(location, out _);
         }
 
         public Task<LocationInstance> EnsureLoadedAsync(LocationDefinition definition)
@@ -119,13 +119,12 @@ namespace Assets._Game.Scripts.Locations
 
         public void PlaceEntity(Entity entity, LocationInstance location, LocationPlacement placement)
         {
-            if (!IsLoaded(location))
+            if (!TryGetLoadedRecord(location, out var toRecord))
             {
                 throw new InvalidOperationException($"Entity '{entity.Id}' cannot be placed: the given location '{location.Definition.name}' in slot {location.Slot} is not the loaded one.");
             }
 
             var toLocationId = location.Definition.Id;
-            var toRecord = _loadedLocations[toLocationId];
 
             var worldPosition = location.GetWorldPosition(placement);
             var locationModule = entity.GetModule<LocationModule>();
@@ -148,6 +147,11 @@ namespace Assets._Game.Scripts.Locations
         public void Dispose()
         {
             _entityRepository.Removed -= OnEntityRemoved;
+        }
+
+        private bool TryGetLoadedRecord(LocationInstance location, out LocationRecord record)
+        {
+            return _loadedLocations.TryGetValue(location.Definition.Id, out record) && record.Location == location;
         }
 
         private void OnEntityRemoved(Entity entity)

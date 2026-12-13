@@ -152,7 +152,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
         {
             var entity = request.Entity;
             var locationDefinition = request.Placement.Location;
-            LocationInstance location;
+            LocationInstance location = null;
             _movingEntities.Add(entity);
             try
             {
@@ -160,14 +160,14 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             }
             catch (Exception exception)
             {
-                _movingEntities.Remove(entity);
-                SLog.Error($"Entity '{entity.Id}' cannot move to location '{locationDefinition.name}' because the location failed to load: {exception.Message}");
-                Complete(request, false);
-                return;
+                SLog.Error($"Entity '{entity.Id}' cannot move to location '{locationDefinition.name}' because the location failed to load: {exception}");
             }
-            _movingEntities.Remove(entity);
+            finally
+            {
+                _movingEntities.Remove(entity);
+            }
 
-            if (entity.IsCreated && !_entityRepository.Contains(entity.Id))
+            if (location == null || (entity.IsCreated && !_entityRepository.Contains(entity.Id)))
             {
                 Complete(request, false);
                 return;
@@ -184,8 +184,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 
         /// <summary>
         /// Only an entity that was created before it arrives has a view to reposition.
-        /// An exception is logged and the move still gets its answer: false when the exception
-        /// comes before the entity is placed, true once placing has started.
+        /// An exception is logged and the move still gets its answer: true only when placing has started
+        /// and the entity is in the destination.
         /// </summary>
         private void Arrive(MoveEntityRequest request, LocationInstance location)
         {
@@ -212,7 +212,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                 SLog.Exception(exception);
             }
 
-            Complete(request, isPlacing);
+            var isInDestination = isPlacing
+                && entity.TryGetModule<LocationModule>(out var locationModule)
+                && locationModule.CurrentLocationId == location.Definition.Id;
+            Complete(request, isInDestination);
         }
 
         private static void Complete(MoveEntityRequest request, bool moved)

@@ -172,7 +172,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Service.PlaceEntity(entity, camp, new LocationPlacement(_camp, null, new Vector2(2f, 3f)));
             _context.Loader.FailingLocations.Add(_meadows);
 
-            LogAssert.Expect(LogType.Error, new Regex("cannot move to location 'Meadows' because the location failed to load"));
+            LogAssert.Expect(LogType.Error, new Regex("cannot move to location 'Meadows' because the location failed to load: System.InvalidOperationException: Scene of 'Meadows' failed to load"));
             _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), onCompleted: _results.Add));
 
             CollectionAssert.AreEqual(new[] { false }, _results);
@@ -311,6 +311,19 @@ namespace Assets._Game.Tests.EditMode.Locations
             CollectionAssert.AreEqual(new[] { true }, _results);
             Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
             CollectionAssert.IsEmpty(repositions);
+        }
+
+        [Test]
+        public void Move_PlacingThrowsBeforeEntityIsPlaced_LogsExceptionAndReportsFailure()
+        {
+            _context.Load(_camp);
+            var entity = new Entity(null);
+            entity.AddModule(new OriginModule(string.Empty, OriginType.Root));
+
+            LogAssert.Expect(LogType.Exception, new Regex("Exception"));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_camp), onCompleted: _results.Add));
+
+            CollectionAssert.AreEqual(new[] { false }, _results);
         }
 
         [Test]
