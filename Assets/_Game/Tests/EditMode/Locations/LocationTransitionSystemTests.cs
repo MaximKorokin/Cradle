@@ -24,7 +24,6 @@ namespace Assets._Game.Tests.EditMode.Locations
         private ExperienceTable _experienceTable;
         private LocationDefinition _location;
         private ItemDefinition _key;
-        private LocationTransitionSystem _system;
         private List<PlayerPromptRequest> _prompts;
         private List<ItemCommandRequest> _itemCommands;
 
@@ -38,7 +37,6 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context = new LocationTestContext();
             _location = _context.CreateLocation("Dark Forest");
 
-            _system = new LocationTransitionSystem(_context.Bus, _context.Entities, _context.Service);
             _prompts = new List<PlayerPromptRequest>();
             _itemCommands = new List<ItemCommandRequest>();
             _context.Bus.Subscribe<PlayerPromptRequest>(_prompts.Add);
@@ -48,7 +46,6 @@ namespace Assets._Game.Tests.EditMode.Locations
         [TearDown]
         public void TearDown()
         {
-            _system.Dispose();
             _context.Dispose();
             _items.Dispose();
             Object.DestroyImmediate(_experienceTable);
@@ -156,7 +153,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var player = CreatePlayer(1, 2);
             _context.Loader.FailingLocations.Add(_location);
 
-            LogAssert.Expect(LogType.Error, new Regex("could not move to location"));
+            LogAssert.Expect(LogType.Error, new Regex("because the location failed to load"));
             _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 2))));
 
             Assert.AreEqual(0, _itemCommands.Count);
@@ -218,7 +215,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _context.Loader.HoldLoads = true;
 
             _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
-            LogAssert.Expect(LogType.Warning, new Regex("is already transitioning"));
+            LogAssert.Expect(LogType.Warning, new Regex("is already moving"));
             _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
             _context.Loader.CompleteLoad(_location);
 
@@ -265,7 +262,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var entity = CreatePlayer(1, 1, OriginType.SpawnSpot);
 
-            LogAssert.Expect(LogType.Error, new Regex("could not move to location"));
+            LogAssert.Expect(LogType.Error, new Regex("is bound to its location"));
             _context.Bus.Publish(new LocationTransitionRequest(entity.Id, Transition(0, Require(_key, 1))));
 
             Assert.AreEqual(0, _itemCommands.Count);

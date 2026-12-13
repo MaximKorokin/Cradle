@@ -43,7 +43,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             ItemTestContext.SetAutoProperty(_config, nameof(EntityReviveConfig.HealthRestorePercentage), 0.5f);
             ItemTestContext.SetAutoProperty(_config, nameof(EntityReviveConfig.DefaultReviveLocationTransitionDefinition), _context.CreateTransition(_temple));
 
-            _system = new EntityReviveSystem(_context.Bus, _config, _context.Service, _locations);
+            _system = new EntityReviveSystem(_context.Bus, _config, _locations);
             _revived = new List<EntityRevivedEvent>();
             _context.Bus.Subscribe<EntityRevivedEvent>(_revived.Add);
         }

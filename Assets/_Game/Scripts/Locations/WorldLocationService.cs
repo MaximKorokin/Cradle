@@ -19,7 +19,7 @@ namespace Assets._Game.Scripts.Locations
 
     /// <summary>
     /// Keeps several locations loaded at once, each in its own slot along the X axis,
-    /// and places and moves entities between them. A location without unbound entities
+    /// and places entities in them. A location without unbound entities
     /// unloads after <see cref="LocationConfig.UnloadDelay"/> together with its bound entities.
     /// An entity counts as being in a location from the moment <see cref="PlaceEntity"/> puts it there
     /// until it is placed in another location or leaves the entity repository.
@@ -35,7 +35,6 @@ namespace Assets._Game.Scripts.Locations
         private readonly Dictionary<string, Task<LocationInstance>> _loadingLocations = new();
         private readonly Dictionary<string, Task> _unloadingLocations = new();
         private readonly HashSet<int> _usedSlots = new();
-        private readonly HashSet<string> _movingEntityIds = new();
         private readonly List<LocationRecord> _expiredLocations = new();
         private readonly List<Entity> _entityBuffer = new();
 
@@ -134,41 +133,6 @@ namespace Assets._Game.Scripts.Locations
                 spatialModule.SynchronizePosition(worldPosition);
             }
             _globalEventBus.Publish(new EntityLocationChangedEvent(entity, fromLocationId, toLocationId));
-        }
-
-        /// <summary>
-        /// Loads the destination if needed and teleports the entity there. Fails for an entity bound to its location,
-        /// for an entity that is already moving and when the destination cannot be loaded; the entity then stays where it was.
-        /// </summary>
-        public async Task MoveEntityAsync(Entity entity, LocationPlacement placement)
-        {
-            if (entity.IsBoundToLocation())
-            {
-                throw new InvalidOperationException($"Entity '{entity.Id}' is bound to its location and cannot move to location '{placement.Location.name}'.");
-            }
-            if (!_movingEntityIds.Add(entity.Id))
-            {
-                throw new InvalidOperationException($"Entity '{entity.Id}' is already moving to another location.");
-            }
-
-            try
-            {
-                var location = await EnsureLoadedAsync(placement.Location);
-                if (!_entityRepository.Contains(entity.Id))
-                {
-                    return;
-                }
-
-                PlaceEntity(entity, location, placement);
-                if (entity.TryGetModule<SpatialModule>(out var spatialModule))
-                {
-                    entity.Publish(new EntityRepositionRequest(spatialModule.Position));
-                }
-            }
-            finally
-            {
-                _movingEntityIds.Remove(entity.Id);
-            }
         }
 
         public void Dispose()

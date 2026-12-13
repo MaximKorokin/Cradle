@@ -128,12 +128,11 @@ namespace Assets._Game.Tests.EditMode.Locations
             var player = _context.CreateEntityIn(_campLocation, OriginType.Root);
             _context.Service.Tick(LocationTestContext.UnloadDelay);
 
-            var move = _context.Service.MoveEntityAsync(player, new LocationPlacement(_meadows));
+            _context.Service.PlaceEntity(player, _context.Load(_meadows), new LocationPlacement(_meadows));
             _context.Service.Tick(LocationTestContext.UnloadDelay - 0.1f);
             var loadedBeforeDelay = _context.Service.TryGetLoaded(_camp.Id, out _);
             _context.Service.Tick(0.1f);
 
-            Assert.IsFalse(move.IsFaulted);
             Assert.IsTrue(loadedBeforeDelay);
             Assert.IsFalse(_context.Service.TryGetLoaded(_camp.Id, out _));
             Assert.IsTrue(_context.Service.TryGetLoaded(_meadows.Id, out _));

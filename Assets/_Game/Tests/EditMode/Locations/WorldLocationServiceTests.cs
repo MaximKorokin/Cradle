@@ -1,11 +1,9 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Modules;
-using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Locations;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Locations
@@ -167,147 +165,6 @@ namespace Assets._Game.Tests.EditMode.Locations
 
             Assert.Throws<InvalidOperationException>(() => _context.Service.PlaceEntity(entity, earlierCamp, new LocationPlacement(_camp)));
             Assert.IsNull(entity.GetModule<LocationModule>().CurrentLocationId);
-        }
-
-        [Test]
-        public void MoveEntityAsync_UnboundEntity_RepositionsAtEntranceAfterLoad()
-        {
-            var camp = _context.Load(_camp);
-            var entity = _context.CreateEntity(OriginType.Root);
-            _context.Service.PlaceEntity(entity, camp, new LocationPlacement(_camp));
-            var repositions = new List<EntityRepositionRequest>();
-            entity.Subscribe<EntityRepositionRequest>(repositions.Add);
-            var events = new List<EntityLocationChangedEvent>();
-            _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
-            _context.Loader.HoldLoads = true;
-
-            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows, _gate.Id));
-            var locationWhileLoading = entity.GetModule<LocationModule>().CurrentLocationId;
-            _context.Loader.CompleteLoad(_meadows);
-
-            Assert.AreEqual(_camp.Id, locationWhileLoading);
-            Assert.IsTrue(move.IsCompleted);
-            Assert.IsFalse(move.IsFaulted);
-            Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
-            Assert.AreEqual(1, repositions.Count);
-            Assert.AreEqual(new Vector2(1007f, 1f), repositions[0].Position);
-            Assert.AreEqual(new Vector2(1007f, 1f), entity.GetModule<SpatialModule>().Position);
-            Assert.AreEqual(_camp.Id, events[0].FromLocationId);
-            Assert.AreEqual(_meadows.Id, events[0].ToLocationId);
-        }
-
-        [Test]
-        public void MoveEntityAsync_SameLocation_PlacesAtEntranceAndPublishesLocationChange()
-        {
-            var meadows = _context.Load(_meadows);
-            var entity = _context.CreateEntity(OriginType.Root);
-            _context.Service.PlaceEntity(entity, meadows, new LocationPlacement(_meadows, null, new Vector2(3f, 4f)));
-            var repositions = new List<EntityRepositionRequest>();
-            entity.Subscribe<EntityRepositionRequest>(repositions.Add);
-            var events = new List<EntityLocationChangedEvent>();
-            _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
-
-            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows, _gate.Id));
-
-            Assert.IsTrue(move.IsCompleted);
-            Assert.AreEqual(1, _context.Loader.LoadCalls.Count);
-            Assert.AreEqual(1, repositions.Count);
-            Assert.AreEqual(new Vector2(7f, 1f), repositions[0].Position);
-            Assert.AreEqual(1, events.Count);
-            Assert.AreEqual(_meadows.Id, events[0].FromLocationId);
-            Assert.AreEqual(_meadows.Id, events[0].ToLocationId);
-        }
-
-        [Test]
-        public void MoveEntityAsync_BoundEntity_ThrowsAndKeepsLocation()
-        {
-            var camp = _context.Load(_camp);
-            var entity = _context.CreateEntity(OriginType.SpawnSpot);
-            _context.Service.PlaceEntity(entity, camp, new LocationPlacement(_camp));
-
-            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows));
-
-            Assert.IsTrue(move.IsFaulted);
-            Assert.IsInstanceOf<InvalidOperationException>(move.Exception.InnerException);
-            Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
-            Assert.AreEqual(0, _context.Loader.LoadCalls.Count(c => c.Definition == _meadows));
-        }
-
-        [Test]
-        public void MoveEntityAsync_EntityWithoutOrigin_IsTreatedAsBound()
-        {
-            var entity = new Entity(null);
-            entity.AddModule(new LocationModule());
-            _context.Entities.Add(entity);
-
-            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows));
-
-            Assert.IsTrue(move.IsFaulted);
-            Assert.IsNull(entity.GetModule<LocationModule>().CurrentLocationId);
-        }
-
-        [Test]
-        public void MoveEntityAsync_LoadFails_KeepsEntityWhereItWas()
-        {
-            var camp = _context.Load(_camp);
-            var entity = _context.CreateEntity(OriginType.Root);
-            _context.Service.PlaceEntity(entity, camp, new LocationPlacement(_camp, null, new Vector2(2f, 3f)));
-            _context.Loader.FailingLocations.Add(_meadows);
-
-            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows));
-
-            Assert.IsTrue(move.IsFaulted);
-            Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
-            Assert.AreEqual(new Vector2(2f, 3f), entity.GetModule<SpatialModule>().Position);
-        }
-
-        [Test]
-        public void MoveEntityAsync_EntityAlreadyMoving_Throws()
-        {
-            var camp = _context.Load(_camp);
-            var entity = _context.CreateEntity(OriginType.Root);
-            _context.Service.PlaceEntity(entity, camp, new LocationPlacement(_camp));
-            _context.Loader.HoldLoads = true;
-
-            var first = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows));
-            var second = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows));
-            _context.Loader.CompleteLoad(_meadows);
-
-            Assert.IsTrue(second.IsFaulted);
-            Assert.IsInstanceOf<InvalidOperationException>(second.Exception.InnerException);
-            Assert.IsFalse(first.IsFaulted);
-            Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
-        }
-
-        [Test]
-        public void MoveEntityAsync_AfterFinishedMove_MovesAgain()
-        {
-            var camp = _context.Load(_camp);
-            var entity = _context.CreateEntity(OriginType.Root);
-            _context.Service.PlaceEntity(entity, camp, new LocationPlacement(_camp));
-
-            var there = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows));
-            var back = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_camp));
-
-            Assert.IsFalse(there.IsFaulted);
-            Assert.IsFalse(back.IsFaulted);
-            Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
-        }
-
-        [Test]
-        public void MoveEntityAsync_EntityRemovedWhileLoading_DoesNotPlaceIt()
-        {
-            var camp = _context.Load(_camp);
-            var entity = _context.CreateEntity(OriginType.Root);
-            _context.Service.PlaceEntity(entity, camp, new LocationPlacement(_camp));
-            _context.Loader.HoldLoads = true;
-
-            var move = _context.Service.MoveEntityAsync(entity, new LocationPlacement(_meadows));
-            _context.Entities.Remove(entity.Id);
-            _context.Loader.CompleteLoad(_meadows);
-
-            Assert.IsFalse(move.IsFaulted);
-            Assert.AreEqual(_camp.Id, entity.GetModule<LocationModule>().CurrentLocationId);
         }
     }
 }

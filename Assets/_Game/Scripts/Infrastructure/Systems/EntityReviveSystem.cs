@@ -2,66 +2,55 @@
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
+using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.Shared;
-using System;
-using System.Threading.Tasks;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
 {
     public sealed class EntityReviveSystem : SystemBase
     {
         private readonly EntityReviveConfig _reviveConfig;
-        private readonly WorldLocationService _locationService;
         private readonly LocationCatalog _locationCatalog;
 
         public EntityReviveSystem(
             IGlobalEventBus globalEventBus,
             EntityReviveConfig reviveConfig,
-            WorldLocationService locationService,
             LocationCatalog locationCatalog) : base(globalEventBus)
         {
             _reviveConfig = reviveConfig;
-            _locationService = locationService;
             _locationCatalog = locationCatalog;
 
             TrackGlobalEvent<EntityReviveRequest>(OnEntityReviveRequested);
         }
 
+        /// <summary>
+        /// A revive away moves the entity to its revive destination and revives it there.
+        /// Without a destination, or when the move fails, the entity revives where it died.
+        /// </summary>
         private void OnEntityReviveRequested(EntityReviveRequest reviveRequest)
         {
+            var entity = reviveRequest.Entity;
             if (reviveRequest.InPlace)
             {
-                Revive(reviveRequest.Entity);
+                Revive(entity);
+                return;
+            }
+            if (!TryGetReviveDestination(entity, out var destination))
+            {
+                SLog.Error($"Entity '{entity.Id}' has no revive destination; reviving it in place.");
+                Revive(entity);
                 return;
             }
 
-            _ = ReviveAwayAsync(reviveRequest.Entity);
-        }
-
-        /// <summary>
-        /// Moves the entity to its revive destination and revives it there.
-        /// Without a destination, or when the move fails, the entity revives where it died.
-        /// </summary>
-        private async Task ReviveAwayAsync(Entity entity)
-        {
-            if (TryGetReviveDestination(entity, out var destination))
+            GlobalEventBus.Publish(new MoveEntityRequest(entity, destination, moved =>
             {
-                try
+                if (!moved)
                 {
-                    await _locationService.MoveEntityAsync(entity, destination);
+                    SLog.Warn($"Entity '{entity.Id}' could not move to revive location '{destination.Location.name}'; reviving it in place.");
                 }
-                catch (Exception exception)
-                {
-                    SLog.Error($"Entity '{entity.Id}' could not move to revive location '{destination.Location.name}'; reviving it in place: {exception.Message}");
-                }
-            }
-            else
-            {
-                SLog.Error($"Entity '{entity.Id}' has no revive destination; reviving it in place.");
-            }
-
-            Revive(entity);
+                Revive(entity);
+            }));
         }
 
         /// <summary>

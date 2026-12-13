@@ -2,6 +2,7 @@
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
+using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Tests.EditMode.Items;
 using System;
@@ -30,6 +31,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         public LocationConfig Config { get; }
         public FakeLocationSceneLoader Loader { get; }
         public WorldLocationService Service { get; }
+        public LocationTransitionSystem Transitions { get; }
 
         public LocationTestContext()
         {
@@ -43,6 +45,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             ItemTestContext.SetAutoProperty(Config, nameof(LocationConfig.LocationSpacing), LocationSpacing);
             Loader = new FakeLocationSceneLoader();
             Service = new WorldLocationService(Bus, Entities, Loader, Config);
+            Transitions = new LocationTransitionSystem(Bus, Entities, Service);
         }
 
         public T CreateObject<T>() where T : ScriptableObject
@@ -101,6 +104,7 @@ namespace Assets._Game.Tests.EditMode.Locations
 
         public void Dispose()
         {
+            Transitions.Dispose();
             Service.Dispose();
             Loader.Dispose();
             SynchronizationContext.SetSynchronizationContext(_previousContext);
