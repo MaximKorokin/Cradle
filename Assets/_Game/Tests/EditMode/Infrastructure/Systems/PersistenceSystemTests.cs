@@ -33,6 +33,9 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         private PersistenceSystem _system;
         private List<string> _events;
         private List<SpawnEntityRequest> _requests;
+        private HashSet<LocationDefinition> _failingSpawnLocations;
+        private bool _holdSpawns;
+        private List<SpawnEntityRequest> _heldSpawns;
 
         [SetUp]
         public void SetUp()
@@ -59,15 +62,21 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 newGameConfig,
                 new PlayerContext(null, _context.Entities),
                 _entityDefinitions,
-                _locations,
-                _context.Service);
+                _locations);
 
             _events = new List<string>();
             _requests = new List<SpawnEntityRequest>();
+            _failingSpawnLocations = new HashSet<LocationDefinition>();
+            _heldSpawns = new List<SpawnEntityRequest>();
             _context.Bus.Subscribe<SpawnEntityRequest>(request =>
             {
                 _requests.Add(request);
-                _events.Add("spawn");
+                if (_holdSpawns)
+                {
+                    _heldSpawns.Add(request);
+                    return;
+                }
+                AnswerSpawn(request);
             });
             _context.Bus.Subscribe<GameLoadedEvent>(e => _events.Add("loaded"));
         }
@@ -158,46 +167,80 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void LoadGame_RootLocationFailsToLoad_FallsBackToNewGameLocation()
+        public void LoadGame_RootDoesNotSpawnAtSavedPlace_SpawnsItAtNewGameEntrance()
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
-            _context.Loader.FailingLocations.Add(_meadows);
+            _failingSpawnLocations.Add(_meadows);
 
-            LogAssert.Expect(LogType.Error, new Regex("Meadows"));
+            LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
             _context.Bus.Publish(new LoadGameRequest(SaveName));
 
-            Assert.AreEqual(1, _requests.Count);
-            AssertNewGamePlacement(_requests[0].Placement);
-            Assert.AreEqual("Player_0", Prepare(_requests[0]).GetModule<PersistenceModule>().PersistenceKey);
+            Assert.AreEqual(2, _requests.Count);
+            AssertNewGamePlacement(_requests[1].Placement);
+            AssertPlayerSpawn(_requests[1]);
+            Assert.AreEqual("Player_0", Prepare(_requests[1]).GetModule<PersistenceModule>().PersistenceKey);
             CollectionAssert.AreEqual(new[] { "spawn", "loaded" }, _events);
         }
 
         [Test]
-        public void LoadGame_NewGameLocationFailsToo_LogsErrorAndPublishesGameLoaded()
+        public void LoadGame_RootDoesNotSpawnAtNewGameEntranceEither_LogsErrorAndPublishesGameLoaded()
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
-            _context.Loader.FailingLocations.Add(_meadows);
-            _context.Loader.FailingLocations.Add(_camp);
+            _failingSpawnLocations.Add(_meadows);
+            _failingSpawnLocations.Add(_camp);
 
-            LogAssert.Expect(LogType.Error, new Regex("Meadows"));
-            LogAssert.Expect(LogType.Error, new Regex("Camp"));
+            LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
+            LogAssert.Expect(LogType.Error, new Regex("did not spawn at the new game location 'Camp' either"));
             _context.Bus.Publish(new LoadGameRequest(SaveName));
 
-            Assert.AreEqual(0, _requests.Count);
+            Assert.AreEqual(2, _requests.Count);
             CollectionAssert.AreEqual(new[] { "loaded" }, _events);
         }
 
         [Test]
-        public void LoadGame_RootLocationLoading_PublishesGameLoadedAfterSpawn()
+        public void LoadGame_SpawnFinishesLater_PublishesGameLoadedAfterSpawn()
         {
-            _context.Loader.HoldLoads = true;
+            _holdSpawns = true;
 
             _context.Bus.Publish(new LoadGameRequest(SaveName));
-            var eventsWhileLoading = _events.Count;
-            _context.Loader.CompleteLoad(_camp);
+            var eventsWhileSpawning = _events.Count;
+            AnswerSpawn(_heldSpawns[0]);
 
-            Assert.AreEqual(0, eventsWhileLoading);
+            Assert.AreEqual(0, eventsWhileSpawning);
             CollectionAssert.AreEqual(new[] { "spawn", "loaded" }, _events);
+        }
+
+        [Test]
+        public void LoadGame_TwoRoots_RequestsSecondSpawnAfterFirstFinishes()
+        {
+            var companion = _context.CreateObject<EntityDefinition>();
+            companion.name = "Companion";
+            _entityDefinitions.Register(companion);
+            StoreSave(
+                ("Companion_0", Record(companion.Id, OriginType.Root, _camp.Id, Vector2.zero)),
+                ("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _holdSpawns = true;
+
+            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            var requestsWhileFirstSpawns = _requests.Count;
+            AnswerSpawn(_heldSpawns[0]);
+            AnswerSpawn(_heldSpawns[1]);
+
+            Assert.AreEqual(1, requestsWhileFirstSpawns);
+            Assert.AreEqual(2, _requests.Count);
+            CollectionAssert.AreEqual(new[] { "spawn", "spawn", "loaded" }, _events);
+        }
+
+        private void AnswerSpawn(SpawnEntityRequest request)
+        {
+            if (_failingSpawnLocations.Contains(request.Placement.Location))
+            {
+                request.OnSpawned(null);
+                return;
+            }
+
+            _events.Add("spawn");
+            request.OnSpawned(Prepare(request));
         }
 
         private void StoreSave(params (string Key, EntitySave Save)[] records)

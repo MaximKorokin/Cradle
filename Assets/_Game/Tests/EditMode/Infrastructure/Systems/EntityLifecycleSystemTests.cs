@@ -126,6 +126,44 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void SpawnRequest_Spawned_ReportsEntityToCallback()
+        {
+            _context.Load(_camp);
+            var results = new List<Entity>();
+
+            _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { new SpatialModulesPreInitializer() }, null, results.Add));
+
+            Assert.AreEqual(1, _spawned.Count);
+            CollectionAssert.AreEqual(new[] { _spawned[0] }, results);
+        }
+
+        [Test]
+        public void SpawnRequest_NotPlaced_ReportsNullToCallback()
+        {
+            _context.Loader.FailingLocations.Add(_camp);
+            var results = new List<Entity>();
+
+            LogAssert.Expect(LogType.Error, new Regex("because the location failed to load"));
+            LogAssert.Expect(LogType.Error, new Regex("is not spawned"));
+            _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { new SpatialModulesPreInitializer() }, null, results.Add));
+
+            CollectionAssert.AreEqual(new Entity[] { null }, results);
+        }
+
+        [Test]
+        public void SpawnRequest_PostInitializerThrows_LogsExceptionAndStillReportsEntity()
+        {
+            _context.Load(_camp);
+            var results = new List<Entity>();
+
+            LogAssert.Expect(LogType.Exception, new Regex("post-initializer failed"));
+            _context.Bus.Publish(new SpawnEntityRequest(_wolf, new LocationPlacement(_camp), new IEntityPreInitializer[] { new SpatialModulesPreInitializer() }, new IEntityPostInitializer[] { new ThrowingPostInitializer() }, results.Add));
+
+            Assert.AreEqual(1, results.Count);
+            Assert.IsNotNull(results[0]);
+        }
+
+        [Test]
         public void SpawnRequest_Any_PublishesNoLocationTransitionRequest()
         {
             var transitions = new List<LocationTransitionRequest>();
@@ -147,6 +185,14 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 Entity = entity;
                 entity.AddModule(new LocationModule());
                 entity.AddModule(new SpatialModule());
+            }
+        }
+
+        private sealed class ThrowingPostInitializer : IEntityPostInitializer
+        {
+            public void PostInitialize(Entity entity)
+            {
+                throw new InvalidOperationException("post-initializer failed");
             }
         }
 

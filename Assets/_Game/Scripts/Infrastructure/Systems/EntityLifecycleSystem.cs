@@ -7,6 +7,7 @@ using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.Shared;
+using System;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
@@ -99,14 +100,24 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             // 4) Put the entity into its location, which may wait for the location to load; the spawn goes on once the entity is placed
             GlobalEventBus.Publish(new MoveEntityRequest(entity, request.Placement, placed =>
             {
-                if (placed)
+                if (!placed)
                 {
-                    AddToWorld(entity, request);
+                    SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
+                    entity.Dispose();
+                    request.OnSpawned?.Invoke(null);
                     return;
                 }
 
-                SLog.Error($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
-                entity.Dispose();
+                // The requester gets its answer even when a part of the spawn throws
+                try
+                {
+                    AddToWorld(entity, request);
+                }
+                catch (Exception exception)
+                {
+                    SLog.Exception(exception);
+                }
+                request.OnSpawned?.Invoke(entity);
             }));
         }
 
@@ -151,17 +162,24 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public readonly LocationPlacement Placement;
         public readonly IEntityPreInitializer[] PreInitializers;
         public readonly IEntityPostInitializer[] PostInitializers;
+        /// <summary>
+        /// Called once with the spawned entity, or with null when the entity is not spawned:
+        /// inside the publish call when its location is loaded, otherwise after the location loads.
+        /// </summary>
+        public readonly Action<Entity> OnSpawned;
 
         public SpawnEntityRequest(
             EntityDefinition entityDefinition,
             LocationPlacement placement,
             IEntityPreInitializer[] preInitializers = null,
-            IEntityPostInitializer[] postInitializers = null)
+            IEntityPostInitializer[] postInitializers = null,
+            Action<Entity> onSpawned = null)
         {
             EntityDefinition = entityDefinition;
             Placement = placement;
             PreInitializers = preInitializers;
             PostInitializers = postInitializers;
+            OnSpawned = onSpawned;
         }
     }
 

@@ -6,6 +6,7 @@ using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.Shared;
+using Assets._Game.Scripts.Shared.Extensions;
 using Assets._Game.Scripts.Shared.Utils;
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly PlayerContext _playerContext;
         private readonly EntityDefinitionCatalog _entityDefinitionCatalog;
         private readonly LocationCatalog _locationCatalog;
-        private readonly WorldLocationService _locationService;
 
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
@@ -35,15 +35,13 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             NewGameConfig newGameConfig,
             PlayerContext playerContext,
             EntityDefinitionCatalog entityDefinitionCatalog,
-            LocationCatalog locationCatalog,
-            WorldLocationService locationService) : base(globalEventBus, repository)
+            LocationCatalog locationCatalog) : base(globalEventBus, repository)
         {
             _saveService = saveService;
             _newGameConfig = newGameConfig;
             _playerContext = playerContext;
             _entityDefinitionCatalog = entityDefinitionCatalog;
             _locationCatalog = locationCatalog;
-            _locationService = locationService;
 
             TrackGlobalEvent<SaveGameRequest>(OnSaveGameRequested);
             TrackGlobalEvent<LoadGameRequest>(OnLoadGameRequested);
@@ -93,7 +91,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         }
 
         /// <summary>
-        /// Spawns the root entities of the save, each once its location is loaded, then announces the loaded game.
+        /// Spawns the root entities of the save one after another, then announces the loaded game.
         /// A save without usable root records starts a new game.
         /// </summary>
         private async Task StartGameAsync(string saveName)
@@ -140,27 +138,24 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             return new LocationPlacement(location, null, (Vector2)locationSave.Position);
         }
 
+        /// <summary>A root entity that does not spawn at its saved place gets one more try at the new game location.</summary>
         private async Task SpawnRootAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)
         {
-            try
+            if (await SpawnRootAtAsync(persistenceKey, definition, placement) != null)
             {
-                await _locationService.EnsureLoadedAsync(placement.Location);
-            }
-            catch (Exception exception)
-            {
-                SLog.Error($"Location '{placement.Location.name}' of '{definition.name}' failed to load; placing it at the new game location: {exception.Message}");
-                placement = NewGamePlacement;
-                try
-                {
-                    await _locationService.EnsureLoadedAsync(placement.Location);
-                }
-                catch (Exception newGameException)
-                {
-                    SLog.Error($"'{definition.name}' is not spawned because new game location '{placement.Location.name}' failed to load: {newGameException.Message}");
-                    return;
-                }
+                return;
             }
 
+            var newGamePlacement = NewGamePlacement;
+            SLog.Warn($"Root entity '{definition.name}' did not spawn in location '{placement.Location.name}'; spawning it at the new game location '{newGamePlacement.Location.name}'.");
+            if (await SpawnRootAtAsync(persistenceKey, definition, newGamePlacement) == null)
+            {
+                SLog.Error($"Root entity '{definition.name}' did not spawn at the new game location '{newGamePlacement.Location.name}' either.");
+            }
+        }
+
+        private Task<Entity> SpawnRootAtAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)
+        {
             var preInitializers = new IEntityPreInitializer[]
             {
                 new OriginEntityPreInitializer(string.Empty, OriginType.Root),
@@ -170,7 +165,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 ? new IEntityPostInitializer[] { new PlayerEntityPostInitializer(_playerContext) }
                 : null;
 
-            GlobalEventBus.Publish(new SpawnEntityRequest(definition, placement, preInitializers, postInitializers));
+            return GlobalEventBus.PublishAndWaitAsync<SpawnEntityRequest, Entity>(
+                onSpawned => new SpawnEntityRequest(definition, placement, preInitializers, postInitializers, onSpawned));
         }
     }
 
