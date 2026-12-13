@@ -42,7 +42,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
 
             _cameraService.SetConfiner(location.CameraBorder);
-            // Locations lie far apart in one world, so the camera jumps instead of flying to the new location
             _cameraService.SnapToTarget();
         }
     }

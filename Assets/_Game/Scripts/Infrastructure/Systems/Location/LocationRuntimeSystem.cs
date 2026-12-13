@@ -84,7 +84,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                     var entityDefinition = spot.EntityDefinitions[j];
                     while (spot.TryReserveSlot(entityDefinition.Id, out var slot))
                     {
-                        // The key holds no runtime id, so a reloaded location finds the saved state of its entities
+                        // Every part of the key stays the same between game sessions, so the entity of this slot gets back its saved state
                         var persistenceKey = $"{_location.Definition.Id}/{spot.Id}/{entityDefinition.Id}/{slot}";
                         var localPosition = spot.LocalCenter + Random.insideUnitCircle * spot.Radius;
 
