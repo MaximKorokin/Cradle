@@ -12,9 +12,9 @@ namespace Assets._Game.Scripts.Locations.Core
     /// </summary>
     public sealed class LocationSceneLoader : ILocationSceneLoader
     {
-        private readonly Dictionary<LoadedLocation, Scene> _scenes = new();
+        private readonly Dictionary<LocationInstance, Scene> _scenes = new();
 
-        public async Task<LoadedLocation> LoadAsync(LocationDefinition definition, int slot, Vector2 origin)
+        public async Task<LocationInstance> LoadAsync(LocationDefinition definition, int slot, Vector2 origin)
         {
             var operation = SceneManager.LoadSceneAsync(definition.SceneName, LoadSceneMode.Additive);
             if (operation == null)
@@ -41,7 +41,7 @@ namespace Assets._Game.Scripts.Locations.Core
 
                 var scope = FindScope(roots, definition);
                 var cameraBorder = scope.BordersContext != null ? scope.BordersContext.CameraBorder : null;
-                var location = new LoadedLocation(definition, slot, origin, scope.MarkersContext.GetEntrancePoints(origin), cameraBorder);
+                var location = new LocationInstance(definition, slot, origin, scope.MarkersContext.GetEntrancePoints(origin), cameraBorder);
                 scope.Build(location);
 
                 _scenes[location] = scene;
@@ -57,7 +57,7 @@ namespace Assets._Game.Scripts.Locations.Core
             }
         }
 
-        public async Task UnloadAsync(LoadedLocation location)
+        public async Task UnloadAsync(LocationInstance location)
         {
             if (!_scenes.Remove(location, out var scene))
             {

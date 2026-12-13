@@ -8,11 +8,11 @@ using Object = UnityEngine.Object;
 
 namespace Assets._Game.Tests.EditMode.Locations
 {
-    public sealed class LoadedLocationTests
+    public sealed class LocationInstanceTests
     {
         private LocationDefinition _definition;
         private LocationEntranceDefinition _gate;
-        private LoadedLocation _location;
+        private LocationInstance _location;
 
         [SetUp]
         public void SetUp()
@@ -25,7 +25,7 @@ namespace Assets._Game.Tests.EditMode.Locations
                 new LocationEntrancePoint("camp", new Vector2(5f, 5f)),
                 new LocationEntrancePoint("gate", new Vector2(7f, 1f)),
             };
-            _location = new LoadedLocation(_definition, 1, new Vector2(1000f, 0f), entrances, null);
+            _location = new LocationInstance(_definition, 1, new Vector2(1000f, 0f), entrances, null);
         }
 
         [TearDown]
@@ -81,7 +81,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         [Test]
         public void GetWorldPosition_LocationWithoutEntrances_LogsErrorAndReturnsOrigin()
         {
-            var location = new LoadedLocation(_definition, 1, new Vector2(1000f, 0f), Array.Empty<LocationEntrancePoint>(), null);
+            var location = new LocationInstance(_definition, 1, new Vector2(1000f, 0f), Array.Empty<LocationEntrancePoint>(), null);
 
             LogAssert.Expect(LogType.Error, new Regex("has no entrances"));
             var position = location.GetWorldPosition(new LocationPlacement(_definition));

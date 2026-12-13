@@ -21,7 +21,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         private LocationDefinition _camp;
         private EntityDefinition _wolf;
         private EntitySpawnSpotDefinition _spotDefinition;
-        private LoadedLocation _location;
+        private LocationInstance _location;
         private List<SpawnEntityRequest> _requests;
 
         [SetUp]
@@ -37,7 +37,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             ItemTestContext.SetAutoProperty(_spotDefinition, nameof(EntitySpawnSpotDefinition.Entities), entries);
             ItemTestContext.SetAutoProperty(_spotDefinition, nameof(EntitySpawnSpotDefinition.Radius), 0f);
             ItemTestContext.SetAutoProperty(_spotDefinition, nameof(EntitySpawnSpotDefinition.RespawnEnabled), true);
-            _location = CreateLoadedLocation(1);
+            _location = CreateLocationInstance(1);
             _registry = new TestLocationRegistry();
             _registry.Loaded[_camp.Id] = _location;
             _requests = new List<SpawnEntityRequest>();
@@ -95,7 +95,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var firstKeys = Keys(_requests);
             firstSystem.Dispose();
             _requests.Clear();
-            var reloaded = CreateLoadedLocation(0);
+            var reloaded = CreateLocationInstance(0);
             _registry.Loaded[_camp.Id] = reloaded;
             CreateSystem(reloaded);
 
@@ -108,7 +108,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         public void LocationLoaded_OtherLocation_SpawnsNothing()
         {
             CreateSystem(_location);
-            var meadows = new LoadedLocation(_context.CreateLocation("Meadows"), 0, Vector2.zero, Array.Empty<LocationEntrancePoint>(), null);
+            var meadows = new LocationInstance(_context.CreateLocation("Meadows"), 0, Vector2.zero, Array.Empty<LocationEntrancePoint>(), null);
 
             _context.Bus.Publish(new LocationLoadedEvent(meadows));
 
@@ -183,7 +183,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             Assert.AreEqual(2, _requests.Count);
         }
 
-        private LocationRuntimeSystem CreateSystem(LoadedLocation location)
+        private LocationRuntimeSystem CreateSystem(LocationInstance location)
         {
             var spot = _spotDefinition.CreateRuntime("spot-1", new Vector2(3f, 4f));
             var system = new LocationRuntimeSystem(_context.Bus, _registry, location, new[] { spot });
@@ -191,10 +191,10 @@ namespace Assets._Game.Tests.EditMode.Locations
             return system;
         }
 
-        private LoadedLocation CreateLoadedLocation(int slot)
+        private LocationInstance CreateLocationInstance(int slot)
         {
             var origin = new Vector2(slot * LocationTestContext.LocationSpacing, 0f);
-            return new LoadedLocation(_camp, slot, origin, Array.Empty<LocationEntrancePoint>(), null);
+            return new LocationInstance(_camp, slot, origin, Array.Empty<LocationEntrancePoint>(), null);
         }
 
         private Entity Prepare(SpawnEntityRequest request)
@@ -236,9 +236,9 @@ namespace Assets._Game.Tests.EditMode.Locations
 
         private sealed class TestLocationRegistry : ILocationRegistry
         {
-            public Dictionary<string, LoadedLocation> Loaded { get; } = new();
+            public Dictionary<string, LocationInstance> Loaded { get; } = new();
 
-            public bool TryGetLoaded(string locationId, out LoadedLocation location)
+            public bool TryGetLoaded(string locationId, out LocationInstance location)
             {
                 return Loaded.TryGetValue(locationId, out location);
             }

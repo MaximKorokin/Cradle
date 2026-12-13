@@ -8,7 +8,7 @@ namespace Assets._Game.Scripts.Locations
     /// A location scene loaded into its slot. The scene content is shifted by <see cref="Origin"/>,
     /// so local positions authored in the scene become world positions by adding the origin.
     /// </summary>
-    public sealed class LoadedLocation
+    public sealed class LocationInstance
     {
         private readonly IReadOnlyList<LocationEntrancePoint> _entrances;
 
@@ -17,7 +17,7 @@ namespace Assets._Game.Scripts.Locations
         public Vector2 Origin { get; }
         public Collider2D CameraBorder { get; }
 
-        public LoadedLocation(
+        public LocationInstance(
             LocationDefinition definition,
             int slot,
             Vector2 origin,

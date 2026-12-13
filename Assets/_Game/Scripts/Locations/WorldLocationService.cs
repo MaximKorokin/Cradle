@@ -14,7 +14,7 @@ namespace Assets._Game.Scripts.Locations
 {
     public interface ILocationRegistry
     {
-        bool TryGetLoaded(string locationId, out LoadedLocation location);
+        bool TryGetLoaded(string locationId, out LocationInstance location);
     }
 
     /// <summary>
@@ -33,7 +33,7 @@ namespace Assets._Game.Scripts.Locations
 
         private readonly Dictionary<string, LocationRecord> _loadedLocations = new();
         private readonly Dictionary<Entity, LocationRecord> _entityLocations = new();
-        private readonly Dictionary<string, Task<LoadedLocation>> _loadingLocations = new();
+        private readonly Dictionary<string, Task<LocationInstance>> _loadingLocations = new();
         private readonly Dictionary<string, Task> _unloadingLocations = new();
         private readonly HashSet<int> _usedSlots = new();
         private readonly HashSet<string> _movingEntityIds = new();
@@ -72,7 +72,7 @@ namespace Assets._Game.Scripts.Locations
             }
         }
 
-        public bool TryGetLoaded(string locationId, out LoadedLocation location)
+        public bool TryGetLoaded(string locationId, out LocationInstance location)
         {
             if (locationId == null)
             {
@@ -90,7 +90,7 @@ namespace Assets._Game.Scripts.Locations
             return false;
         }
 
-        public Task<LoadedLocation> EnsureLoadedAsync(LocationDefinition definition)
+        public Task<LocationInstance> EnsureLoadedAsync(LocationDefinition definition)
         {
             if (_loadedLocations.TryGetValue(definition.Id, out var record))
             {
@@ -111,7 +111,7 @@ namespace Assets._Game.Scripts.Locations
             return load;
         }
 
-        public void PlaceEntity(Entity entity, LoadedLocation location, LocationPlacement placement)
+        public void PlaceEntity(Entity entity, LocationInstance location, LocationPlacement placement)
         {
             var toLocationId = location.Definition.Id;
             if (!_loadedLocations.TryGetValue(toLocationId, out var toRecord) || toRecord.Location != location)
@@ -186,7 +186,7 @@ namespace Assets._Game.Scripts.Locations
             }
         }
 
-        private async Task<LoadedLocation> LoadAsync(LocationDefinition definition)
+        private async Task<LocationInstance> LoadAsync(LocationDefinition definition)
         {
             try
             {
@@ -263,7 +263,7 @@ namespace Assets._Game.Scripts.Locations
             _entityBuffer.Clear();
         }
 
-        private async Task UnloadAsync(LoadedLocation location)
+        private async Task UnloadAsync(LocationInstance location)
         {
             try
             {
@@ -298,11 +298,11 @@ namespace Assets._Game.Scripts.Locations
             private readonly HashSet<Entity> _entities = new();
             private readonly HashSet<Entity> _unboundEntities = new();
 
-            public LoadedLocation Location { get; }
+            public LocationInstance Location { get; }
             public float IdleTime { get; set; }
             public bool HasUnboundEntities => _unboundEntities.Count > 0;
 
-            public LocationRecord(LoadedLocation location)
+            public LocationRecord(LocationInstance location)
             {
                 Location = location;
             }
@@ -334,9 +334,9 @@ namespace Assets._Game.Scripts.Locations
 
     public readonly struct LocationLoadedEvent : IGlobalEvent
     {
-        public readonly LoadedLocation Location;
+        public readonly LocationInstance Location;
 
-        public LocationLoadedEvent(LoadedLocation location)
+        public LocationLoadedEvent(LocationInstance location)
         {
             Location = location;
         }
@@ -344,9 +344,9 @@ namespace Assets._Game.Scripts.Locations
 
     public readonly struct LocationUnloadedEvent : IGlobalEvent
     {
-        public readonly LoadedLocation Location;
+        public readonly LocationInstance Location;
 
-        public LocationUnloadedEvent(LoadedLocation location)
+        public LocationUnloadedEvent(LocationInstance location)
         {
             Location = location;
         }

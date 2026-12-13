@@ -17,13 +17,13 @@ namespace Assets._Game.Scripts.Locations.Core
         [SerializeField]
         private LocationBordersContext _bordersContext;
 
-        private LoadedLocation _location;
+        private LocationInstance _location;
 
         public LocationDefinition Definition => _locationDefinition;
         public LocationMarkersContext MarkersContext => _markersContext;
         public LocationBordersContext BordersContext => _bordersContext;
 
-        public void Build(LoadedLocation location)
+        public void Build(LocationInstance location)
         {
             _location = location;
             Build();

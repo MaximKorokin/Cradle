@@ -7,14 +7,14 @@ using UnityEngine;
 namespace Assets._Game.Tests.EditMode.Locations
 {
     /// <summary>
-    /// Scene loader that builds <see cref="LoadedLocation"/>s in memory. Loads and unloads finish at once
+    /// Scene loader that builds <see cref="LocationInstance"/>s in memory. Loads and unloads finish at once
     /// unless held; a held one finishes when the test completes or fails it.
     /// A location without entrances set by the test gets one entrance "start" at its origin.
     /// </summary>
     public sealed class FakeLocationSceneLoader : ILocationSceneLoader
     {
         private readonly Dictionary<LocationDefinition, LocationEntrancePoint[]> _entrances = new();
-        private readonly Dictionary<LocationDefinition, (TaskCompletionSource<LoadedLocation> Completion, LoadedLocation Location)> _heldLoads = new();
+        private readonly Dictionary<LocationDefinition, (TaskCompletionSource<LocationInstance> Completion, LocationInstance Location)> _heldLoads = new();
         private readonly Dictionary<LocationDefinition, TaskCompletionSource<bool>> _heldUnloads = new();
 
         public bool HoldLoads { get; set; }
@@ -22,33 +22,33 @@ namespace Assets._Game.Tests.EditMode.Locations
         public HashSet<LocationDefinition> FailingLocations { get; } = new();
         public HashSet<LocationDefinition> FailingUnloads { get; } = new();
         public List<(LocationDefinition Definition, int Slot, Vector2 Origin)> LoadCalls { get; } = new();
-        public List<LoadedLocation> UnloadCalls { get; } = new();
+        public List<LocationInstance> UnloadCalls { get; } = new();
 
         public void SetEntrances(LocationDefinition definition, params LocationEntrancePoint[] entrances)
         {
             _entrances[definition] = entrances;
         }
 
-        public Task<LoadedLocation> LoadAsync(LocationDefinition definition, int slot, Vector2 origin)
+        public Task<LocationInstance> LoadAsync(LocationDefinition definition, int slot, Vector2 origin)
         {
             LoadCalls.Add((definition, slot, origin));
 
             if (FailingLocations.Contains(definition))
             {
-                return Task.FromException<LoadedLocation>(new InvalidOperationException($"Scene of '{definition.name}' failed to load."));
+                return Task.FromException<LocationInstance>(new InvalidOperationException($"Scene of '{definition.name}' failed to load."));
             }
 
             var entrances = _entrances.TryGetValue(definition, out var definedEntrances)
                 ? definedEntrances
                 : new[] { new LocationEntrancePoint("start", Vector2.zero) };
-            var location = new LoadedLocation(definition, slot, origin, entrances, null);
+            var location = new LocationInstance(definition, slot, origin, entrances, null);
 
             if (!HoldLoads)
             {
                 return Task.FromResult(location);
             }
 
-            var completion = new TaskCompletionSource<LoadedLocation>();
+            var completion = new TaskCompletionSource<LocationInstance>();
             _heldLoads[definition] = (completion, location);
             return completion.Task;
         }
@@ -67,7 +67,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             heldLoad.Completion.SetException(exception);
         }
 
-        public Task UnloadAsync(LoadedLocation location)
+        public Task UnloadAsync(LocationInstance location)
         {
             UnloadCalls.Add(location);
 

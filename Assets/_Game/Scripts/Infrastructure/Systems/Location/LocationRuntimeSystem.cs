@@ -14,7 +14,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
     public sealed class LocationRuntimeSystem : SystemBase, ILocationSystem, ITickSystem
     {
         private readonly ILocationRegistry _locationRegistry;
-        private readonly LoadedLocation _location;
+        private readonly LocationInstance _location;
         private readonly IReadOnlyList<EntitySpawnSpotRuntime> _entitySpawnSpots;
 
         private bool _isLoaded;
@@ -22,7 +22,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
         public LocationRuntimeSystem(
             IGlobalEventBus globalEventBus,
             ILocationRegistry locationRegistry,
-            LoadedLocation location,
+            LocationInstance location,
             IReadOnlyList<EntitySpawnSpotRuntime> entitySpawnSpots) : base(globalEventBus)
         {
             _locationRegistry = locationRegistry;

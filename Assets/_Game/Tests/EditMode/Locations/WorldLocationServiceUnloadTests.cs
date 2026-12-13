@@ -15,7 +15,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         private LocationTestContext _context;
         private LocationDefinition _camp;
         private LocationDefinition _meadows;
-        private LoadedLocation _campLocation;
+        private LocationInstance _campLocation;
         private List<DespawnEntityRequest> _despawns;
 
         [SetUp]

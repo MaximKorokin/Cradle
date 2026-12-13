@@ -115,7 +115,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private async Task AddToWorldAfterLoadAsync(Entity entity, SpawnEntityRequest request)
         {
             var locationDefinition = request.Placement.Location;
-            LoadedLocation location;
+            LocationInstance location;
             try
             {
                 location = await _locationService.EnsureLoadedAsync(locationDefinition);
@@ -144,7 +144,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private void AddToWorld(Entity entity, LoadedLocation location, SpawnEntityRequest request)
+        private void AddToWorld(Entity entity, LocationInstance location, SpawnEntityRequest request)
         {
             // 5) Add entity to repository so it can be found by other systems and modules
             EntityRepository.Add(entity);
