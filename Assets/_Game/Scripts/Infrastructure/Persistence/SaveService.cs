@@ -48,9 +48,14 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public EntitySave GetEntitySave(Entity entity)
         {
-            var persistenceKey = entity.GetModule<PersistenceModule>().PersistenceKey;
+            var persistenceModule = entity.GetModule<PersistenceModule>();
+            if (!persistenceModule.HasKey)
+            {
+                SLog.Error($"Entity '{entity.Id}' of '{entity.Definition.name}' has no persistence key; its saved state is not loaded.");
+                return null;
+            }
 
-            if (_currentSave.EntitySaves.TryGetValue(persistenceKey, out var entitySave))
+            if (_currentSave.EntitySaves.TryGetValue(persistenceModule.PersistenceKey, out var entitySave))
             {
                 return entitySave;
             }
@@ -78,10 +83,14 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void SaveEntity(Entity entity)
         {
-            var persistenceKey = entity.GetModule<PersistenceModule>().PersistenceKey;
+            var persistenceModule = entity.GetModule<PersistenceModule>();
+            if (!persistenceModule.HasKey)
+            {
+                SLog.Error($"Entity '{entity.Id}' of '{entity.Definition.name}' has no persistence key; its state is not saved.");
+                return;
+            }
 
-            var entitySave = _entityFactory.Save(entity);
-            _currentSave.EntitySaves[persistenceKey] = entitySave;
+            _currentSave.EntitySaves[persistenceModule.PersistenceKey] = _entityFactory.Save(entity);
         }
 
         public void LoadEntity(Entity entity)

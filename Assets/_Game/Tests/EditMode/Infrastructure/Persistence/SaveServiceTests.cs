@@ -1,10 +1,13 @@
-﻿using Assets._Game.Scripts.Entities.Modules;
+﻿using Assets._Game.Scripts.Entities;
+using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.UI.Windows;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 {
@@ -205,6 +208,40 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             Assert.AreEqual(1, roots.Count);
             Assert.AreEqual("player", roots[0].Key);
             Assert.AreEqual("hero", roots[0].Value.DefinitionId);
+        }
+
+        [Test]
+        public void SaveEntity_PersistentEntityWithoutKey_LogsErrorAndSavesNothing()
+        {
+            var service = CreateService();
+            service.LoadGameSave(DefaultSlot);
+            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
+            definition.name = "Chest";
+            var entity = new Entity(definition);
+            entity.AddModule(new PersistenceModule(null));
+
+            LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
+            service.SaveEntity(entity);
+            service.FlushGameSave(DefaultSlot);
+
+            Assert.AreEqual(0, _repository.Load(DefaultSlot).EntitySaves.Count);
+            UnityEngine.Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void GetEntitySave_PersistentEntityWithoutKey_LogsErrorAndReturnsNull()
+        {
+            var service = CreateService();
+            service.LoadGameSave(DefaultSlot);
+            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
+            definition.name = "Chest";
+            var entity = new Entity(definition);
+            entity.AddModule(new PersistenceModule(null));
+
+            LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
+
+            Assert.IsNull(service.GetEntitySave(entity));
+            UnityEngine.Object.DestroyImmediate(definition);
         }
 
         private void StoreSave(string slot, bool withWindow, int version = 1, long savedAtUtc = 1)

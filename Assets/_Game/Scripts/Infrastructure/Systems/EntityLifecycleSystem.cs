@@ -274,9 +274,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public void PreInitialize(Entity entity)
         {
-            if (entity.HasModule<PersistenceModule>())
+            if (entity.TryGetModule<PersistenceModule>(out var persistenceModule))
             {
-                entity.AddModule(new PersistenceModule(_persistenceKey));
+                persistenceModule.SetKeyIfMissing(_persistenceKey);
             }
         }
     }

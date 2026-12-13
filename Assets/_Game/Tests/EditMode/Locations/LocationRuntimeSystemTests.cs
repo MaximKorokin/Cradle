@@ -200,7 +200,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         private Entity Prepare(SpawnEntityRequest request)
         {
             var entity = new Entity(request.EntityDefinition);
-            entity.AddModule(new PersistenceModule("Chest_0"));
+            entity.AddModule(new PersistenceModule(null));
             var locationModule = new LocationModule();
             locationModule.SetCurrentLocation(request.Placement.Location.Id);
             entity.AddModule(locationModule);

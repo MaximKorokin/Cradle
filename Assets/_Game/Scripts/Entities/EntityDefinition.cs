@@ -46,6 +46,10 @@ namespace Assets._Game.Scripts.Entities
     [Serializable]
     public class PersistenceModuleDefinition : EntityModuleDefinition
     {
+        /// <summary>
+        /// Key of the only instance of the entity, such as the player. Left empty for entities
+        /// with several instances: their spawner gives each instance its own key.
+        /// </summary>
         public string PersistenceKey;
     }
 

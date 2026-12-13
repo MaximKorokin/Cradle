@@ -2,11 +2,20 @@
 {
     public sealed class PersistenceModule : EntityModuleBase
     {
-        public string PersistenceKey { get; }
+        public string PersistenceKey { get; private set; }
+        public bool HasKey => !string.IsNullOrEmpty(PersistenceKey);
 
         public PersistenceModule(string persistenceKey)
         {
             PersistenceKey = persistenceKey;
+        }
+
+        public void SetKeyIfMissing(string persistenceKey)
+        {
+            if (!HasKey)
+            {
+                PersistenceKey = persistenceKey;
+            }
         }
     }
 

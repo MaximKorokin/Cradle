@@ -87,7 +87,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
             AssertPlayerSpawn(_requests[0]);
-            var entity = Prepare(_requests[0]);
+            var entity = Prepare(_requests[0], "Hero_0");
             Assert.AreEqual("Hero_0", entity.GetModule<PersistenceModule>().PersistenceKey);
             CollectionAssert.AreEqual(new[] { "spawn", "loaded" }, _events);
         }
@@ -225,10 +225,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             };
         }
 
-        private static Entity Prepare(SpawnEntityRequest request)
+        private static Entity Prepare(SpawnEntityRequest request, string definitionPersistenceKey = null)
         {
             var entity = new Entity(request.EntityDefinition);
-            entity.AddModule(new PersistenceModule("Hero_0"));
+            entity.AddModule(new PersistenceModule(definitionPersistenceKey));
             foreach (var preInitializer in request.PreInitializers)
             {
                 preInitializer.PreInitialize(entity);
