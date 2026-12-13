@@ -29,11 +29,9 @@ namespace Assets._Game.Scripts.Locations
         private readonly ILocationSceneLoader _sceneLoader;
         private readonly LocationConfig _locationConfig;
 
-        private readonly Dictionary<string, LoadedLocation> _loadedLocations = new();
-        private readonly List<LoadedLocation> _loadedLocationList = new();
+        private readonly Dictionary<string, LocationRecord> _loadedLocations = new();
         private readonly Dictionary<string, Task<LoadedLocation>> _loadingLocations = new();
         private readonly Dictionary<string, Task> _unloadingLocations = new();
-        private readonly Dictionary<string, float> _idleTimes = new();
         private readonly HashSet<int> _usedSlots = new();
         private readonly HashSet<string> _movingEntityIds = new();
         private readonly HashSet<string> _occupiedLocationIds = new();
@@ -69,15 +67,12 @@ namespace Assets._Game.Scripts.Locations
             Array.Clear(_entityBuffer, 0, entityCount);
 
             _expiredLocations.Clear();
-            for (int i = 0; i < _loadedLocationList.Count; i++)
+            foreach (var record in _loadedLocations.Values)
             {
-                var location = _loadedLocationList[i];
-                var locationId = location.Definition.Id;
-                var idleTime = _occupiedLocationIds.Contains(locationId) ? 0f : _idleTimes[locationId] + delta;
-                _idleTimes[locationId] = idleTime;
-                if (idleTime >= _locationConfig.UnloadDelay)
+                record.IdleTime = _occupiedLocationIds.Contains(record.Location.Definition.Id) ? 0f : record.IdleTime + delta;
+                if (record.IdleTime >= _locationConfig.UnloadDelay)
                 {
-                    _expiredLocations.Add(location);
+                    _expiredLocations.Add(record.Location);
                 }
             }
 
@@ -95,14 +90,21 @@ namespace Assets._Game.Scripts.Locations
                 return false;
             }
 
-            return _loadedLocations.TryGetValue(locationId, out location);
+            if (_loadedLocations.TryGetValue(locationId, out var record))
+            {
+                location = record.Location;
+                return true;
+            }
+
+            location = null;
+            return false;
         }
 
         public Task<LoadedLocation> EnsureLoadedAsync(LocationDefinition definition)
         {
-            if (_loadedLocations.TryGetValue(definition.Id, out var location))
+            if (_loadedLocations.TryGetValue(definition.Id, out var record))
             {
-                return Task.FromResult(location);
+                return Task.FromResult(record.Location);
             }
 
             if (_loadingLocations.TryGetValue(definition.Id, out var loading))
@@ -184,9 +186,7 @@ namespace Assets._Game.Scripts.Locations
                     var origin = new Vector2(slot * _locationConfig.LocationSpacing, 0f);
                     var location = await _sceneLoader.LoadAsync(definition, slot, origin);
 
-                    _loadedLocations[definition.Id] = location;
-                    _loadedLocationList.Add(location);
-                    _idleTimes[definition.Id] = 0f;
+                    _loadedLocations[definition.Id] = new LocationRecord(location);
                     _globalEventBus.Publish(new LocationLoadedEvent(location));
                     return location;
                 }
@@ -239,8 +239,6 @@ namespace Assets._Game.Scripts.Locations
             _entitiesToDespawn.Clear();
 
             _loadedLocations.Remove(locationId);
-            _loadedLocationList.Remove(location);
-            _idleTimes.Remove(locationId);
 
             var unload = UnloadAsync(location);
             // An unload that finished inside the call has already removed its entry
@@ -278,6 +276,17 @@ namespace Assets._Game.Scripts.Locations
             }
             _usedSlots.Add(slot);
             return slot;
+        }
+
+        private sealed class LocationRecord
+        {
+            public LoadedLocation Location { get; }
+            public float IdleTime { get; set; }
+
+            public LocationRecord(LoadedLocation location)
+            {
+                Location = location;
+            }
         }
     }
 
