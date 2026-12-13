@@ -1,14 +1,12 @@
 ﻿using Assets._Game.Scripts.Shared.Attributes;
-using Assets._Game.Scripts.Shared.Utils;
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Locations.Markers
 {
     public sealed class EntitySpawnSpotMarker : MonoBehaviour
     {
+        public const string IdPropertyName = nameof(_id);
+
         [SerializeField]
         [ReadOnly]
         private string _id;
@@ -16,23 +14,9 @@ namespace Assets._Game.Scripts.Locations.Markers
         [field: SerializeField]
         public EntitySpawnSpotDefinition Definition { get; private set; }
 
+        /// <summary>
+        /// Identifies the marker within its scene; derived from its local file id.
+        /// </summary>
         public string Id => _id;
-
-        private void OnValidate()
-        {
-            if (string.IsNullOrWhiteSpace(_id))
-            {
-                RegenerateId();
-            }
-        }
-
-        [ContextMenu("Regenerate Id")]
-        private void RegenerateId()
-        {
-            _id = IdUtils.GenerateId();
-#if UNITY_EDITOR
-            EditorUtility.SetDirty(this);
-#endif
-        }
     }
 }

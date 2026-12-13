@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "Game",
+        "Game.Editor",
         "VContainer",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
