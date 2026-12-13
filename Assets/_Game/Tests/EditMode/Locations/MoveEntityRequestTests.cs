@@ -221,6 +221,32 @@ namespace Assets._Game.Tests.EditMode.Locations
         }
 
         [Test]
+        public void Move_LocationChangeListenerThrowsAfterLoad_LogsExceptionAndReportsArrival()
+        {
+            var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
+            _context.Bus.Subscribe<EntityLocationChangedEvent>(e => throw new InvalidOperationException("listener failed"));
+
+            LogAssert.Expect(LogType.Exception, new Regex("listener failed"));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+
+            CollectionAssert.AreEqual(new[] { true }, _results);
+            Assert.AreEqual(_meadows.Id, entity.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Move_LocationChangeListenerThrowsInLoadedDestination_LogsExceptionAndReportsArrival()
+        {
+            var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);
+            _context.Load(_meadows);
+            _context.Bus.Subscribe<EntityLocationChangedEvent>(e => throw new InvalidOperationException("listener failed"));
+
+            LogAssert.Expect(LogType.Exception, new Regex("listener failed"));
+            _context.Bus.Publish(new MoveEntityRequest(entity, new LocationPlacement(_meadows), _results.Add));
+
+            CollectionAssert.AreEqual(new[] { true }, _results);
+        }
+
+        [Test]
         public void Move_CallbackThrows_LogsExceptionAndKeepsEntityMoved()
         {
             var entity = _context.CreateEntityIn(_context.Load(_camp), OriginType.Root);

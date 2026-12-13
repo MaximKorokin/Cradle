@@ -156,20 +156,34 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             Arrive(entity, location, placement, isInWorld, canArrive, onCompleted);
         }
 
+        /// <summary>
+        /// An exception is logged and the move still gets its answer: false when the exception
+        /// comes before the entity is placed, true once placing has started.
+        /// </summary>
         private void Arrive(Entity entity, LocationInstance location, LocationPlacement placement, bool isInWorld, Func<bool> canArrive, Action<bool> onCompleted)
         {
-            if (canArrive != null && !canArrive())
+            var isPlacing = false;
+            try
             {
-                Complete(onCompleted, false);
-                return;
+                if (canArrive != null && !canArrive())
+                {
+                    Complete(onCompleted, false);
+                    return;
+                }
+
+                isPlacing = true;
+                _locationService.PlaceEntity(entity, location, placement);
+                if (isInWorld && entity.TryGetModule<SpatialModule>(out var spatialModule))
+                {
+                    entity.Publish(new EntityRepositionRequest(spatialModule.Position));
+                }
+            }
+            catch (Exception exception)
+            {
+                SLog.Exception(exception);
             }
 
-            _locationService.PlaceEntity(entity, location, placement);
-            if (isInWorld && entity.TryGetModule<SpatialModule>(out var spatialModule))
-            {
-                entity.Publish(new EntityRepositionRequest(spatialModule.Position));
-            }
-            Complete(onCompleted, true);
+            Complete(onCompleted, isPlacing);
         }
 
         private static void Complete(Action<bool> onCompleted, bool moved)

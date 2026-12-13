@@ -41,6 +41,20 @@ namespace Assets._Game.Tests.EditMode.Shared
             Assert.AreEqual(42, answer.Result);
         }
 
+        [Test]
+        public void PublishAndWaitAsync_AnsweredTwice_KeepsFirstAnswer()
+        {
+            _bus.Subscribe<DoubleRequest>(request =>
+            {
+                request.OnAnswered(request.Value * 2);
+                request.OnAnswered(0);
+            });
+
+            var answer = _bus.PublishAndWaitAsync<DoubleRequest, int>(onAnswered => new DoubleRequest(21, onAnswered));
+
+            Assert.AreEqual(42, answer.Result);
+        }
+
         private readonly struct DoubleRequest : IGlobalEvent
         {
             public readonly int Value;
