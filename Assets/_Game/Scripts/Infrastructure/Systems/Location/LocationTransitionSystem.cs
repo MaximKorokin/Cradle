@@ -77,10 +77,19 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                 return;
             }
 
-            Move(new MoveEntityRequest(
+            GlobalEventBus.Publish(new MoveEntityRequest(
                 entity,
                 LocationPlacement.FromTransition(transitionData),
-                () => MeetsRequirementsOnArrival(entity, transitionData, itemTotals),
+                () =>
+                {
+                    if (MeetsRequirements(entity, transitionData.RequirementsData.Level, itemTotals))
+                    {
+                        return true;
+                    }
+
+                    SLog.Warn($"Entity '{entity.Id}' does not meet the requirements to transition to location '{transitionData.LocationDefinition.Id}' when it arrives. Doing nothing.");
+                    return false;
+                },
                 moved =>
                 {
                     if (moved)
@@ -88,17 +97,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                         ConsumeItems(entity, itemTotals);
                     }
                 }));
-        }
-
-        private static bool MeetsRequirementsOnArrival(Entity entity, LocationTransitionData transitionData, List<(ItemDefinition Definition, int Amount)> itemTotals)
-        {
-            if (MeetsRequirements(entity, transitionData.RequirementsData.Level, itemTotals))
-            {
-                return true;
-            }
-
-            SLog.Warn($"Entity '{entity.Id}' does not meet the requirements to transition to location '{transitionData.LocationDefinition.Id}' when it arrives. Doing nothing.");
-            return false;
         }
 
         private void ConsumeItems(Entity entity, List<(ItemDefinition Definition, int Amount)> itemTotals)
@@ -114,35 +112,30 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             }
         }
 
-        private void OnMoveEntityRequested(MoveEntityRequest request)
-        {
-            Move(request);
-        }
-
         /// <summary>
         /// Places the entity at once when the destination is loaded, otherwise after the destination loads.
         /// An entity that is not created yet is being spawned, so it may be bound to its location.
         /// </summary>
-        private void Move(MoveEntityRequest request)
+        private void OnMoveEntityRequested(MoveEntityRequest request)
         {
             var entity = request.Entity;
             var locationDefinition = request.Placement.Location;
             if (entity.IsCreated && entity.IsBoundToLocation())
             {
                 SLog.Error($"Entity '{entity.Id}' is bound to its location and cannot move to location '{locationDefinition.name}'.");
-                Complete(request, false);
+                CompleteEntityMove(request, false);
                 return;
             }
             if (_movingEntities.Contains(entity))
             {
                 SLog.Warn($"Entity '{entity.Id}' is already moving to a location; ignoring the move to location '{locationDefinition.name}'.");
-                Complete(request, false);
+                CompleteEntityMove(request, false);
                 return;
             }
 
             if (_locationService.TryGetLoaded(locationDefinition.Id, out var location))
             {
-                Arrive(request, location);
+                PrepareEntityMove(request, location);
                 return;
             }
             _ = MoveAfterLoadAsync(request);
@@ -169,34 +162,29 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 
             if (location == null || (entity.IsCreated && !_entityRepository.Contains(entity.Id)))
             {
-                Complete(request, false);
+                CompleteEntityMove(request, false);
                 return;
             }
             if (!_locationService.IsLoaded(location))
             {
                 SLog.Error($"Entity '{entity.Id}' cannot move to location '{locationDefinition.name}' because the location unloaded right after it loaded.");
-                Complete(request, false);
+                CompleteEntityMove(request, false);
                 return;
             }
 
-            Arrive(request, location);
+            PrepareEntityMove(request, location);
         }
 
-        /// <summary>
-        /// Only an entity that was created before it arrives has a view to reposition.
-        /// An exception is logged and the move still gets its answer: true only when placing has started
-        /// and the entity is in the destination.
-        /// </summary>
-        private void Arrive(MoveEntityRequest request, LocationInstance location)
+        private void PrepareEntityMove(MoveEntityRequest request, LocationInstance location)
         {
             var entity = request.Entity;
             var wasCreated = entity.IsCreated;
             var isPlacing = false;
             try
             {
-                if (request.PrepareArrival != null && !request.PrepareArrival())
+                if (request.PrepareMove != null && !request.PrepareMove())
                 {
-                    Complete(request, false);
+                    CompleteEntityMove(request, false);
                     return;
                 }
 
@@ -215,19 +203,19 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
             var isInDestination = isPlacing
                 && entity.TryGetModule<LocationModule>(out var locationModule)
                 && locationModule.CurrentLocationId == location.Definition.Id;
-            Complete(request, isInDestination);
+            CompleteEntityMove(request, isInDestination);
         }
 
-        private static void Complete(MoveEntityRequest request, bool moved)
+        private static void CompleteEntityMove(MoveEntityRequest request, bool moved)
         {
-            if (request.OnCompleted == null)
+            if (request.OnMoveCompleted == null)
             {
                 return;
             }
 
             try
             {
-                request.OnCompleted(moved);
+                request.OnMoveCompleted(moved);
             }
             catch (Exception exception)
             {
@@ -332,20 +320,20 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
         public readonly Entity Entity;
         public readonly LocationPlacement Placement;
         /// <summary>Called right before the entity is placed, when its destination is loaded. Returning false cancels the move.</summary>
-        public readonly Func<bool> PrepareArrival;
+        public readonly Func<bool> PrepareMove;
         /// <summary>
         /// Called once, with true when the entity arrives and with false when it stays where it was.
         /// A refused move or a move to a loaded destination answers inside the publish call,
         /// any other move answers after the destination loads.
         /// </summary>
-        public readonly Action<bool> OnCompleted;
+        public readonly Action<bool> OnMoveCompleted;
 
-        public MoveEntityRequest(Entity entity, LocationPlacement placement, Func<bool> prepareArrival = null, Action<bool> onCompleted = null)
+        public MoveEntityRequest(Entity entity, LocationPlacement placement, Func<bool> prepareMove = null, Action<bool> onMoveCompleted = null)
         {
             Entity = entity;
             Placement = placement;
-            PrepareArrival = prepareArrival;
-            OnCompleted = onCompleted;
+            PrepareMove = prepareMove;
+            OnMoveCompleted = onMoveCompleted;
         }
     }
 }

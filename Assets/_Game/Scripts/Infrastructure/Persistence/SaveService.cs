@@ -62,7 +62,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             return null;
         }
 
-        /// <summary>Records of entities that exist independently of any location, such as the player.</summary>
         public IReadOnlyList<KeyValuePair<string, EntitySave>> GetRootEntitySaves()
         {
             var rootSaves = new List<KeyValuePair<string, EntitySave>>();

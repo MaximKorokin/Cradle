@@ -107,7 +107,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                     AddToWorld(entity, request);
                     return true;
                 },
-                placed => OnSpawnPlaced(entity, request, placed)));
+                placed => OnSpawnCompleted(entity, request, placed)));
         }
 
         private void AddToWorld(Entity entity, SpawnEntityRequest request)
@@ -127,16 +127,15 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             entity.MarkCreated();
         }
 
-        /// <summary>The requester gets its answer even when a part of the spawn throws.</summary>
-        private void OnSpawnPlaced(Entity entity, SpawnEntityRequest request, bool placed)
+        private void OnSpawnCompleted(Entity entity, SpawnEntityRequest request, bool placed)
         {
             if (!placed)
             {
+                // Removing entity because it failed to spawn
                 SLog.Warn($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
-                // A spawn can fail after the entity joined the world, so it is taken back out of the repository
                 EntityRepository.Remove(entity.Id);
                 entity.Dispose();
-                request.OnSpawned?.Invoke(null);
+                request.OnCompleted?.Invoke(null);
                 return;
             }
 
@@ -152,7 +151,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             {
                 SLog.Exception(exception);
             }
-            request.OnSpawned?.Invoke(entity);
+            request.OnCompleted?.Invoke(entity);
         }
 
         private void OnEntityDespawnRequested(DespawnEntityRequest request)
@@ -175,23 +174,21 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public readonly IEntityPostInitializer[] PostInitializers;
         /// <summary>
         /// Called once with the spawned entity, or with null when the entity could not be placed in its location.
-        /// Like <see cref="MoveEntityRequest.OnCompleted"/>, it may be called inside the publish call.
-        /// An exception from the entity factory, a pre-initializer or module initialization reaches the publisher instead.
         /// </summary>
-        public readonly Action<Entity> OnSpawned;
+        public readonly Action<Entity> OnCompleted;
 
         public SpawnEntityRequest(
             EntityDefinition entityDefinition,
             LocationPlacement placement,
             IEntityPreInitializer[] preInitializers = null,
             IEntityPostInitializer[] postInitializers = null,
-            Action<Entity> onSpawned = null)
+            Action<Entity> onCompleted = null)
         {
             EntityDefinition = entityDefinition;
             Placement = placement;
             PreInitializers = preInitializers;
             PostInitializers = postInitializers;
-            OnSpawned = onSpawned;
+            OnCompleted = onCompleted;
         }
     }
 

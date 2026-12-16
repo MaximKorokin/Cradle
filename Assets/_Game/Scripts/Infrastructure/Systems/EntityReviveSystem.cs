@@ -52,9 +52,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 if (moved)
                 {
                     Revive(entity);
-                    return;
                 }
-                if (_entityRepository.Contains(entity.Id))
+                else if (_entityRepository.Contains(entity.Id))
                 {
                     SLog.Warn($"Entity '{entity.Id}' could not move to revive location '{destination.Location.name}'; reviving it in place.");
                     Revive(entity);
