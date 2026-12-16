@@ -235,12 +235,12 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             if (_failingSpawnLocations.Contains(request.Placement.Location))
             {
-                request.OnSpawned(null);
+                request.OnCompleted(null);
                 return;
             }
 
             _events.Add("spawn");
-            request.OnSpawned(Prepare(request));
+            request.OnCompleted(Prepare(request));
         }
 
         private void StoreSave(params (string Key, EntitySave Save)[] records)
