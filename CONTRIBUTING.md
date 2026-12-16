@@ -202,12 +202,25 @@ These rules decide where state and logic live. Check a design against them befor
 - Per-frame work implements `ITickSystem`, `ILateTickSystem`, `IFixedTickSystem` or `IStartSystem`; `SystemRunner` dispatches them. `Update` in MonoBehaviours is only for view-side work (visuals, UI layout, movement components), not for game logic.
 - Register every system in `GameLifetimeScope.RegisterSystems` (UI systems are picked up from the UI systems root; location systems go in `LocationLifetimeScope`).
 
+### System isolation
+
+The game is built from systems that know as little about each other as possible. A feature is one system, or a small group of systems, with its own state, services, events and requests; other features see only that public contract.
+
+- **Systems interact through requests and events.** A system asks another one to act by publishing a `...Request`, and learns what happened from a `...Event` (or from a callback carried in the request when the caller needs the result of its own request, as in `MoveEntityRequest`). A system never calls another system and never holds a reference to it.
+- **A service belongs to its system.** A service that holds or changes a feature's state (`WorldLocationService`, `CraftingService`, `SaveService`) is used only by the systems of that feature. Other features send a request instead. A service injected outside its feature is an exception that needs a reason, e.g. a read-only lookup with no request equivalent; inject it through its narrowest read-only interface (`ILocationRegistry`, not `WorldLocationService`).
+- **Shared infrastructure is not a feature service.** Catalogs, `EntityRepository`, configs, `IGlobalEventBus`, `PoolService` and `SLog` serve every feature and can be injected anywhere.
+- **One system writes each piece of state.** Only the owning system (or its service) changes a feature's state; other systems read it through events or a read-only interface. If two systems need to change the same state, one of them owns it and the other sends it a request.
+- **Requests and events belong to the receiving or publishing feature.** A request is declared next to the system that handles it; an event next to the system or module that publishes it. Another feature depends on these types only, not on the feature's internal classes.
+- **A new feature does not edit other features.** Adding a feature means adding its systems, events, requests and registrations. If it needs a change inside another feature's system (a new `switch` case, a call into the new code), add an event or request to that feature instead, so the next feature can use it too.
+- **Modules do not know other modules' features.** A module holds its own state and publishes its own events; logic that combines several modules lives in a system.
+- **Test a system through its contract.** A system's tests publish its requests and events and assert the events and state it produces, without creating other gameplay systems. A test that needs another system to pass shows a dependency that should be a request or event.
+
 ### Events
 
 - Global events implement `IGlobalEvent` and go through `IGlobalEventBus`; entity events implement `IEntityEvent` and go through the entity.
 - Events are `public readonly struct`s declared next to the system or module that owns them.
 - Naming: something that happened is `...Event` in past tense (`DamageAppliedEvent`, `EntitySpawnedEvent`); a command asking a system to act is `...Request` (`SpawnEntityRequest`, `WindowOpenRequest`).
-- Systems talk to each other through events, not direct references.
+- Systems talk to each other through events and requests, not direct references (see [System isolation](#system-isolation)).
 
 ### UI
 
