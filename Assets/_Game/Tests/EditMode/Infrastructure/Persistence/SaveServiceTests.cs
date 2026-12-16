@@ -229,7 +229,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        public void GetEntitySave_PersistentEntityWithoutKey_LogsErrorAndReturnsNull()
+        public void LoadEntity_PersistentEntityWithoutKey_LogsErrorAndAppliesNothing()
         {
             var service = CreateService();
             service.LoadGameSave(DefaultSlot);
@@ -239,8 +239,40 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             entity.AddModule(new PersistenceModule());
 
             LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
+            service.LoadEntity(entity);
 
-            Assert.IsNull(service.GetEntitySave(entity));
+            UnityEngine.Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void SaveEntity_EntityWithoutPersistenceModule_LogsWarningAndSavesNothing()
+        {
+            var service = CreateService();
+            service.LoadGameSave(DefaultSlot);
+            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
+            definition.name = "Rock";
+            var entity = new Entity(definition);
+
+            LogAssert.Expect(LogType.Warning, new Regex("'Rock' has no persistence module"));
+            service.SaveEntity(entity);
+            service.FlushGameSave(DefaultSlot);
+
+            Assert.AreEqual(0, _repository.Load(DefaultSlot).EntitySaves.Count);
+            UnityEngine.Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void LoadEntity_EntityWithoutPersistenceModule_LogsWarningAndAppliesNothing()
+        {
+            var service = CreateService();
+            service.LoadGameSave(DefaultSlot);
+            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
+            definition.name = "Rock";
+            var entity = new Entity(definition);
+
+            LogAssert.Expect(LogType.Warning, new Regex("'Rock' has no persistence module"));
+            service.LoadEntity(entity);
+
             UnityEngine.Object.DestroyImmediate(definition);
         }
 
