@@ -6,17 +6,16 @@ namespace Assets._Game.Scripts.Entities.Modules
     {
         public string OriginId { get; private set; }
         public OriginType OriginType { get; private set; }
+        /// <summary>Slot of the spawn spot that spawned the entity, -1 for other origins.</summary>
+        public int SpawnSlot { get; private set; }
+        /// <summary>A bound entity lives and dies with the location it was spawned in.</summary>
+        public bool IsBoundToLocation => OriginType != OriginType.Root;
 
-        public OriginModule(string originId, OriginType originType)
+        public OriginModule(string originId, OriginType originType, int spawnSlot = -1)
         {
             OriginId = originId;
             OriginType = originType;
-        }
-
-        public void SetOrigin(string originId, OriginType originType)
-        {
-            OriginId = originId;
-            OriginType = originType;
+            SpawnSlot = spawnSlot;
         }
     }
 
@@ -28,7 +27,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         SpawnSpot = 300, // Chests, Shops, NPCs
     }
 
-    public class OriginModuleFactory : IEntityModuleFactory, IEntityModulePersistence
+    public sealed class OriginModuleFactory : IEntityModuleFactory, IEntityModulePersistence
     {
         public EntityModuleBase Create(EntityDefinition entityDefinition)
         {
@@ -37,14 +36,15 @@ namespace Assets._Game.Scripts.Entities.Modules
 
         public void Apply(Entity entity, EntitySave entitySave)
         {
-            if (!entity.TryGetModule<OriginModule>(out var originModule) || entitySave.OriginSave == null) return;
-
-            originModule.SetOrigin(entitySave.OriginSave.OriginId, entitySave.OriginSave.OriginType);
+            // The saved origin is not applied back to the entity
         }
 
         public void Save(Entity entity, EntitySave entitySave)
         {
-            if (!entity.TryGetModule<OriginModule>(out var originModule)) return;
+            if (!entity.TryGetModule<OriginModule>(out var originModule))
+            {
+                return;
+            }
 
             entitySave.OriginSave ??= new OriginSave();
 

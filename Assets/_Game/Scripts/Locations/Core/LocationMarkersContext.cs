@@ -1,4 +1,6 @@
 ﻿using Assets._Game.Scripts.Locations.Markers;
+using Assets._Game.Scripts.Shared;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -9,6 +11,8 @@ namespace Assets._Game.Scripts.Locations.Core
         [SerializeField]
         private bool _autoLoadChildrenMarkers = true;
 
+        private EntitySpawnSpotRuntime[] _entitySpawnSpotRuntimes;
+
         [field: SerializeField]
         public LocationEntranceMarker[] LocationEntranceMarkers { get; private set; }
         [field: SerializeField]
@@ -16,19 +20,28 @@ namespace Assets._Game.Scripts.Locations.Core
         [field: SerializeField]
         public EntitySpawnSpotMarker[] EntitySpawnSpotMarkers { get; private set; }
 
-        private EntitySpawnSpotRuntime[] _entitySpawnSpotRuntimes;
-
-        public EntitySpawnSpotRuntime[] GetEntitySpawnSpotRuntimes()
+        public EntitySpawnSpotRuntime[] GetEntitySpawnSpotRuntimes(Vector2 origin)
         {
             LoadMarkers();
-            if (_entitySpawnSpotRuntimes != null) return _entitySpawnSpotRuntimes;
+            if (_entitySpawnSpotRuntimes != null)
+            {
+                return _entitySpawnSpotRuntimes;
+            }
 
             _entitySpawnSpotRuntimes = new EntitySpawnSpotRuntime[EntitySpawnSpotMarkers.Length];
             for (int i = 0; i < EntitySpawnSpotMarkers.Length; i++)
             {
-                _entitySpawnSpotRuntimes[i] = EntitySpawnSpotMarkers[i].Definition.CreateRuntime(EntitySpawnSpotMarkers[i].transform.position);
+                var marker = EntitySpawnSpotMarkers[i];
+                var localCenter = (Vector2)marker.transform.position - origin;
+                _entitySpawnSpotRuntimes[i] = marker.Definition.CreateRuntime(marker.Id, localCenter);
             }
             return _entitySpawnSpotRuntimes;
+        }
+
+        public LocationEntranceMarker[] GetEntranceMarkers()
+        {
+            LoadMarkers();
+            return LocationEntranceMarkers;
         }
 
         private void LoadMarkers()
@@ -38,6 +51,18 @@ namespace Assets._Game.Scripts.Locations.Core
                 LocationEntranceMarkers = LocationEntranceMarkers.Union(GetComponentsInChildren<LocationEntranceMarker>(false)).ToArray();
                 LocationTransitionMarkers = LocationTransitionMarkers.Union(GetComponentsInChildren<LocationTransitionMarker>(false)).ToArray();
                 EntitySpawnSpotMarkers = EntitySpawnSpotMarkers.Union(GetComponentsInChildren<EntitySpawnSpotMarker>(false)).ToArray();
+            }
+        }
+
+        private void OnValidate()
+        {
+            var ids = new HashSet<string>();
+            foreach (var marker in GetComponentsInChildren<EntitySpawnSpotMarker>(true))
+            {
+                if (!string.IsNullOrWhiteSpace(marker.Id) && !ids.Add(marker.Id))
+                {
+                    SLog.Error($"Spawn spot marker '{marker.name}' in '{name}' shares id '{marker.Id}' with another marker.");
+                }
             }
         }
     }

@@ -1,10 +1,10 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Configs;
-using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Items.Commands;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.UI.Systems;
 using Assets._Game.Tests.EditMode.Items;
@@ -20,12 +20,10 @@ namespace Assets._Game.Tests.EditMode.Locations
     public sealed class LocationTransitionSystemTests
     {
         private ItemTestContext _items;
+        private LocationTestContext _context;
         private ExperienceTable _experienceTable;
         private LocationDefinition _location;
         private ItemDefinition _key;
-        private GlobalEventBus _bus;
-        private EntityRepository _entities;
-        private LocationTransitionSystem _system;
         private List<PlayerPromptRequest> _prompts;
         private List<ItemCommandRequest> _itemCommands;
 
@@ -36,27 +34,21 @@ namespace Assets._Game.Tests.EditMode.Locations
             _key = _items.CreateItem("Key", 10);
             _experienceTable = ScriptableObject.CreateInstance<ExperienceTable>();
             ItemTestContext.SetAutoProperty(_experienceTable, nameof(ExperienceTable.ExperienceToLevelUp), new long[] { 0, 100, 200, 300 });
-            _location = ScriptableObject.CreateInstance<LocationDefinition>();
-            ItemTestContext.SetAutoProperty(_location, nameof(LocationDefinition.DisplayName), "Dark Forest");
+            _context = new LocationTestContext();
+            _location = _context.CreateLocation("Dark Forest");
 
-            _bus = new GlobalEventBus();
-            _entities = new EntityRepository();
-            // The manager has no catalogs, so any real load fails the way a missing location would.
-            _system = new LocationTransitionSystem(_bus, new LocationManager(null, null, _bus), _entities);
             _prompts = new List<PlayerPromptRequest>();
             _itemCommands = new List<ItemCommandRequest>();
-            _bus.Subscribe<PlayerPromptRequest>(_prompts.Add);
-            _bus.Subscribe<ItemCommandRequest>(_itemCommands.Add);
+            _context.Bus.Subscribe<PlayerPromptRequest>(_prompts.Add);
+            _context.Bus.Subscribe<ItemCommandRequest>(_itemCommands.Add);
         }
 
         [TearDown]
         public void TearDown()
         {
-            LogAssert.ignoreFailingMessages = false;
-            _system.Dispose();
+            _context.Dispose();
             _items.Dispose();
             Object.DestroyImmediate(_experienceTable);
-            Object.DestroyImmediate(_location);
         }
 
         [Test]
@@ -64,7 +56,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var player = CreatePlayer(1, 0);
 
-            _bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0)));
+            _context.Bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0)));
 
             Assert.AreEqual(1, _prompts.Count);
             Assert.IsTrue(_prompts[0].ShowButton);
@@ -78,7 +70,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var player = CreatePlayer(playerLevel, 0);
 
-            _bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(requiredLevel)));
+            _context.Bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(requiredLevel)));
 
             Assert.AreEqual(expectedButton, _prompts[0].ShowButton);
             StringAssert.Contains($"Lv. {requiredLevel}+", _prompts[0].PromptText);
@@ -88,9 +80,9 @@ namespace Assets._Game.Tests.EditMode.Locations
         public void ShowPrompt_EntityWithoutLeveling_IgnoresLevelRequirement()
         {
             var entity = new Entity(null);
-            _entities.Add(entity);
+            _context.Entities.Add(entity);
 
-            _bus.Publish(new LocationTransitionPromptShowRequest(entity.Id, Transition(5)));
+            _context.Bus.Publish(new LocationTransitionPromptShowRequest(entity.Id, Transition(5)));
 
             Assert.IsTrue(_prompts[0].ShowButton);
         }
@@ -101,7 +93,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var player = CreatePlayer(1, ownedKeys);
 
-            _bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0, Require(_key, requiredKeys))));
+            _context.Bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0, Require(_key, requiredKeys))));
 
             Assert.AreEqual(expectedButton, _prompts[0].ShowButton);
             StringAssert.Contains($"Consumes: Key ({requiredKeys})", _prompts[0].PromptText);
@@ -111,9 +103,9 @@ namespace Assets._Game.Tests.EditMode.Locations
         public void ShowPrompt_EntityWithoutInventory_IgnoresItemRequirement()
         {
             var entity = new Entity(null);
-            _entities.Add(entity);
+            _context.Entities.Add(entity);
 
-            _bus.Publish(new LocationTransitionPromptShowRequest(entity.Id, Transition(0, Require(_key, 1))));
+            _context.Bus.Publish(new LocationTransitionPromptShowRequest(entity.Id, Transition(0, Require(_key, 1))));
 
             Assert.IsTrue(_prompts[0].ShowButton);
         }
@@ -123,7 +115,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var player = CreatePlayer(1, 0);
 
-            _bus.Publish(new LocationTransitionPromptHideRequest(player.Id, Transition(0)));
+            _context.Bus.Publish(new LocationTransitionPromptHideRequest(player.Id, Transition(0)));
 
             Assert.AreEqual(1, _prompts.Count);
             Assert.IsFalse(_prompts[0].ShowPrompt);
@@ -134,11 +126,9 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var player = CreatePlayer(1, 0);
             var transitions = new List<LocationTransitionRequest>();
-            _bus.Subscribe<LocationTransitionRequest>(transitions.Add);
-            _bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0)));
+            _context.Bus.Subscribe<LocationTransitionRequest>(transitions.Add);
+            _context.Bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0)));
 
-            // The load fails because the manager has no catalogs; only the request matters here.
-            LogAssert.ignoreFailingMessages = true;
             _prompts[0].Callback();
 
             Assert.AreEqual(1, transitions.Count);
@@ -151,37 +141,135 @@ namespace Assets._Game.Tests.EditMode.Locations
             var player = CreatePlayer(1, 1);
 
             LogAssert.Expect(LogType.Warning, new Regex("does not meet the requirements"));
-            _bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 2))));
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 2))));
 
             Assert.AreEqual(0, _itemCommands.Count);
             Assert.IsNull(player.GetModule<LocationModule>().CurrentLocationId);
         }
 
         [Test]
-        [Ignore("Known bug: LocationManager swallows load errors, so LocationTransitionSystem destroys the required items and records the new location even when the location fails to load")]
         public void Transition_LocationFailsToLoad_KeepsItemsAndLocation()
         {
             var player = CreatePlayer(1, 2);
+            _context.Loader.FailingLocations.Add(_location);
 
-            LogAssert.ignoreFailingMessages = true;
-            _bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 2))));
+            LogAssert.Expect(LogType.Error, new Regex("because the location failed to load"));
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 2))));
 
             Assert.AreEqual(0, _itemCommands.Count);
             Assert.IsNull(player.GetModule<LocationModule>().CurrentLocationId);
         }
 
         [Test]
-        [Ignore("Known bug: two requirement entries for the same item are checked separately, so a player with one key may enter and is charged two")]
         public void ShowPrompt_SameItemRequiredTwice_ChecksTotalAmount()
         {
             var player = CreatePlayer(1, 1);
 
-            _bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0, Require(_key, 1), Require(_key, 1))));
+            _context.Bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0, Require(_key, 1), Require(_key, 1))));
 
             Assert.IsFalse(_prompts[0].ShowButton);
         }
 
-        private Entity CreatePlayer(int level, int keys)
+        [Test]
+        public void Transition_RequirementsMet_ConsumesItemsOnlyAfterArrival()
+        {
+            var player = CreatePlayer(1, 2);
+            _context.Loader.HoldLoads = true;
+
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 2))));
+            var commandsWhileLoading = _itemCommands.Count;
+            _context.Loader.CompleteLoad(_location);
+
+            Assert.AreEqual(0, commandsWhileLoading);
+            Assert.AreEqual(1, _itemCommands.Count);
+            AssertDestroysKeys(_itemCommands[0], 2);
+            Assert.AreEqual(_location.Id, player.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Transition_SameItemRequiredTwice_ConsumesTotalInOneCommand()
+        {
+            var player = CreatePlayer(1, 2);
+
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1), Require(_key, 1))));
+
+            Assert.AreEqual(1, _itemCommands.Count);
+            AssertDestroysKeys(_itemCommands[0], 2);
+        }
+
+        [Test]
+        public void ShowPrompt_SameItemRequiredTwice_ShowsTotal()
+        {
+            var player = CreatePlayer(1, 2);
+
+            _context.Bus.Publish(new LocationTransitionPromptShowRequest(player.Id, Transition(0, Require(_key, 1), Require(_key, 1))));
+
+            Assert.IsTrue(_prompts[0].ShowButton);
+            StringAssert.Contains("Consumes: Key (2)", _prompts[0].PromptText);
+        }
+
+        [Test]
+        public void Transition_SecondRequestWhileMoving_ConsumesItemsOnce()
+        {
+            var player = CreatePlayer(1, 2);
+            _context.Loader.HoldLoads = true;
+
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
+            LogAssert.Expect(LogType.Warning, new Regex("is already moving"));
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
+            _context.Loader.CompleteLoad(_location);
+
+            Assert.AreEqual(1, _itemCommands.Count);
+            AssertDestroysKeys(_itemCommands[0], 1);
+        }
+
+        [Test]
+        public void Transition_ItemsGoneWhileLoading_StaysAndConsumesNothing()
+        {
+            var player = CreatePlayer(1, 1);
+            _context.Loader.HoldLoads = true;
+
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
+            player.GetModule<InventoryModule>().Inventory.Remove(new ItemKey(_key.Id), 1);
+            LogAssert.Expect(LogType.Warning, new Regex("does not meet the requirements"));
+            _context.Loader.CompleteLoad(_location);
+
+            Assert.AreEqual(0, _itemCommands.Count);
+            Assert.IsNull(player.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        [Test]
+        public void Transition_SameLocation_PlacesAtEntranceAndConsumesItems()
+        {
+            var player = CreatePlayer(1, 1);
+            var location = _context.Load(_location);
+            _context.Service.PlaceEntity(player, location, new LocationPlacement(_location, null, new Vector2(3f, 4f)));
+            var events = new List<EntityLocationChangedEvent>();
+            _context.Bus.Subscribe<EntityLocationChangedEvent>(events.Add);
+
+            _context.Bus.Publish(new LocationTransitionRequest(player.Id, Transition(0, Require(_key, 1))));
+
+            Assert.AreEqual(Vector2.zero, player.GetModule<SpatialModule>().Position);
+            Assert.AreEqual(1, events.Count);
+            Assert.AreEqual(_location.Id, events[0].FromLocationId);
+            Assert.AreEqual(_location.Id, events[0].ToLocationId);
+            Assert.AreEqual(1, _itemCommands.Count);
+            AssertDestroysKeys(_itemCommands[0], 1);
+        }
+
+        [Test]
+        public void Transition_BoundEntity_LogsErrorAndConsumesNothing()
+        {
+            var entity = CreatePlayer(1, 1, OriginType.SpawnSpot);
+
+            LogAssert.Expect(LogType.Error, new Regex("is bound to its location"));
+            _context.Bus.Publish(new LocationTransitionRequest(entity.Id, Transition(0, Require(_key, 1))));
+
+            Assert.AreEqual(0, _itemCommands.Count);
+            Assert.IsNull(entity.GetModule<LocationModule>().CurrentLocationId);
+        }
+
+        private Entity CreatePlayer(int level, int keys, OriginType originType = OriginType.Root)
         {
             var inventory = _items.CreateInventory(10);
             if (keys > 0)
@@ -189,12 +277,17 @@ namespace Assets._Game.Tests.EditMode.Locations
                 inventory.Add(ItemTestContext.CreateSnapshot(_key, keys));
             }
 
-            var player = new Entity(null);
+            var player = _context.CreateEntity(originType);
             player.AddModule(new LevelingModule(level, _experienceTable));
             player.AddModule(new InventoryModule(inventory));
-            player.AddModule(new LocationModule());
-            _entities.Add(player);
             return player;
+        }
+
+        private void AssertDestroysKeys(ItemCommandRequest request, int amount)
+        {
+            var command = (DestroyItemCommand)request.Command;
+            Assert.AreEqual(_key.Id, command.ItemId);
+            Assert.AreEqual(amount, command.Amount);
         }
 
         private LocationTransitionData Transition(int level, params ItemRequirementData[] items)

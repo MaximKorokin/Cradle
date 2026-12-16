@@ -15,5 +15,11 @@ namespace Assets._Game.Scripts.Shared.Extensions
             }
             throw new InvalidOperationException($"Entity {entity} does not have a {typeof(SpatialModule)}.");
         }
+
+        /// <summary>An entity without <see cref="OriginModule"/> counts as bound to the location it is placed in.</summary>
+        public static bool IsBoundToLocation(this Entity entity)
+        {
+            return !entity.TryGetModule<OriginModule>(out var originModule) || originModule.IsBoundToLocation;
+        }
     }
 }

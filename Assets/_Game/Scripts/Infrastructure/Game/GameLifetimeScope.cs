@@ -23,6 +23,7 @@ using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.ItemSets;
 using Assets._Game.Scripts.Locations;
+using Assets._Game.Scripts.Locations.Core;
 using Assets._Game.Scripts.Quests;
 using UnityEngine;
 using VContainer;
@@ -68,7 +69,8 @@ namespace Assets._Game.Scripts.Infrastructure.Game
             builder.Register<PlayerControlProvider>(Lifetime.Singleton);
             builder.Register<PlayerContext>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
-            builder.Register<LocationManager>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<WorldLocationService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<LocationSceneLoader>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<LocationCatalog>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<LocationEntranceCatalog>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
@@ -160,7 +162,7 @@ namespace Assets._Game.Scripts.Infrastructure.Game
 
         private void RegisterEntityFeature(IContainerBuilder builder)
         {
-            builder.Register<EntityViewService>(Lifetime.Singleton);
+            builder.Register<EntityViewService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
             builder.Register<StatusEffectDefinitionCatalog>(Lifetime.Singleton);
 

@@ -55,4 +55,3 @@ MonoBehaviour:
       type: {class: PersistenceModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
-        PersistenceKey: Storage_0

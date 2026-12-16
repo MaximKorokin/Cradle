@@ -2,13 +2,13 @@
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Shared;
 using Assets._Game.Scripts.UI.Windows;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Persistence
 {
     public interface ISaveService
     {
-        EntitySave GetEntitySave(Entity entity);
         void FlushGameSave(string saveName);
         void LoadGameSave(string saveName);
         void ResetGameSave();
@@ -45,29 +45,42 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             _entityFactory = entityFactory;
         }
 
-        public EntitySave GetEntitySave(Entity entity)
+        public IReadOnlyList<KeyValuePair<string, EntitySave>> GetRootEntitySaves()
         {
-            var persistenceKey = entity.GetModule<PersistenceModule>().PersistenceKey;
-
-            if (_currentSave.EntitySaves.TryGetValue(persistenceKey, out var entitySave))
+            var rootSaves = new List<KeyValuePair<string, EntitySave>>();
+            if (_currentSave?.EntitySaves == null)
             {
-                return entitySave;
+                return rootSaves;
             }
-            return null;
+
+            foreach (var entitySave in _currentSave.EntitySaves)
+            {
+                if (entitySave.Value?.OriginSave != null && entitySave.Value.OriginSave.OriginType == OriginType.Root)
+                {
+                    rootSaves.Add(entitySave);
+                }
+            }
+            return rootSaves;
         }
 
         public void SaveEntity(Entity entity)
         {
-            var persistenceKey = entity.GetModule<PersistenceModule>().PersistenceKey;
+            if (!TryGetPersistenceKey(entity, out var persistenceKey))
+            {
+                return;
+            }
 
-            var entitySave = _entityFactory.Save(entity);
-            _currentSave.EntitySaves[persistenceKey] = entitySave;
+            _currentSave.EntitySaves[persistenceKey] = _entityFactory.Save(entity);
         }
 
         public void LoadEntity(Entity entity)
         {
-            var entitySave = GetEntitySave(entity);
-            if (entitySave != null)
+            if (!TryGetPersistenceKey(entity, out var persistenceKey))
+            {
+                return;
+            }
+
+            if (_currentSave.EntitySaves.TryGetValue(persistenceKey, out var entitySave))
             {
                 _entityFactory.Apply(entity, entitySave);
             }
@@ -75,7 +88,10 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void FlushGameSave(string saveName)
         {
-            if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
+            if (string.IsNullOrWhiteSpace(saveName))
+            {
+                saveName = DefaultSaveKey;
+            }
 
             _currentSave.Version = 1;
             _currentSave.SavedAtUtc = System.DateTime.UtcNow.Ticks;
@@ -85,7 +101,10 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void LoadGameSave(string saveName)
         {
-            if (string.IsNullOrWhiteSpace(saveName)) saveName = DefaultSaveKey;
+            if (string.IsNullOrWhiteSpace(saveName))
+            {
+                saveName = DefaultSaveKey;
+            }
             _currentSaveName = saveName;
 
             _currentSave = _gameSaveRepository.Load(saveName);
@@ -141,6 +160,24 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         public void ResetWindowSaves()
         {
             _currentSave.WindowSaves = new();
+        }
+
+        private static bool TryGetPersistenceKey(Entity entity, out string persistenceKey)
+        {
+            persistenceKey = null;
+            if (!entity.TryGetModule<PersistenceModule>(out var persistenceModule))
+            {
+                SLog.Warn($"Entity '{entity.Id}' of '{entity.Definition.name}' has no persistence module.");
+                return false;
+            }
+            if (!persistenceModule.HasKey)
+            {
+                SLog.Error($"Entity '{entity.Id}' of '{entity.Definition.name}' has no persistence key.");
+                return false;
+            }
+
+            persistenceKey = persistenceModule.PersistenceKey;
+            return true;
         }
     }
 }

@@ -11,6 +11,8 @@ namespace Assets._Game.Scripts.Infrastructure.Game
         void Follow(Entity target);
         void ClearFollow();
         void SetConfiner(Collider2D bounds);
+        /// <summary>Makes the camera jump to its target on the next update instead of moving there smoothly.</summary>
+        void SnapToTarget();
     }
 
     public sealed class CinemachineCameraService : MonoBehaviour, ICameraService
@@ -41,7 +43,14 @@ namespace Assets._Game.Scripts.Infrastructure.Game
         public void SetConfiner(Collider2D bounds)
         {
             if (_camera.TryGetComponent<CinemachineConfiner2D>(out var confiner))
+            {
                 confiner.BoundingShape2D = bounds;
+            }
+        }
+
+        public void SnapToTarget()
+        {
+            _camera.PreviousStateIsValid = false;
         }
     }
 }

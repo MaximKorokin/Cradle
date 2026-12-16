@@ -160,6 +160,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest request)
         {
             ResetControl(entity, true, false, true);
+
+            if (entity.TryGetModule<WanderBehaviourModule>(out var wanderModule))
+            {
+                wanderModule.AnchorPoint = request.Position;
+                wanderModule.CurrentPoint = null;
+            }
         }
 
         private void OnEntityAiToggleRequested(Entity entity, EntityAiToggleRequest request)

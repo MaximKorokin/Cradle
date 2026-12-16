@@ -39,129 +39,171 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var definition = CreateSpot(3f, true, Entry(_wolf, 2, 10f), Entry(_bear, 1, 10f));
 
-            var runtime = definition.CreateRuntime(new Vector2(4f, 5f));
+            var runtime = definition.CreateRuntime("spot-1", new Vector2(4f, 5f));
 
             CollectionAssert.AreEqual(new[] { _wolf, _bear }, runtime.EntityDefinitions);
-            Assert.AreEqual(new Vector3(4f, 5f, 0f), runtime.Center);
+            Assert.AreEqual(new Vector2(4f, 5f), runtime.LocalCenter);
             Assert.AreEqual(3f, runtime.Radius);
         }
 
         [Test]
-        public void CreateRuntime_CalledTwice_GivesDifferentIds()
+        public void CreateRuntime_GivenId_KeepsIt()
         {
             var definition = CreateSpot(1f, true, Entry(_wolf, 1, 0f));
 
-            var first = definition.CreateRuntime(Vector2.zero);
-            var second = definition.CreateRuntime(Vector2.zero);
+            var runtime = definition.CreateRuntime("spot-1", Vector2.zero);
 
-            Assert.AreNotEqual(first.Id, second.Id);
+            Assert.AreEqual("spot-1", runtime.Id);
         }
 
         [Test]
-        public void GetAvailableSpawnsAmount_NewSpot_EqualsEntryCount()
+        public void TryReserveSlot_NewSpot_ReservesEntryCount()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 3, 10f)).CreateRuntime(Vector2.zero);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 3, 10f)).CreateRuntime("spot-1", Vector2.zero);
 
-            var available = runtime.GetAvailableSpawnsAmount(_wolf.Id);
+            var available = ReserveAll(runtime, _wolf.Id);
 
             Assert.AreEqual(3, available);
         }
 
         [Test]
-        public void GetAvailableSpawnsAmount_ZeroCount_ReturnsZero()
+        public void TryReserveSlot_ZeroCount_ReservesNothing()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 0, 10f)).CreateRuntime(Vector2.zero);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 0, 10f)).CreateRuntime("spot-1", Vector2.zero);
 
-            var available = runtime.GetAvailableSpawnsAmount(_wolf.Id);
+            var available = ReserveAll(runtime, _wolf.Id);
 
             Assert.AreEqual(0, available);
         }
 
         [Test]
-        public void GetAvailableSpawnsAmount_UnknownDefinition_LogsErrorAndReturnsZero()
+        public void TryReserveSlot_UnknownDefinition_LogsErrorAndReservesNothing()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 10f)).CreateRuntime(Vector2.zero);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 10f)).CreateRuntime("spot-1", Vector2.zero);
 
             LogAssert.Expect(LogType.Error, new Regex("does not contain an entry"));
-            var available = runtime.GetAvailableSpawnsAmount(_bear.Id);
+            var available = ReserveAll(runtime, _bear.Id);
 
             Assert.AreEqual(0, available);
         }
 
         [Test]
-        public void MarkSpawned_OneOfSeveral_DecreasesAvailableOnlyForThatDefinition()
+        public void TryReserveSlot_OneOfSeveral_TakesSlotOnlyFromThatDefinition()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 10f), Entry(_bear, 1, 10f)).CreateRuntime(Vector2.zero);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 10f), Entry(_bear, 1, 10f)).CreateRuntime("spot-1", Vector2.zero);
 
-            runtime.MarkSpawned(_wolf.Id);
+            runtime.TryReserveSlot(_wolf.Id, out _);
 
-            Assert.AreEqual(1, runtime.GetAvailableSpawnsAmount(_wolf.Id));
-            Assert.AreEqual(1, runtime.GetAvailableSpawnsAmount(_bear.Id));
+            Assert.AreEqual(1, ReserveAll(runtime, _wolf.Id));
+            Assert.AreEqual(1, ReserveAll(runtime, _bear.Id));
         }
 
         [Test]
-        public void MarkSpawned_NoFreeSlots_LogsErrorAndKeepsZeroAvailable()
+        public void TryReserveSlot_TwoFreeSlots_ReturnsLowestIndexFirst()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 10f)).CreateRuntime(Vector2.zero);
-            runtime.MarkSpawned(_wolf.Id);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 10f)).CreateRuntime("spot-1", Vector2.zero);
 
-            LogAssert.Expect(LogType.Error, new Regex("no available spawn slots"));
-            runtime.MarkSpawned(_wolf.Id);
+            var firstReserved = runtime.TryReserveSlot(_wolf.Id, out var firstSlot);
+            var secondReserved = runtime.TryReserveSlot(_wolf.Id, out var secondSlot);
+            var thirdReserved = runtime.TryReserveSlot(_wolf.Id, out _);
 
-            Assert.AreEqual(0, runtime.GetAvailableSpawnsAmount(_wolf.Id));
+            Assert.IsTrue(firstReserved);
+            Assert.AreEqual(0, firstSlot);
+            Assert.IsTrue(secondReserved);
+            Assert.AreEqual(1, secondSlot);
+            Assert.IsFalse(thirdReserved);
         }
 
         [Test]
-        public void MarkDespawned_WithRespawnTime_KeepsSlotOnCooldown()
+        public void TryReserveSlot_NoFreeSlots_ReturnsFalse()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 10f)).CreateRuntime(Vector2.zero);
-            runtime.MarkSpawned(_wolf.Id);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 10f)).CreateRuntime("spot-1", Vector2.zero);
+            runtime.TryReserveSlot(_wolf.Id, out _);
 
-            runtime.MarkDespawned(_wolf.Id);
+            var reserved = runtime.TryReserveSlot(_wolf.Id, out _);
 
-            Assert.AreEqual(0, runtime.GetAvailableSpawnsAmount(_wolf.Id));
+            Assert.IsFalse(reserved);
+            Assert.AreEqual(0, ReserveAll(runtime, _wolf.Id));
         }
 
         [Test]
-        public void MarkDespawned_WithoutRespawnTime_FreesSlotImmediately()
+        public void ReleaseSlot_WithRespawnTime_KeepsSlotOnCooldown()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
-            runtime.MarkSpawned(_wolf.Id);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 10f)).CreateRuntime("spot-1", Vector2.zero);
+            runtime.TryReserveSlot(_wolf.Id, out var slot);
 
-            runtime.MarkDespawned(_wolf.Id);
+            runtime.ReleaseSlot(_wolf.Id, slot);
 
-            Assert.AreEqual(1, runtime.GetAvailableSpawnsAmount(_wolf.Id));
+            Assert.AreEqual(0, ReserveAll(runtime, _wolf.Id));
         }
 
         [Test]
-        public void MarkDespawned_NothingSpawned_LogsError()
+        public void ReleaseSlot_WithoutRespawnTime_FreesSlotImmediately()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 0f)).CreateRuntime("spot-1", Vector2.zero);
+            runtime.TryReserveSlot(_wolf.Id, out var slot);
 
-            LogAssert.Expect(LogType.Error, new Regex("no currently spawned entities"));
-            runtime.MarkDespawned(_wolf.Id);
+            runtime.ReleaseSlot(_wolf.Id, slot);
 
-            Assert.AreEqual(1, runtime.GetAvailableSpawnsAmount(_wolf.Id));
+            Assert.AreEqual(1, ReserveAll(runtime, _wolf.Id));
         }
 
         [Test]
-        public void GetAvailableSpawnsAmount_RespawnDisabledNewSpot_AllowsFirstSpawn()
+        public void ReleaseSlot_MergedEntriesWithDifferentRespawnTimes_StartsReleasedSlotCooldown()
         {
-            var runtime = CreateSpot(1f, false, Entry(_wolf, 2, 0f)).CreateRuntime(Vector2.zero);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 0f), Entry(_wolf, 1, 100f)).CreateRuntime("spot-1", Vector2.zero);
+            runtime.TryReserveSlot(_wolf.Id, out var fastSlot);
+            runtime.TryReserveSlot(_wolf.Id, out var slowSlot);
 
-            var available = runtime.GetAvailableSpawnsAmount(_wolf.Id);
+            runtime.ReleaseSlot(_wolf.Id, slowSlot);
+            var availableAfterSlowRelease = ReserveAll(runtime, _wolf.Id);
+            runtime.ReleaseSlot(_wolf.Id, fastSlot);
+            var availableAfterFastRelease = ReserveAll(runtime, _wolf.Id);
+
+            Assert.AreEqual(0, availableAfterSlowRelease);
+            Assert.AreEqual(1, availableAfterFastRelease);
+        }
+
+        [Test]
+        public void ReleaseSlot_FreeSlot_LogsError()
+        {
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 0f)).CreateRuntime("spot-1", Vector2.zero);
+
+            LogAssert.Expect(LogType.Error, new Regex("cannot release slot 0"));
+            runtime.ReleaseSlot(_wolf.Id, 0);
+
+            Assert.AreEqual(1, ReserveAll(runtime, _wolf.Id));
+        }
+
+        [Test]
+        public void ReleaseSlot_SlotOutOfRange_LogsError()
+        {
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 1, 0f)).CreateRuntime("spot-1", Vector2.zero);
+
+            LogAssert.Expect(LogType.Error, new Regex("has no slot 3"));
+            runtime.ReleaseSlot(_wolf.Id, 3);
+
+            Assert.AreEqual(1, ReserveAll(runtime, _wolf.Id));
+        }
+
+        [Test]
+        public void TryReserveSlot_RespawnDisabledNewSpot_AllowsFirstSpawn()
+        {
+            var runtime = CreateSpot(1f, false, Entry(_wolf, 2, 0f)).CreateRuntime("spot-1", Vector2.zero);
+
+            var available = ReserveAll(runtime, _wolf.Id);
 
             Assert.AreEqual(2, available);
         }
 
         [Test]
-        public void GetAvailableSpawnsAmount_RespawnDisabledAfterDeath_ReturnsZero()
+        public void TryReserveSlot_RespawnDisabledAfterDeath_ReservesNothing()
         {
-            var runtime = CreateSpot(1f, false, Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
-            runtime.MarkSpawned(_wolf.Id);
-            runtime.MarkDespawned(_wolf.Id);
+            var runtime = CreateSpot(1f, false, Entry(_wolf, 1, 0f)).CreateRuntime("spot-1", Vector2.zero);
+            runtime.TryReserveSlot(_wolf.Id, out var slot);
+            runtime.ReleaseSlot(_wolf.Id, slot);
 
-            var available = runtime.GetAvailableSpawnsAmount(_wolf.Id);
+            var available = ReserveAll(runtime, _wolf.Id);
 
             Assert.AreEqual(0, available);
         }
@@ -169,9 +211,9 @@ namespace Assets._Game.Tests.EditMode.Locations
         [Test]
         public void CreateRuntime_DuplicateEntries_ListsDefinitionOnceWithAllSlots()
         {
-            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 0f), Entry(_wolf, 1, 0f)).CreateRuntime(Vector2.zero);
+            var runtime = CreateSpot(1f, true, Entry(_wolf, 2, 0f), Entry(_wolf, 1, 0f)).CreateRuntime("spot-1", Vector2.zero);
 
-            var available = runtime.GetAvailableSpawnsAmount(_wolf.Id);
+            var available = ReserveAll(runtime, _wolf.Id);
 
             CollectionAssert.AreEqual(new[] { _wolf }, runtime.EntityDefinitions);
             Assert.AreEqual(3, available);
@@ -194,6 +236,17 @@ namespace Assets._Game.Tests.EditMode.Locations
             ItemTestContext.SetAutoProperty(definition, nameof(EntitySpawnSpotDefinition.RespawnEnabled), respawnEnabled);
             _createdObjects.Add(definition);
             return definition;
+        }
+
+        /// <summary>Reserves every slot that is free now and returns how many there were.</summary>
+        private static int ReserveAll(EntitySpawnSpotRuntime runtime, string entityDefinitionId)
+        {
+            var reserved = 0;
+            while (runtime.TryReserveSlot(entityDefinitionId, out _))
+            {
+                reserved++;
+            }
+            return reserved;
         }
 
         private static EntitySpawnEntry Entry(EntityDefinition definition, int count, float respawnTime)

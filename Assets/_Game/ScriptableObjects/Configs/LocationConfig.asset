@@ -20,3 +20,5 @@ MonoBehaviour:
       <LocationDefinition>k__BackingField: {fileID: 11400000, guid: 121a29130d1cc5548b781e84a3e38098, type: 2}
       <EntranceDefinition>k__BackingField: {fileID: 11400000, guid: ec568c09d05a0294bac28e190c234996, type: 2}
     RequiredLevel: 2
+  <UnloadDelay>k__BackingField: 60
+  <LocationSpacing>k__BackingField: 1000

@@ -426,6 +426,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _id: 8e3cfa2247c6d0ca03dd6f3f86f6a65d
   <Definition>k__BackingField: {fileID: 11400000, guid: 9f13971a9d4971c4b9daa8b44a922450, type: 2}
 --- !u!1 &668967547
 GameObject:
@@ -471,6 +472,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _id: 3ac98a307732f5a112498c26ae6531be
   <Definition>k__BackingField: {fileID: 11400000, guid: 86ced898d77a2fe42a844ce70423fba8, type: 2}
 --- !u!1 &786990478
 GameObject:
@@ -646,6 +648,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _id: 5c144d88b46bfbc81a72fbed4ce34612
   <Definition>k__BackingField: {fileID: 11400000, guid: e75c2f8803131844db80a59de6dc2461, type: 2}
 --- !u!1 &1114486020
 GameObject:
@@ -741,6 +744,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _id: 4840ff2c183b3977da79adff458df66c
   <Definition>k__BackingField: {fileID: 11400000, guid: adc2576afb365e24a9b8a28c62d088a4, type: 2}
 --- !u!1 &1299263623
 GameObject:
@@ -786,6 +790,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _id: 3dedb9305bedaf878c631da3ba508caa
   <Definition>k__BackingField: {fileID: 11400000, guid: 604b4b72e7be34443a2abd3ba8026dc0, type: 2}
 --- !u!1 &1312095440
 GameObject:

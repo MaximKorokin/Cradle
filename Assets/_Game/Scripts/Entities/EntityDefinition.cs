@@ -43,10 +43,10 @@ namespace Assets._Game.Scripts.Entities
         public bool Enabled = true;
     }
 
+    /// <summary>Makes the entity persistent.</summary>
     [Serializable]
     public class PersistenceModuleDefinition : EntityModuleDefinition
     {
-        public string PersistenceKey;
     }
 
     [Serializable]
