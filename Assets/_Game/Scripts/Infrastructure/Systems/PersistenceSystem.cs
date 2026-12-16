@@ -166,7 +166,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 : null;
 
             return GlobalEventBus.PublishAndWaitAsync<SpawnEntityRequest, Entity>(
-                onSpawned => new SpawnEntityRequest(definition, placement, preInitializers, postInitializers, onSpawned));
+                onSpawnCompleted => new SpawnEntityRequest(definition, placement, preInitializers, postInitializers, onSpawnCompleted));
         }
     }
 

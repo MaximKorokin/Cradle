@@ -135,7 +135,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
 
             if (_locationService.TryGetLoaded(locationDefinition.Id, out var location))
             {
-                PrepareEntityMove(request, location);
+                PlaceEntity(request, location);
                 return;
             }
             _ = MoveAfterLoadAsync(request);
@@ -172,10 +172,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.Location
                 return;
             }
 
-            PrepareEntityMove(request, location);
+            PlaceEntity(request, location);
         }
 
-        private void PrepareEntityMove(MoveEntityRequest request, LocationInstance location)
+        private void PlaceEntity(MoveEntityRequest request, LocationInstance location)
         {
             var entity = request.Entity;
             var wasCreated = entity.IsCreated;

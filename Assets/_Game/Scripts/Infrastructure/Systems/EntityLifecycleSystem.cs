@@ -131,11 +131,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             if (!placed)
             {
-                // Removing entity because it failed to spawn
                 SLog.Warn($"Entity '{request.EntityDefinition.name}' is not spawned because it could not be placed in location '{request.Placement.Location.name}'.");
+                // A spawn can fail after the entity joined the world, so it is taken back out of the repository
                 EntityRepository.Remove(entity.Id);
                 entity.Dispose();
-                request.OnCompleted?.Invoke(null);
+                request.OnSpawnCompleted?.Invoke(null);
                 return;
             }
 
@@ -151,7 +151,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             {
                 SLog.Exception(exception);
             }
-            request.OnCompleted?.Invoke(entity);
+            request.OnSpawnCompleted?.Invoke(entity);
         }
 
         private void OnEntityDespawnRequested(DespawnEntityRequest request)
@@ -175,20 +175,20 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         /// <summary>
         /// Called once with the spawned entity, or with null when the entity could not be placed in its location.
         /// </summary>
-        public readonly Action<Entity> OnCompleted;
+        public readonly Action<Entity> OnSpawnCompleted;
 
         public SpawnEntityRequest(
             EntityDefinition entityDefinition,
             LocationPlacement placement,
             IEntityPreInitializer[] preInitializers = null,
             IEntityPostInitializer[] postInitializers = null,
-            Action<Entity> onCompleted = null)
+            Action<Entity> onSpawnCompleted = null)
         {
             EntityDefinition = entityDefinition;
             Placement = placement;
             PreInitializers = preInitializers;
             PostInitializers = postInitializers;
-            OnCompleted = onCompleted;
+            OnSpawnCompleted = onSpawnCompleted;
         }
     }
 
