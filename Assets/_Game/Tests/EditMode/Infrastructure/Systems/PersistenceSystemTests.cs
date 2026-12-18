@@ -10,6 +10,7 @@ using Assets._Game.Tests.EditMode.Infrastructure.Persistence;
 using Assets._Game.Tests.EditMode.Items;
 using Assets._Game.Tests.EditMode.Locations;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -34,6 +35,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         private List<SpawnEntityRequest> _requests;
         private HashSet<LocationDefinition> _failingSpawnLocations;
         private bool _holdSpawns;
+        private bool _throwOnSpawn;
         private List<SpawnEntityRequest> _heldSpawns;
 
         [SetUp]
@@ -67,10 +69,15 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _requests = new List<SpawnEntityRequest>();
             _failingSpawnLocations = new HashSet<LocationDefinition>();
             _holdSpawns = false;
+            _throwOnSpawn = false;
             _heldSpawns = new List<SpawnEntityRequest>();
             _context.Bus.Subscribe<SpawnEntityRequest>(request =>
             {
                 _requests.Add(request);
+                if (_throwOnSpawn)
+                {
+                    throw new InvalidOperationException("spawn handler failure");
+                }
                 if (_holdSpawns)
                 {
                     _heldSpawns.Add(request);
@@ -200,6 +207,17 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void LoadGame_SpawnThrows_LogsExceptionAndPublishesGameLoadFailed()
+        {
+            _throwOnSpawn = true;
+
+            LogAssert.Expect(LogType.Exception, new Regex("spawn handler failure"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            CollectionAssert.AreEqual(new[] { "failed" }, _events);
+        }
+
+        [Test]
         public void LoadGame_SpawnFinishesLater_PublishesGameLoadedAfterSpawn()
         {
             _holdSpawns = true;
@@ -253,6 +271,19 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _failingSpawnLocations.Add(_camp);
             LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
             LogAssert.Expect(LogType.Error, new Regex("did not spawn at the new game location 'Camp' either"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.AreEqual(0, _saveSlots.Repository.Load<GameSave>(SaveSlotKey).SavedAtUtc);
+        }
+
+        [Test]
+        public void SaveGame_SpawnThrew_LeavesStoredSaveUnchanged()
+        {
+            StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _throwOnSpawn = true;
+            LogAssert.Expect(LogType.Exception, new Regex("spawn handler failure"));
             _context.Bus.Publish(new LoadGameRequest());
 
             _context.Bus.Publish(new SaveGameRequest());

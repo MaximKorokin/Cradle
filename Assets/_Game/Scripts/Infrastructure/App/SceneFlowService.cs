@@ -10,7 +10,7 @@ namespace Assets._Game.Scripts.Infrastructure.App
 
         private readonly SaveSlotService _saveSlotService;
 
-        private MainMenuMessage? _pendingMainMenuMessage;
+        private MainMenuNotice? _pendingMainMenuNotice;
 
         public SceneFlowService(SaveSlotService saveSlotService)
         {
@@ -22,10 +22,10 @@ namespace Assets._Game.Scripts.Infrastructure.App
             SceneManager.LoadScene(MainMenuSceneName, LoadSceneMode.Single);
         }
 
-        /// <summary>Loads the main menu, which shows <paramref name="message"/> when it opens.</summary>
-        public void LoadMainMenu(MainMenuMessage message)
+        /// <summary>Loads the main menu, which shows <paramref name="notice"/> when it opens.</summary>
+        public void LoadMainMenu(MainMenuNotice notice)
         {
-            _pendingMainMenuMessage = message;
+            _pendingMainMenuNotice = notice;
             LoadMainMenu();
         }
 
@@ -35,24 +35,18 @@ namespace Assets._Game.Scripts.Infrastructure.App
             SceneManager.LoadScene(GameSceneName, LoadSceneMode.Single);
         }
 
-        public bool TryTakeMainMenuMessage(out MainMenuMessage message)
+        public bool TryTakeMainMenuNotice(out MainMenuNotice notice)
         {
-            message = _pendingMainMenuMessage.GetValueOrDefault();
-            var hasMessage = _pendingMainMenuMessage.HasValue;
-            _pendingMainMenuMessage = null;
-            return hasMessage;
+            notice = _pendingMainMenuNotice.GetValueOrDefault();
+            var hasNotice = _pendingMainMenuNotice.HasValue;
+            _pendingMainMenuNotice = null;
+            return hasNotice;
         }
     }
 
-    public readonly struct MainMenuMessage
+    /// <summary>What the main menu tells the player when it opens.</summary>
+    public enum MainMenuNotice
     {
-        public readonly string Title;
-        public readonly string Text;
-
-        public MainMenuMessage(string title, string text)
-        {
-            Title = title;
-            Text = text;
-        }
+        GameLoadFailed,
     }
 }

@@ -17,8 +17,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public string ActiveSaveSlotKey { get; private set; }
 
-        public int ActiveSaveSlotNumber => Array.IndexOf(_saveSlotKeys, ActiveSaveSlotKey) + 1;
-
         public SaveSlotService(
             SaveRepository saveRepository,
             SaveSlotsConfig saveSlotsConfig)
@@ -42,7 +40,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             var saveSlots = new SaveSlot[_saveSlotKeys.Length];
             for (int i = 0; i < _saveSlotKeys.Length; i++)
             {
-                saveSlots[i] = GetSaveSlot(_saveSlotKeys[i]);
+                saveSlots[i] = GetSaveSlot(i);
             }
             return saveSlots;
         }
@@ -53,7 +51,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             var mostRecentSavedAtUtc = long.MinValue;
             for (int i = 0; i < _saveSlotKeys.Length; i++)
             {
-                var saveSlot = GetSaveSlot(_saveSlotKeys[i]);
+                var saveSlot = GetSaveSlot(i);
                 if (saveSlot.IsUsed && saveSlot.SavedAtUtc > mostRecentSavedAtUtc)
                 {
                     saveSlotKey = saveSlot.Key;
@@ -87,10 +85,11 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             SaveSlotsChanged?.Invoke();
         }
 
-        private SaveSlot GetSaveSlot(string saveSlotKey)
+        private SaveSlot GetSaveSlot(int index)
         {
+            var saveSlotKey = _saveSlotKeys[index];
             var gameSave = LoadGameSave(saveSlotKey);
-            return new SaveSlot(saveSlotKey, gameSave != null, gameSave?.SavedAtUtc ?? 0);
+            return new SaveSlot(saveSlotKey, index + 1, gameSave != null, gameSave?.SavedAtUtc ?? 0);
         }
 
         private GameSave LoadGameSave(string saveSlotKey)
@@ -119,13 +118,16 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
     public readonly struct SaveSlot
     {
         public readonly string Key;
+        /// <summary>1-based position of the slot, as players see it.</summary>
+        public readonly int Number;
         public readonly bool IsUsed;
         /// <summary>UTC ticks of the last save, or 0 for an empty slot.</summary>
         public readonly long SavedAtUtc;
 
-        public SaveSlot(string key, bool isUsed, long savedAtUtc)
+        public SaveSlot(string key, int number, bool isUsed, long savedAtUtc)
         {
             Key = key;
+            Number = number;
             IsUsed = isUsed;
             SavedAtUtc = savedAtUtc;
         }

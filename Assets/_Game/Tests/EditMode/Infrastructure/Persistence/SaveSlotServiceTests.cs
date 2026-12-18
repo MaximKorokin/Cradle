@@ -33,6 +33,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             Assert.AreEqual("Save_0", service.ActiveSaveSlotKey);
             CollectionAssert.AreEqual(new[] { "Save_0", "Save_1", "Save_2" }, new[] { saveSlots[0].Key, saveSlots[1].Key, saveSlots[2].Key });
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, new[] { saveSlots[0].Number, saveSlots[1].Number, saveSlots[2].Number });
             Assert.IsFalse(saveSlots[0].IsUsed || saveSlots[1].IsUsed || saveSlots[2].IsUsed);
         }
 
@@ -83,6 +84,20 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             var saveSlots = service.GetSaveSlots();
 
             Assert.IsFalse(saveSlots[1].IsUsed);
+            Assert.IsNull(_context.Repository.Load<GameSave>("Save_1"));
+        }
+
+        [Test]
+        public void LoadActiveGameSave_UnreadableGameSave_DeletesItAndReturnsNull()
+        {
+            _context.Storage.SaveText("Save_1", "{ not json");
+            var service = _context.CreateSaveSlotService();
+            service.SelectSaveSlot("Save_1");
+
+            LogAssert.Expect(LogType.Warning, new Regex("save slot 'Save_1' cannot be read"));
+            var gameSave = service.LoadActiveGameSave();
+
+            Assert.IsNull(gameSave);
             Assert.IsNull(_context.Repository.Load<GameSave>("Save_1"));
         }
 

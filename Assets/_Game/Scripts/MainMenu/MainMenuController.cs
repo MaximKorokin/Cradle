@@ -34,9 +34,9 @@ namespace Assets._Game.Scripts.MainMenu
             UpdateContinueButton();
             _mainMenuView.ShowSection(MainMenuSectionId.Load);
 
-            if (_sceneFlowService.TryTakeMainMenuMessage(out var message))
+            if (_sceneFlowService.TryTakeMainMenuNotice(out var notice))
             {
-                _dialogPanel.ShowMessage(message.Title, message.Text);
+                ShowNotice(notice);
             }
         }
 
@@ -59,6 +59,18 @@ namespace Assets._Game.Scripts.MainMenu
         private void OnLoadButtonClicked()
         {
             _mainMenuView.ShowSection(MainMenuSectionId.Load);
+        }
+
+        private void ShowNotice(MainMenuNotice notice)
+        {
+            switch (notice)
+            {
+                case MainMenuNotice.GameLoadFailed:
+                    _dialogPanel.ShowMessage("Load Failed", "The save could not be loaded.");
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(notice), notice, "Main menu notice has no dialog text.");
+            }
         }
 
         private void OnQuitButtonClicked()

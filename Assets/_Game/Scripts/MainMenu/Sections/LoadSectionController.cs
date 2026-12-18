@@ -29,14 +29,13 @@ namespace Assets._Game.Scripts.MainMenu.Sections
 
         public void Start()
         {
-            var saveSlots = _saveSlotService.GetSaveSlots();
-            for (int i = 0; i < saveSlots.Count; i++)
+            foreach (var saveSlot in _saveSlotService.GetSaveSlots())
             {
-                var saveSlotKey = saveSlots[i].Key;
-                var saveSlotNumber = i + 1;
+                var saveSlotKey = saveSlot.Key;
+                var saveSlotName = GetSaveSlotName(saveSlot);
                 var saveSlotWidget = _loadSection.CreateSaveSlotWidget();
                 saveSlotWidget.PlayButtonClicked += () => OnPlayButtonClicked(saveSlotKey);
-                saveSlotWidget.DeleteButtonClicked += () => OnDeleteButtonClicked(saveSlotKey, saveSlotNumber);
+                saveSlotWidget.DeleteButtonClicked += () => OnDeleteButtonClicked(saveSlotKey, saveSlotName);
                 _saveSlotWidgets.Add(saveSlotWidget);
             }
             RenderSaveSlotWidgets();
@@ -54,11 +53,11 @@ namespace Assets._Game.Scripts.MainMenu.Sections
             _sceneFlowService.LoadGame(saveSlotKey);
         }
 
-        private void OnDeleteButtonClicked(string saveSlotKey, int saveSlotNumber)
+        private void OnDeleteButtonClicked(string saveSlotKey, string saveSlotName)
         {
             _dialogPanel.ShowConfirmation(
                 "Delete Save",
-                $"Delete Save Slot {saveSlotNumber}? Its progress will be lost.",
+                $"Delete {saveSlotName}? Its progress will be lost.",
                 () => _saveSlotService.DeleteSaveSlot(saveSlotKey));
         }
 
@@ -72,8 +71,13 @@ namespace Assets._Game.Scripts.MainMenu.Sections
             var saveSlots = _saveSlotService.GetSaveSlots();
             for (int i = 0; i < _saveSlotWidgets.Count; i++)
             {
-                _saveSlotWidgets[i].Render($"Save Slot {i + 1}: {FormatSaveSlotState(saveSlots[i])}", saveSlots[i].IsUsed);
+                _saveSlotWidgets[i].Render($"{GetSaveSlotName(saveSlots[i])}: {FormatSaveSlotState(saveSlots[i])}", saveSlots[i].IsUsed);
             }
+        }
+
+        private static string GetSaveSlotName(SaveSlot saveSlot)
+        {
+            return $"Save Slot {saveSlot.Number}";
         }
 
         private static string FormatSaveSlotState(SaveSlot saveSlot)
