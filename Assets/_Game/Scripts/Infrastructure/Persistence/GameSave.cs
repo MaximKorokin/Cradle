@@ -3,42 +3,16 @@ using Assets._Game.Scripts.Entities.Stats;
 using Assets._Game.Scripts.Infrastructure.Persistence.DataTypes;
 using Assets._Game.Scripts.Items.Equipment;
 using Assets._Game.Scripts.Shared;
-using Assets._Game.Scripts.UI.Windows;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 
 namespace Assets._Game.Scripts.Infrastructure.Persistence
 {
-    public class GameSaveRepository
-    {
-        private readonly ISaveStorage _storage;
-        private readonly ISaveSerializer _serializer;
-
-        public GameSaveRepository(ISaveStorage storage, ISaveSerializer serializer)
-        {
-            _storage = storage;
-            _serializer = serializer;
-        }
-
-        public void Save(string key, GameSave save)
-        {
-            var json = _serializer.Serialize(save);
-            _storage.SaveText(key, json);
-        }
-
-        public GameSave Load(string key)
-        {
-            var json = _storage.LoadText(key);
-            return _serializer.Deserialize<GameSave>(json);
-        }
-    }
-
     public sealed class GameSave
     {
         public int Version;
         public long SavedAtUtc;
         public Dictionary<string, EntitySave> EntitySaves;
-        public Dictionary<WindowId, WindowSave> WindowSaves;
     }
 
     public sealed class EntitySave
@@ -129,11 +103,5 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
     {
         public string Type;
         public string Json;
-    }
-
-    public class WindowSave
-    {
-        public WindowId WindowId;
-        public SerializableVector2 Position;
     }
 }

@@ -1,7 +1,6 @@
-﻿using Assets._Game.Scripts.Infrastructure.Systems;
+﻿using Assets._Game.Scripts.Infrastructure.App;
+using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.UI.Core;
-using System.Globalization;
-using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer.Unity;
 
@@ -9,31 +8,45 @@ namespace Assets._Game.Scripts.Infrastructure.Game
 {
     public class GameBootstrap : IStartable
     {
-        private readonly IGlobalEventBus _globalEventBus;
+        private const string UIRootSceneName = "UIRoot";
 
-        public GameBootstrap(IGlobalEventBus globalEventBus)
+        private readonly IGlobalEventBus _globalEventBus;
+        private readonly SceneFlowService _sceneFlowService;
+
+        public GameBootstrap(
+            IGlobalEventBus globalEventBus,
+            SceneFlowService sceneFlowService)
         {
             _globalEventBus = globalEventBus;
+            _sceneFlowService = sceneFlowService;
 
             _globalEventBus.SubscribeOnce<UIInitializedEvent>(OnUIInitialized);
+            _globalEventBus.SubscribeOnce<ExitToMainMenuRequest>(OnExitToMainMenuRequested);
         }
 
         public void Start()
         {
-            CultureInfo.CurrentCulture = new CultureInfo("en-US");
-            Application.targetFrameRate = 60;
-
-            SceneManager.LoadScene("UIRoot", LoadSceneMode.Additive);
+            SceneManager.LoadScene(UIRootSceneName, LoadSceneMode.Additive);
         }
 
         private void OnUIInitialized(UIInitializedEvent e)
         {
             _globalEventBus.Publish(new GameInitializedEvent());
-            _globalEventBus.Publish(new LoadGameRequest(""));
+            _globalEventBus.Publish(new LoadGameRequest());
+        }
+
+        private void OnExitToMainMenuRequested(ExitToMainMenuRequest r)
+        {
+            _globalEventBus.Publish(new SaveGameRequest());
+            _sceneFlowService.LoadMainMenu();
         }
     }
 
     public readonly struct GameInitializedEvent : IGlobalEvent
+    {
+    }
+
+    public readonly struct ExitToMainMenuRequest : IGlobalEvent
     {
     }
 }

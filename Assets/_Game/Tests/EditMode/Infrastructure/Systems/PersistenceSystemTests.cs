@@ -5,7 +5,6 @@ using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Locations;
-using Assets._Game.Scripts.UI.Windows;
 using Assets._Game.Tests.EditMode.Entities;
 using Assets._Game.Tests.EditMode.Infrastructure.Persistence;
 using Assets._Game.Tests.EditMode.Items;
@@ -20,10 +19,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 {
     public sealed class PersistenceSystemTests
     {
-        private const string SaveName = "slot";
+        private const string SaveSlotKey = "Save_0";
 
         private LocationTestContext _context;
-        private GameSaveRepository _repository;
+        private SaveSlotTestContext _saveSlots;
         private TestEntityDefinitionCatalog _entityDefinitions;
         private LocationCatalog _locations;
         private EntityDefinition _hero;
@@ -41,7 +40,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void SetUp()
         {
             _context = new LocationTestContext();
-            _repository = new GameSaveRepository(new InMemorySaveStorage(), new JsonSaveSerializer());
+            _saveSlots = new SaveSlotTestContext(1);
             _hero = _context.CreateObject<EntityDefinition>();
             _hero.name = "Hero";
             _entityDefinitions = new TestEntityDefinitionCatalog();
@@ -58,7 +57,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _system = new PersistenceSystem(
                 _context.Bus,
                 _context.Entities,
-                new SaveService(_repository, null),
+                new SaveService(_saveSlots.CreateSaveSlotService(), null),
                 newGameConfig,
                 new PlayerContext(null, _context.Entities),
                 _entityDefinitions,
@@ -86,12 +85,13 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             _system.Dispose();
             _context.Dispose();
+            _saveSlots.Dispose();
         }
 
         [Test]
         public void LoadGame_NoSave_SpawnsPlayerWithNewKeyAtNewGameEntrance()
         {
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
@@ -105,7 +105,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             StoreSave(("camp/spot-1/chest/0", Record("chest", OriginType.SpawnSpot, _camp.Id, Vector2.zero)));
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
@@ -117,7 +117,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             var placement = _requests[0].Placement;
@@ -133,7 +133,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, "missing", new Vector2(3f, 4f))));
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
@@ -147,7 +147,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 ("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
 
             LogAssert.Expect(LogType.Warning, new Regex("unknown entity definition 'unknown'"));
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             Assert.AreSame(_hero, _requests[0].EntityDefinition);
@@ -159,7 +159,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             StoreSave(("Companion_0", Record("unknown", OriginType.Root, _camp.Id, Vector2.zero)));
 
             LogAssert.Expect(LogType.Warning, new Regex("unknown entity definition 'unknown'"));
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
@@ -173,7 +173,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _failingSpawnLocations.Add(_meadows);
 
             LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(2, _requests.Count);
             AssertNewGamePlacement(_requests[1].Placement);
@@ -191,7 +191,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
             LogAssert.Expect(LogType.Error, new Regex("did not spawn at the new game location 'Camp' either"));
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(2, _requests.Count);
             CollectionAssert.AreEqual(new[] { "loaded" }, _events);
@@ -202,7 +202,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             _holdSpawns = true;
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
             var eventsWhileSpawning = _events.Count;
             AnswerSpawn(_heldSpawns[0]);
 
@@ -221,7 +221,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 ("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
             _holdSpawns = true;
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
             var requestsWhileFirstSpawns = _requests.Count;
             AnswerSpawn(_heldSpawns[0]);
             AnswerSpawn(_heldSpawns[1]);
@@ -250,10 +250,9 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             {
                 entitySaves[record.Key] = record.Save;
             }
-            _repository.Save(SaveName, new GameSave
+            _saveSlots.Repository.Save(SaveSlotKey, new GameSave
             {
                 EntitySaves = entitySaves,
-                WindowSaves = new Dictionary<WindowId, WindowSave>(),
             });
         }
 

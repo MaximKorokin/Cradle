@@ -1,35 +1,34 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Persistence.DataTypes;
-using Assets._Game.Scripts.UI.Windows;
 using NUnit.Framework;
 using System.Collections.Generic;
 
 namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 {
-    public sealed class GameSaveRepositoryTests
+    public sealed class SaveRepositoryTests
     {
         private InMemorySaveStorage _storage;
-        private GameSaveRepository _repository;
+        private SaveRepository _repository;
 
         [SetUp]
         public void SetUp()
         {
             _storage = new InMemorySaveStorage();
-            _repository = new GameSaveRepository(_storage, new JsonSaveSerializer());
+            _repository = new SaveRepository(_storage, new JsonSaveSerializer());
         }
 
         [Test]
         public void Load_MissingKey_ReturnsNull()
         {
-            Assert.IsNull(_repository.Load("missing"));
+            Assert.IsNull(_repository.Load<GameSave>("missing"));
         }
 
         [Test]
         public void Load_AfterSavingNull_ReturnsNull()
         {
-            _repository.Save("slot", null);
+            _repository.Save<GameSave>("slot", null);
 
-            Assert.IsNull(_repository.Load("slot"));
+            Assert.IsNull(_repository.Load<GameSave>("slot"));
         }
 
         [Test]
@@ -64,15 +63,11 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
                         LevelingSave = new LevelingSave { Level = 4, Experience = 5000000000L },
                         LocationSave = new LocationSave { LocationId = "forest", Position = new SerializableVector2(1.5f, -2f) }
                     }
-                },
-                WindowSaves = new Dictionary<WindowId, WindowSave>
-                {
-                    [WindowId.Stats] = new WindowSave { WindowId = WindowId.Stats, Position = new SerializableVector2(10f, 20f) }
                 }
             };
 
             _repository.Save("slot", save);
-            var loaded = _repository.Load("slot");
+            var loaded = _repository.Load<GameSave>("slot");
 
             Assert.AreEqual(1, loaded.Version);
             Assert.AreEqual(save.SavedAtUtc, loaded.SavedAtUtc);
@@ -88,7 +83,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             Assert.AreEqual(1.5f, player.LocationSave.Position.X);
             Assert.AreEqual(-2f, player.LocationSave.Position.Y);
             Assert.IsNull(player.EquipmentSave);
-            Assert.AreEqual(20f, loaded.WindowSaves[WindowId.Stats].Position.Y);
         }
 
         [Test]
@@ -96,7 +90,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         {
             _storage.SaveText("slot", "{\"EntitySaves\":{\"p\":{\"InventorySave\":{\"Items\":[{\"Slot\":0,\"Stack\":{\"ItemDefinitionId\":\"a\",\"Amount\":2,\"InstanceData\":{\"Type\":\"Enchant\",\"Json\":\"1\"}}}]}}}}");
 
-            var stack = _repository.Load("slot").EntitySaves["p"].InventorySave.Items[0].Stack;
+            var stack = _repository.Load<GameSave>("slot").EntitySaves["p"].InventorySave.Items[0].Stack;
 
             Assert.AreEqual(1, stack.InstanceData.Length);
             Assert.AreEqual("Enchant", stack.InstanceData[0].Type);
@@ -107,9 +101,20 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         {
             _storage.SaveText("slot", "{\"EntitySaves\":{\"p\":{\"InventorySave\":{\"Items\":[{\"Slot\":0,\"Stack\":{\"ItemDefinitionId\":\"a\",\"Amount\":2,\"InstanceData\":null}}]}}}}");
 
-            var stack = _repository.Load("slot").EntitySaves["p"].InventorySave.Items[0].Stack;
+            var stack = _repository.Load<GameSave>("slot").EntitySaves["p"].InventorySave.Items[0].Stack;
 
             Assert.IsNull(stack.InstanceData);
+        }
+
+        [Test]
+        public void Delete_SavedKey_RemovesKey()
+        {
+            _repository.Save("slot", new GameSave());
+
+            _repository.Delete("slot");
+
+            Assert.IsFalse(_repository.Exists("slot"));
+            Assert.IsNull(_repository.Load<GameSave>("slot"));
         }
     }
 }

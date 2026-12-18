@@ -49,11 +49,17 @@ namespace Assets._Game.Scripts.UI.Systems
 
         private void OnPointerDown(PointerDownEvent e)
         {
-            if (!e.Context.UnderlyingElement.TryGetComponentInParent<WindowWrapperBase>(out var windowWrapper)) return;
+            if (!e.Context.UnderlyingElement.TryGetComponentInParent<WindowWrapperBase>(out var windowWrapper))
+            {
+                return;
+            }
 
             _windowManager.SetTopWindow(windowWrapper);
 
-            if (!e.Context.UnderlyingElement.TryGetComponentInParent<WindowDragHandler>(out var _)) return;
+            if (!e.Context.UnderlyingElement.TryGetComponentInParent<WindowDragHandler>(out var _))
+            {
+                return;
+            }
 
             _currentlyMovingWindow = windowWrapper;
             _previousWindowMovePointerPosition = e.Context.ScreenPosition;
@@ -61,30 +67,43 @@ namespace Assets._Game.Scripts.UI.Systems
 
         private void OnPointerUp(PointerUpEvent e)
         {
+            if (_currentlyMovingWindow == null)
+            {
+                return;
+            }
+
+            _windowsSaveService.SaveWindow(_currentlyMovingWindow.WindowId, _currentlyMovingWindow.transform.position);
             _currentlyMovingWindow = null;
         }
 
         private void OnPointerMove(PointerMoveEvent e)
         {
-            if (_currentlyMovingWindow == null) return;
+            if (_currentlyMovingWindow == null)
+            {
+                return;
+            }
+
             var pointerDelta = e.Context.ScreenPosition - _previousWindowMovePointerPosition;
             _previousWindowMovePointerPosition = e.Context.ScreenPosition;
             _windowManager.MoveWindow(_currentlyMovingWindow, pointerDelta);
-            _windowsSaveService.SaveWindow(_currentlyMovingWindow.WindowId, _currentlyMovingWindow.transform.position);
         }
 
         private void OnWindowToggleRequested(WindowToggleRequest e)
         {
             var windowWrapper = _windowManager.ToggleWindow(e.WindowId, e.Arguments, e.Settings);
             if (windowWrapper != null)
+            {
                 SetWindowPosition(windowWrapper, e.Position);
+            }
         }
 
         private void OnWindowOpenRequested(WindowOpenRequest e)
         {
             var windowWrapper = _windowManager.OpenWindow(e.WindowId, e.Arguments, e.Settings);
             if (windowWrapper != null)
+            {
                 SetWindowPosition(windowWrapper, e.Position);
+            }
             e.Callback?.Invoke(windowWrapper);
         }
 

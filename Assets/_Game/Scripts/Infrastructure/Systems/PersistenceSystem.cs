@@ -79,22 +79,22 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 _saveService.SaveEntity(entity);
             });
 
-            _saveService.FlushGameSave(r.SaveName);
+            _saveService.FlushGameSave();
 
-            GlobalEventBus.Publish(new GameSavedEvent(r.SaveName));
+            GlobalEventBus.Publish(new GameSavedEvent());
         }
 
         private void OnLoadGameRequested(LoadGameRequest r)
         {
-            _saveService.LoadGameSave(r.SaveName);
-            _ = StartGameAsync(r.SaveName);
+            _saveService.LoadGameSave();
+            _ = StartGameAsync();
         }
 
         /// <summary>
         /// Spawns the root entities of the save one after another, then announces the loaded game.
         /// A save without usable root records starts a new game.
         /// </summary>
-        private async Task StartGameAsync(string saveName)
+        private async Task StartGameAsync()
         {
             try
             {
@@ -124,7 +124,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 SLog.Exception(exception);
             }
 
-            GlobalEventBus.Publish(new GameLoadedEvent(saveName));
+            GlobalEventBus.Publish(new GameLoadedEvent());
         }
 
         private LocationPlacement GetSavedPlacement(EntitySave entitySave)
@@ -172,41 +172,17 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
     public readonly struct SaveGameRequest : IGlobalEvent
     {
-        public string SaveName { get; }
-
-        public SaveGameRequest(string saveName)
-        {
-            SaveName = saveName;
-        }
     }
 
     public readonly struct LoadGameRequest : IGlobalEvent
     {
-        public string SaveName { get; }
-
-        public LoadGameRequest(string saveName)
-        {
-            SaveName = saveName;
-        }
     }
 
     public readonly struct GameSavedEvent : IGlobalEvent
     {
-        public string SaveName { get; }
-
-        public GameSavedEvent(string saveName)
-        {
-            SaveName = saveName;
-        }
     }
 
     public readonly struct GameLoadedEvent : IGlobalEvent
     {
-        public string SaveName { get; }
-
-        public GameLoadedEvent(string saveName)
-        {
-            SaveName = saveName;
-        }
     }
 }

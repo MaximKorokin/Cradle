@@ -12,16 +12,20 @@ namespace Assets._Game.Scripts.UI.Views.Widgets
         private Button _resetPlayerLevelButton;
         [SerializeField]
         private Button _resetWindowPositionsButton;
+        [SerializeField]
+        private Button _exitToMainMenuButton;
 
         public event Action ResetPlayerQuestsButtonClicked;
         public event Action ResetPlayerLevelButtonClicked;
         public event Action ResetWindowPositionsButtonClicked;
+        public event Action ExitToMainMenuButtonClicked;
 
         private void Awake()
         {
             _resetPlayerQuestsButton.onClick.AddListener(OnResetPlayerQuestsButtonClicked);
             _resetPlayerLevelButton.onClick.AddListener(OnResetPlayerLevelButtonClicked);
             _resetWindowPositionsButton.onClick.AddListener(OnResetWindowPositionsButtonClicked);
+            _exitToMainMenuButton.onClick.AddListener(OnExitToMainMenuButtonClicked);
         }
 
         private void OnResetPlayerQuestsButtonClicked()
@@ -37,6 +41,11 @@ namespace Assets._Game.Scripts.UI.Views.Widgets
         private void OnResetWindowPositionsButtonClicked()
         {
             ResetWindowPositionsButtonClicked?.Invoke();
+        }
+
+        private void OnExitToMainMenuButtonClicked()
+        {
+            ExitToMainMenuButtonClicked?.Invoke();
         }
     }
 }

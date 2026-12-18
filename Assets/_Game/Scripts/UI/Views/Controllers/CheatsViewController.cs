@@ -1,4 +1,4 @@
-using Assets._Game.Scripts.Entities;
+﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Entities.StatusEffects;
 using Assets._Game.Scripts.Infrastructure.Game;
@@ -46,6 +46,7 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
             View.GameControlTabContent.ResetPlayerQuestsButtonClicked += OnResetPlayerQuestsButtonClicked;
             View.GameControlTabContent.ResetPlayerLevelButtonClicked += OnResetPlayerLevelButtonClicked;
             View.GameControlTabContent.ResetWindowPositionsButtonClicked += OnResetWindowPositionsButtonClicked;
+            View.GameControlTabContent.ExitToMainMenuButtonClicked += OnExitToMainMenuButtonClicked;
         }
 
         public override void Dispose()
@@ -56,6 +57,7 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
             View.GameControlTabContent.ResetPlayerQuestsButtonClicked -= OnResetPlayerQuestsButtonClicked;
             View.GameControlTabContent.ResetPlayerLevelButtonClicked -= OnResetPlayerLevelButtonClicked;
             View.GameControlTabContent.ResetWindowPositionsButtonClicked -= OnResetWindowPositionsButtonClicked;
+            View.GameControlTabContent.ExitToMainMenuButtonClicked -= OnExitToMainMenuButtonClicked;
 
             base.Dispose();
         }
@@ -83,7 +85,10 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
 
         private void OnQuestDefinitionClicked(QuestDefinition questDefinition)
         {
-            if (!_entityRepository.TryGet(_entityId.Value, out var entity)) return;
+            if (!_entityRepository.TryGet(_entityId.Value, out var entity))
+            {
+                return;
+            }
 
             entity.Publish(new QuestAddRequest(questDefinition.Id));
         }
@@ -91,18 +96,27 @@ namespace Assets._Game.Scripts.UI.Views.Controllers
         private void OnResetPlayerQuestsButtonClicked()
         {
             if (_entityRepository.TryGet(_entityId.Value, out var entity))
+            {
                 _globalEventBus.Publish(new ResetEntityModuleRequest(entity, typeof(QuestModule)));
+            }
         }
 
         private void OnResetPlayerLevelButtonClicked()
         {
             if (_entityRepository.TryGet(_entityId.Value, out var entity))
+            {
                 _globalEventBus.Publish(new ResetEntityModuleRequest(entity, typeof(LevelingModule)));
+            }
         }
 
         private void OnResetWindowPositionsButtonClicked()
         {
             _globalEventBus.Publish(new WindowPositionsResetRequest());
+        }
+
+        private void OnExitToMainMenuButtonClicked()
+        {
+            _globalEventBus.Publish(new ExitToMainMenuRequest());
         }
     }
 }

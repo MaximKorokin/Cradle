@@ -147,9 +147,6 @@ namespace Assets._Game.Scripts.Infrastructure.Game
         private void RegisterSavesFeature(IContainerBuilder builder)
         {
             builder.Register<SaveService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<GameSaveRepository>(Lifetime.Singleton);
-            builder.Register<ISaveStorage, PlayerPrefsSavesStorage>(Lifetime.Singleton);
-            builder.Register<ISaveSerializer, JsonSaveSerializer>(Lifetime.Singleton);
 
             builder.Register<IDataCodec, CooldownDataCodec>(Lifetime.Singleton);
             builder.Register<IDataCodec, EnchantDataCodec>(Lifetime.Singleton);

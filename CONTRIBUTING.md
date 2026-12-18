@@ -18,8 +18,9 @@ Top-level script folders:
 | Folder | What goes there |
 |---|---|
 | `Entities` | `Entity`, entity definitions, modules (`Modules`), control/AI, interactions, stats, status effects, units, factions. |
-| `Infrastructure` | Lifetime scope and bootstrap (`Game`), systems (`Systems`), configs, persistence, pooling, querying, storage (catalogs/repositories), services, calculators. |
+| `Infrastructure` | Application scope and scene flow (`App`), game lifetime scope and bootstrap (`Game`), systems (`Systems`), configs, persistence, pooling, querying, storage (catalogs/repositories), services, calculators. |
 | `Items` | Item definitions, stacks, traits, inventory, equipment, crafting, enchanting, loot, shop, commands. |
+| `MainMenu` | Main menu scope, view, controller and its sections (`Sections`). |
 | `Locations` | Location scenes, markers and the location lifetime scope (`Core`). |
 | `Quests` | Quest definitions, objectives, progress. |
 | `UI` | UI scope (`Core`), UI systems, windows, views, view controllers, data aggregators, data formatters, common widgets. |
@@ -181,14 +182,16 @@ These rules decide where state and logic live. Check a design against them befor
 
 ### Dependency injection (VContainer)
 
-- Three lifetime scopes:
-  - `GameLifetimeScope` (Bootstrap scene): configs, global services, systems, entity/item/save features.
+- Lifetime scopes:
+  - `AppLifetimeScope` (prefab set as the root scope in `VContainerSettings`): lives for the whole application and is the parent of every scene scope. Holds what survives scene changes: save storage, save slots, app settings, scene flow.
+  - `MainMenuLifetimeScope` (MainMenu scene): main menu view, controller and sections.
+  - `GameLifetimeScope` (Game scene): configs, global services, systems, entity/item/save features.
   - `UILifetimeScope` (UIRoot scene): UI systems, windows, view controllers, data aggregators, formatters.
   - `LocationLifetimeScope` (each location scene): location definition, markers and location systems.
 - Registrations are grouped into private `Register...(IContainerBuilder builder)` methods per feature (`RegisterSystems`, `RegisterItemFeature`, ...). Add new registrations to the matching group.
 - Services and systems are `Lifetime.Singleton`. Use `.AsImplementedInterfaces().AsSelf()` when the type is resolved both ways; systems use `.AsImplementedInterfaces()` only.
 - Plain C# classes get dependencies through the constructor. MonoBehaviours use a private `[Inject] private void Construct(...)` method.
-- Entry points (`GameBootstrap`, `SystemRunner`, `UIBootstrap`) are registered with `RegisterEntryPoint`.
+- Entry points (`AppBootstrap`, `GameBootstrap`, `SystemRunner`, `UIBootstrap`, main menu controllers) are registered with `RegisterEntryPoint`.
 
 ### Entities and modules
 
@@ -241,7 +244,7 @@ The game is built from systems that know as little about each other as possible.
 - Scene objects whose state is saved carry a `PersistentSceneId` component and use its id; the editor writes it, as it does for `GuidScriptableObject` assets. The id names the game object, not a component, so a component that saves state under it adds its own key prefix.
 - UI and other long-lived consumers reference runtime entities by `EntryRef` (usually `IReadOnlyObservableData<EntryRef>`), not by holding the `Entity`.
 - Global tuning values go into a `...Config` and are exposed through `ConfigReferences`.
-- Saved data goes through `SaveService`; custom data types need an `IDataCodec`.
+- Game progress goes through `SaveService`, which keeps the save of the active save slot chosen in the main menu (`SaveSlotService`); custom data types need an `IDataCodec`. Settings shared by all save slots, such as window positions, go through `AppSettingsService`.
 
 ## Tests
 
