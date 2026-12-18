@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e9f35f49a53fe948b248d5d68c30172, type: 3}
   m_Name: Achamoth
   m_EditorClassIdentifier: 
-  _id: 5ad9374803e54455a6e9a8dd6b8a37ac
+  _id: ab214886e61416e4da0c0b48c8e8b24f
   <VisualModel>k__BackingField: {fileID: 11400000, guid: ba8374181e2309944a9ed65bef7b002d, type: 2}
   <DisplayName>k__BackingField: Achamoth
   _modules:
@@ -50,7 +50,7 @@ MonoBehaviour:
       type: {class: EquipmentModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
-        EquipmentSlots: 500000001e00000014000000
+        EquipmentSlots: 500000001e00000014000000i
         ManualItemUseSettings:
           HpPercent: 0
           OverrideStatusEffects: 0

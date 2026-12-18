@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52f5c390e91f1144ea45c5bf3875049d, type: 3}
   m_Name: LootPickupAbility
   m_EditorClassIdentifier: 
-  _id: 00ccdda2fc4245819f5854288699d6e0
+  _id: 128f37432a7c6f74ea8f55b0b803d6ea
   <Name>k__BackingField: Pick Up
   <Description>k__BackingField: 
   <Icon>k__BackingField: {fileID: 7036222655963299068, guid: 3dc2a5cdac2ef8a4aa0e195896df3332, type: 3}

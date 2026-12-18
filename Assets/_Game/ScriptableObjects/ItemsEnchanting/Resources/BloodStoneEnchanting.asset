@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 648b3db0472632c42bd3dbe07c68c0d7, type: 3}
   m_Name: BloodStoneEnchanting
   m_EditorClassIdentifier: 
-  _id: 08cc617306a9434cbbf022b790b697fd
+  _id: 681e5abaadaf3224b9e470dce1eda7a1
   _levels:
   - _bonuses:
     - <Stat>k__BackingField: 200

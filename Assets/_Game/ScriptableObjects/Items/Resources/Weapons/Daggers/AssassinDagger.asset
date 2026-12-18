@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: AssassinDagger
   m_EditorClassIdentifier: 
-  _id: 5846d944da0f41f5aa5ee17c2e2ce88c
+  _id: b90c5a4a067ddf142a3f2f073484af99
   <Name>k__BackingField: Assassin Dagger
   <Icon>k__BackingField: {fileID: -4738412266119780931, guid: f533c66d386a405408dc0344389d0b7e, type: 3}
   <Sprite>k__BackingField: {fileID: -3087264978319007404, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

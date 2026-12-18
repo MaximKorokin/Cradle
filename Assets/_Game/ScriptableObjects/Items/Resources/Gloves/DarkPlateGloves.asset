@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: DarkPlateGloves
   m_EditorClassIdentifier: 
-  _id: fdbace3bb3ff445db6535359592fa4e9
+  _id: 2a159a0d0d19e4f46aed030da64fb038
   <Name>k__BackingField: Dark Plate Gloves
   <Icon>k__BackingField: {fileID: -6120540440218735304, guid: 8e28c66adeca1ef479d80129443aee08, type: 3}
   <Sprite>k__BackingField: {fileID: 247283609, guid: a1a087c604dd2314a92ccefa47553a58, type: 3}
@@ -39,7 +39,7 @@ MonoBehaviour:
       type: {class: EquippableTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:
         <Slot>k__BackingField: 40
-        <SecondarySlots>k__BackingField: 0f000000
+        <SecondarySlots>k__BackingField: 0f000000i
     - rid: 3564180343019798622
       type: {class: PriceTrait, ns: Assets._Game.Scripts.Items.Traits, asm: Game}
       data:

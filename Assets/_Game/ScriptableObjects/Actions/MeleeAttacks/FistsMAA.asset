@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52f5c390e91f1144ea45c5bf3875049d, type: 3}
   m_Name: FistsMAA
   m_EditorClassIdentifier: 
-  _id: 521a4bd8c58044ba91ed357a98b1097f
+  _id: 37c3f91c1662b434786a55e333513bee
   <Name>k__BackingField: Physical Attack
   <Description>k__BackingField: 
   <Icon>k__BackingField: {fileID: 6689699355126921553, guid: 692ce18cf22f2934ab8a66d461037786, type: 3}

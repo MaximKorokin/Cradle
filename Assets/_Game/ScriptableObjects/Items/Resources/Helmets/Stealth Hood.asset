@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: Stealth Hood
   m_EditorClassIdentifier: 
-  _id: fb3e1a41a1554de5bd66f1812b611322
+  _id: 04ef9c4ae2acc604daf636b9f4530be4
   <Name>k__BackingField: Stealth Hood
   <Icon>k__BackingField: {fileID: -2806466515258389058, guid: 315a1061eb4ff6c4a9751e98b0595395, type: 3}
   <Sprite>k__BackingField: {fileID: -8285773504889700863, guid: b6e6023625bc48b42bbe7f1d06ab7d02, type: 3}

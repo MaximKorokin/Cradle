@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: WolfFangDagger
   m_EditorClassIdentifier: 
-  _id: e17cc18297cf48bc9489914e86a13447
+  _id: c2a7571418be3d345856276a2ff668b7
   <Name>k__BackingField: Wolf Fang Dagger
   <Icon>k__BackingField: {fileID: 7467051161303339875, guid: 683fe41c168dcbc48be02d633a69116f, type: 3}
   <Sprite>k__BackingField: {fileID: -5082318553336741150, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

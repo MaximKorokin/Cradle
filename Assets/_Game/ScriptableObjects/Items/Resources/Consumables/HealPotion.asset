@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: HealPotion
   m_EditorClassIdentifier: 
-  _id: c0378a18b19342c8abc587fcbeab0d77
+  _id: dad9d1126a2e39648b794b057bd598ae
   <Name>k__BackingField: Heal Potion
   <Icon>k__BackingField: {fileID: -1429294584637959050, guid: 72ecc57c8bc99f34f8740960ce71b598, type: 3}
   <Sprite>k__BackingField: {fileID: -7951491290743021505, guid: 05bbc83f544c57745860545592ccc07e, type: 3}

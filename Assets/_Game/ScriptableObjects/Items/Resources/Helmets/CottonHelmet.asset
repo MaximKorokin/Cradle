@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: CottonHelmet
   m_EditorClassIdentifier: 
-  _id: f2eac9e0d14c49b1bccdb7883c78a505
+  _id: 0e7a39cfa0aa7b5408c2e24658cc6f85
   <Name>k__BackingField: Cotton Helmet
   <Icon>k__BackingField: {fileID: -5067351220873990964, guid: 59a92ecbc0e4781479c704aec7801b78, type: 3}
   <Sprite>k__BackingField: {fileID: 4217637359650165115, guid: b6e6023625bc48b42bbe7f1d06ab7d02, type: 3}

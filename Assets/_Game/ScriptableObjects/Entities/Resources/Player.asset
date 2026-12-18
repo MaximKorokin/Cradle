@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e9f35f49a53fe948b248d5d68c30172, type: 3}
   m_Name: Player
   m_EditorClassIdentifier: 
-  _id: edc70223a05e4ce9b82c63d025372dd8
+  _id: 8152b2c4633aec6448b38d643bcda4ec
   <VisualModel>k__BackingField: {fileID: 11400000, guid: db190890e5a0ec5428242edaf3082ac8, type: 2}
   <DisplayName>k__BackingField: Player
   _modules:
@@ -44,7 +44,7 @@ MonoBehaviour:
       type: {class: EquipmentModuleDefinition, ns: Assets._Game.Scripts.Entities, asm: Game}
       data:
         Enabled: 1
-        EquipmentSlots: 0a0000000f000000140000001e00000028000000320000003c00000046000000e8030000e8030000e8030000e8030000e8030000e8030000
+        EquipmentSlots: 0a0000000f000000140000001e00000028000000320000003c00000046000000e8030000e8030000e8030000e8030000e8030000e8030000i
         ManualItemUseSettings:
           HpPercent: 100
           OverrideStatusEffects: 1

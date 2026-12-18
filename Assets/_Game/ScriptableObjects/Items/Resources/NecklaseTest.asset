@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: NecklaseTest
   m_EditorClassIdentifier: 
-  _id: b6ff772a9c084e36afc146ffe2d0d8d2
+  _id: d05e01050fa18a744b823de726384d2c
   <Name>k__BackingField: Ring of Knowledge
   <Icon>k__BackingField: {fileID: 2292933908764646772, guid: 7f2273d1836ae7148ad6ba862159ead9, type: 3}
   <Sprite>k__BackingField: {fileID: 2292933908764646772, guid: 7f2273d1836ae7148ad6ba862159ead9, type: 3}

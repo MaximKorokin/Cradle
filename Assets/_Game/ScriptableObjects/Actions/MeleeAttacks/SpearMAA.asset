@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52f5c390e91f1144ea45c5bf3875049d, type: 3}
   m_Name: SpearMAA
   m_EditorClassIdentifier: 
-  _id: cd4150dbb51e4e2aa2736cca306e77c3
+  _id: a72b5461acafe5046a20cf24bb4d0499
   <Name>k__BackingField: Physical Attack
   <Description>k__BackingField: 
   <Icon>k__BackingField: {fileID: 6689699355126921553, guid: 692ce18cf22f2934ab8a66d461037786, type: 3}

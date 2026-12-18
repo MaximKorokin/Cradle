@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: PretorianSword
   m_EditorClassIdentifier: 
-  _id: ee2b7bc3554e42ab8764088ac4eb2c90
+  _id: f58f7226a94ffb74c9380c999514cd63
   <Name>k__BackingField: Pretorian Sword
   <Icon>k__BackingField: {fileID: 1218416773719571229, guid: 35a28de7b7888bb419551f6b7d06cf82, type: 3}
   <Sprite>k__BackingField: {fileID: -21522807587195298, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

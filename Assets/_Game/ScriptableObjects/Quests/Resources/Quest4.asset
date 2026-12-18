@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0735a31cac337694b98a5fcd5143f269, type: 3}
   m_Name: Quest4
   m_EditorClassIdentifier: 
-  _id: 4d51cb2fb27e4ed08ec33d5195f0155a
+  _id: d0adbd020681b5640a44b04d6fc670a8
   <Title>k__BackingField: Wolves4
   <Description>k__BackingField: 
   <RequiredLevel>k__BackingField: 10
+  <IsAutoCompletable>k__BackingField: 0
   <Objectives>k__BackingField:
   - rid: 3564180410443759731
   - rid: 3564180427547345043

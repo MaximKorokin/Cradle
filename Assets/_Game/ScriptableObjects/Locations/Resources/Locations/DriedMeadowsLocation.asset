@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5fb3b5a04a988f34cb0d4cd6797a2845, type: 3}
   m_Name: DriedMeadowsLocation
   m_EditorClassIdentifier: 
-  _id: aa9d371b1be346168ef77b8eb9505b4f
+  _id: 4b198a041011eeb478bc9174b6ec1792
   <DisplayName>k__BackingField: Dried Meadows
   <SceneName>k__BackingField: Loc_DriedMeadows
   <Type>k__BackingField: 2
+  <ReviveLocationTransitionDefinition>k__BackingField: {fileID: 0}

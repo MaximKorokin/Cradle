@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79116d10ba7a0044980441119a7c653d, type: 3}
   m_Name: I_BloodStone
   m_EditorClassIdentifier: 
-  _id: 193c9d5a3f374441964f6999a45870b5
+  _id: 4d39c39f0c19e6241846c78300243483
   <Name>k__BackingField: Blood Stone
   <Icon>k__BackingField: {fileID: -3267301643039810566, guid: dea6515f09b35bf46a70f33867f17cf8, type: 3}
   <Category>k__BackingField: 10

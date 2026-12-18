@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: NorthSpear
   m_EditorClassIdentifier: 
-  _id: 3f181aa842044ea38f5bf0caa6d1504d
+  _id: 68a75f79ff9e55b4b9bde803391ad646
   <Name>k__BackingField: North Spear
   <Icon>k__BackingField: {fileID: -4913374466338200014, guid: a88464ac584572d4198f7e0bc568f304, type: 3}
   <Sprite>k__BackingField: {fileID: -761887118410055393, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

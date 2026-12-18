@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: AchamothBeads
   m_EditorClassIdentifier: 
-  _id: 14b27d654efa4068b34b69cca156d7cf
+  _id: 82a9c7b7845f5a34c84f6db1d886e4ed
   <Name>k__BackingField: Achamoth Beads
   <Icon>k__BackingField: {fileID: -2239954216375100083, guid: 5c05dcc7afc6fd948bfa6c964069d44b, type: 3}
   <Sprite>k__BackingField: {fileID: -7251375074668025870, guid: 8d65e01f0a390a446a17d9b7e9e8d8c8, type: 3}

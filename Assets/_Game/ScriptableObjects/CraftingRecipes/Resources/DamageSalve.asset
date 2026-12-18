@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4abb98880cd871498f4e5891842ea18, type: 3}
   m_Name: DamageSalve
   m_EditorClassIdentifier: 
-  _id: 2e813dabd185441f9d584df94380b3d5
+  _id: 1098ee1cd614fd24091a5df56f7c9be4
   <Ingredients>k__BackingField:
   - <Item>k__BackingField: {fileID: 11400000, guid: 9d11b5ca4dd65b244bac0d3f06e40810, type: 2}
     <Amount>k__BackingField: 1

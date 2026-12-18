@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: DarkPlateArmor
   m_EditorClassIdentifier: 
-  _id: 46ee87c9a8914802bdcdbd893eece3ad
+  _id: 78857461f690a444f87dd2535cac3fa9
   <Name>k__BackingField: Dark Plate Armor
   <Icon>k__BackingField: {fileID: 4955814886982618634, guid: 750ef120dc772e846b96bd03fabe0112, type: 3}
   <Sprite>k__BackingField: {fileID: -6382405390791700388, guid: a1a087c604dd2314a92ccefa47553a58, type: 3}

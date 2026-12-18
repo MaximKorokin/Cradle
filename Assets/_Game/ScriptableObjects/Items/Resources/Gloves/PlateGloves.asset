@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: PlateGloves
   m_EditorClassIdentifier: 
-  _id: 38e6ab6eb70c4af390bf0f547043e1d3
+  _id: 1657e0f0ed0cb2445a5ea0d4d8fd8b2c
   <Name>k__BackingField: Plate Gloves
   <Icon>k__BackingField: {fileID: -1209578721612049892, guid: fd77f23b4274969459cbb4096384d4eb, type: 3}
   <Sprite>k__BackingField: {fileID: 1121919302, guid: a1a087c604dd2314a92ccefa47553a58, type: 3}

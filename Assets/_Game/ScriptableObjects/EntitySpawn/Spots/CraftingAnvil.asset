@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8165201c216a5104385007faa191843d, type: 3}
   m_Name: CraftingAnvil
   m_EditorClassIdentifier: 
-  _id: 09be8152c997489ea174862eb1e5a438
+  _id: e75c2f8803131844db80a59de6dc2461
   <Entities>k__BackingField:
   - EntityDefinition: {fileID: 11400000, guid: 3f5cd31eecb5b3e4f943dfbcd02f7236, type: 2}
     RespawnTime: 0

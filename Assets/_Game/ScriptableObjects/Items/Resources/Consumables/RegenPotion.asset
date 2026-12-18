@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: RegenPotion
   m_EditorClassIdentifier: 
-  _id: 9897a65d55814b9bb2257bb8e56d8e47
+  _id: 1eb8bf1d044040b45afa60a8ffe865ea
   <Name>k__BackingField: Regeneration Potion
   <Icon>k__BackingField: {fileID: -5060692187931261751, guid: 36c061f7f6944534380734307273b73f, type: 3}
   <Sprite>k__BackingField: {fileID: -5060692187931261751, guid: 36c061f7f6944534380734307273b73f, type: 3}

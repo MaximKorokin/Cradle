@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: Halbert
   m_EditorClassIdentifier: 
-  _id: 8f83d64a531647418e497279ec256bab
+  _id: 483162884743537468aafbaf5034ecce
   <Name>k__BackingField: Halbert
   <Icon>k__BackingField: {fileID: 2517963339268827569, guid: d093bb5bd9db2584c876b0242dc5ef74, type: 3}
   <Sprite>k__BackingField: {fileID: 1450068543, guid: afeb16c2fa213c545ad85dfa6ad8bfc0, type: 3}

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: ReviveStone
   m_EditorClassIdentifier: 
-  _id: ebb8c2b9513748af8b0e5812e0526450
+  _id: 7e6075d7f12fe8a4781f9c63083ffd1f
   <Name>k__BackingField: Revive Stone
   <Icon>k__BackingField: {fileID: -7504705907707575231, guid: 1c1622bbb8cdb5c4aa6e995d62a0e8bb, type: 3}
   <Sprite>k__BackingField: {fileID: -7504705907707575231, guid: 1c1622bbb8cdb5c4aa6e995d62a0e8bb, type: 3}

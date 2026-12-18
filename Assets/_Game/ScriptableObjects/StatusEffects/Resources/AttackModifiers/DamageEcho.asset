@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79116d10ba7a0044980441119a7c653d, type: 3}
   m_Name: DamageEcho
   m_EditorClassIdentifier: 
-  _id: 882985cea942482f96c5663e24ef4607
+  _id: c5b5e555bcefc7e47a79e5ee84fac05f
   <Name>k__BackingField: Damage Echo
   <Icon>k__BackingField: {fileID: 1308624975233488409, guid: d5940575a81e1074daf366f2a262578c, type: 3}
   <Category>k__BackingField: 10

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0735a31cac337694b98a5fcd5143f269, type: 3}
   m_Name: Quest1
   m_EditorClassIdentifier: 
-  _id: 30f6b3f8463447bbb8edd9b6a0f671ef
+  _id: 3113e2436c589184786bd870c92c3025
   <Title>k__BackingField: Wolves
   <Description>k__BackingField: 
   <RequiredLevel>k__BackingField: 1

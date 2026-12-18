@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e737d3c8e7508f45b197dd327972b0b, type: 3}
   m_Name: PlateArmor
   m_EditorClassIdentifier: 
-  _id: de800c6f78a0458191ca66b965004697
+  _id: f189cb16d201aa548afa61d41e61d81d
   <Name>k__BackingField: Plate Armor
   <Icon>k__BackingField: {fileID: 4028549351643147551, guid: 4d8f8016514c3874698523a57c7837b2, type: 3}
   <Sprite>k__BackingField: {fileID: 3825213400521136483, guid: a1a087c604dd2314a92ccefa47553a58, type: 3}
