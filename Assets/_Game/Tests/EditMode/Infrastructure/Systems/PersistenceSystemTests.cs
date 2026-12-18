@@ -66,6 +66,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _events = new List<string>();
             _requests = new List<SpawnEntityRequest>();
             _failingSpawnLocations = new HashSet<LocationDefinition>();
+            _holdSpawns = false;
             _heldSpawns = new List<SpawnEntityRequest>();
             _context.Bus.Subscribe<SpawnEntityRequest>(request =>
             {
