@@ -15,6 +15,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
     {
         private const string DefaultSlot = "Save_0";
 
+        private readonly List<EntityDefinition> _definitions = new();
         private InMemorySaveStorage _storage;
         private GameSaveRepository _repository;
 
@@ -23,6 +24,16 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         {
             _storage = new InMemorySaveStorage();
             _repository = new GameSaveRepository(_storage, new JsonSaveSerializer());
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            for (int i = 0; i < _definitions.Count; i++)
+            {
+                UnityEngine.Object.DestroyImmediate(_definitions[i]);
+            }
+            _definitions.Clear();
         }
 
         [Test]
@@ -51,7 +62,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         [Test]
         public void LoadGameSave_StoredSaveWithEntities_RestoresEntitiesAndWindowPositions()
         {
-            StoreSave("slot", withWindow: true);
+            StoreSave("slot", true);
             var service = CreateService();
 
             service.LoadGameSave("slot");
@@ -117,7 +128,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         [Test]
         public void FlushGameSave_SetsVersionAndTimestamp()
         {
-            StoreSave("slot", withWindow: false, version: 0, savedAtUtc: 0);
+            StoreSave("slot", false, 0, 0);
             var service = CreateService();
             service.LoadGameSave("slot");
             var before = DateTime.UtcNow.Ticks;
@@ -132,7 +143,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         [Test]
         public void ResetGameSave_DefaultSlot_KeepsOnlyWindowsOnDisk()
         {
-            StoreSave(DefaultSlot, withWindow: true);
+            StoreSave(DefaultSlot, true);
             var service = CreateService();
             service.LoadGameSave(null);
 
@@ -147,7 +158,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         [Test]
         public void ResetGameSave_OtherSlotLoaded_WipesLoadedSlot()
         {
-            StoreSave("slot", withWindow: true);
+            StoreSave("slot", true);
             var service = CreateService();
             service.LoadGameSave("slot");
 
@@ -159,7 +170,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         [Test]
         public void ResetGameSave_ThenFlush_DoesNotRestoreOldSave()
         {
-            StoreSave(DefaultSlot, withWindow: true);
+            StoreSave(DefaultSlot, true);
             var service = CreateService();
             service.LoadGameSave(null);
 
@@ -215,33 +226,24 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         {
             var service = CreateService();
             service.LoadGameSave(DefaultSlot);
-            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
-            definition.name = "Chest";
-            var entity = new Entity(definition);
-            entity.AddModule(new PersistenceModule());
+            var entity = CreateEntity("Chest", true);
 
             LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
             service.SaveEntity(entity);
             service.FlushGameSave(DefaultSlot);
 
             Assert.AreEqual(0, _repository.Load(DefaultSlot).EntitySaves.Count);
-            UnityEngine.Object.DestroyImmediate(definition);
         }
 
         [Test]
-        public void LoadEntity_PersistentEntityWithoutKey_LogsErrorAndAppliesNothing()
+        public void LoadEntity_PersistentEntityWithoutKey_LogsError()
         {
             var service = CreateService();
             service.LoadGameSave(DefaultSlot);
-            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
-            definition.name = "Chest";
-            var entity = new Entity(definition);
-            entity.AddModule(new PersistenceModule());
+            var entity = CreateEntity("Chest", true);
 
             LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
             service.LoadEntity(entity);
-
-            UnityEngine.Object.DestroyImmediate(definition);
         }
 
         [Test]
@@ -249,31 +251,24 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         {
             var service = CreateService();
             service.LoadGameSave(DefaultSlot);
-            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
-            definition.name = "Rock";
-            var entity = new Entity(definition);
+            var entity = CreateEntity("Rock", false);
 
             LogAssert.Expect(LogType.Warning, new Regex("'Rock' has no persistence module"));
             service.SaveEntity(entity);
             service.FlushGameSave(DefaultSlot);
 
             Assert.AreEqual(0, _repository.Load(DefaultSlot).EntitySaves.Count);
-            UnityEngine.Object.DestroyImmediate(definition);
         }
 
         [Test]
-        public void LoadEntity_EntityWithoutPersistenceModule_LogsWarningAndAppliesNothing()
+        public void LoadEntity_EntityWithoutPersistenceModule_LogsWarning()
         {
             var service = CreateService();
             service.LoadGameSave(DefaultSlot);
-            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
-            definition.name = "Rock";
-            var entity = new Entity(definition);
+            var entity = CreateEntity("Rock", false);
 
             LogAssert.Expect(LogType.Warning, new Regex("'Rock' has no persistence module"));
             service.LoadEntity(entity);
-
-            UnityEngine.Object.DestroyImmediate(definition);
         }
 
         private void StoreSave(string slot, bool withWindow, int version = 1, long savedAtUtc = 1)
@@ -296,6 +291,20 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         private SaveService CreateService()
         {
             return new SaveService(_repository, null);
+        }
+
+        private Entity CreateEntity(string definitionName, bool withPersistenceModule)
+        {
+            var definition = ScriptableObject.CreateInstance<EntityDefinition>();
+            definition.name = definitionName;
+            _definitions.Add(definition);
+
+            var entity = new Entity(definition);
+            if (withPersistenceModule)
+            {
+                entity.AddModule(new PersistenceModule());
+            }
+            return entity;
         }
     }
 }
