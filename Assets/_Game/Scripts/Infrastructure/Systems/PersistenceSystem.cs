@@ -23,7 +23,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly EntityDefinitionCatalog _entityDefinitionCatalog;
         private readonly LocationCatalog _locationCatalog;
 
-        private bool _isGameLoaded;
+        private bool _canSaveGame;
 
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
@@ -76,8 +76,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnSaveGameRequested(SaveGameRequest r)
         {
-            // Until the root entities have spawned, the live world is incomplete and would overwrite the stored save
-            if (!_isGameLoaded)
+            // Until every root entity has spawned, the live world is incomplete and would overwrite the stored save
+            if (!_canSaveGame)
             {
                 return;
             }
@@ -104,6 +104,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         /// </summary>
         private async Task StartGameAsync()
         {
+            var allRootsSpawned = true;
             try
             {
                 var rootSpawns = new List<(string PersistenceKey, EntityDefinition Definition, LocationPlacement Placement)>();
@@ -124,15 +125,19 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
                 foreach (var rootSpawn in rootSpawns)
                 {
-                    await SpawnRootAsync(rootSpawn.PersistenceKey, rootSpawn.Definition, rootSpawn.Placement);
+                    if (!await SpawnRootAsync(rootSpawn.PersistenceKey, rootSpawn.Definition, rootSpawn.Placement))
+                    {
+                        allRootsSpawned = false;
+                    }
                 }
             }
             catch (Exception exception)
             {
                 SLog.Exception(exception);
+                allRootsSpawned = false;
             }
 
-            _isGameLoaded = true;
+            _canSaveGame = allRootsSpawned;
             GlobalEventBus.Publish(new GameLoadedEvent());
         }
 
@@ -148,11 +153,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         }
 
         /// <summary>A root entity that does not spawn at its saved place gets one more try at the new game location.</summary>
-        private async Task SpawnRootAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)
+        private async Task<bool> SpawnRootAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)
         {
             if (await SpawnRootAtAsync(persistenceKey, definition, placement) != null)
             {
-                return;
+                return true;
             }
 
             var newGamePlacement = NewGamePlacement;
@@ -160,7 +165,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             if (await SpawnRootAtAsync(persistenceKey, definition, newGamePlacement) == null)
             {
                 SLog.Error($"Root entity '{definition.name}' did not spawn at the new game location '{newGamePlacement.Location.name}' either.");
+                return false;
             }
+            return true;
         }
 
         private Task<Entity> SpawnRootAtAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)

@@ -245,6 +245,21 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void SaveGame_RootDidNotSpawnAnywhere_LeavesStoredSaveUnchanged()
+        {
+            StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _failingSpawnLocations.Add(_meadows);
+            _failingSpawnLocations.Add(_camp);
+            LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
+            LogAssert.Expect(LogType.Error, new Regex("did not spawn at the new game location 'Camp' either"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.AreEqual(0, _saveSlots.Repository.Load<GameSave>(SaveSlotKey).SavedAtUtc);
+        }
+
+        [Test]
         public void SaveGame_AfterGameLoaded_WritesSave()
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
