@@ -65,7 +65,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void SaveEntity(Entity entity)
         {
-            if (!TryGetPersistenceKey(entity, out var persistenceKey))
+            if (!TryGetPersistenceKey(entity, "save", out var persistenceKey))
             {
                 return;
             }
@@ -75,7 +75,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public void LoadEntity(Entity entity)
         {
-            if (!TryGetPersistenceKey(entity, out var persistenceKey))
+            if (!TryGetPersistenceKey(entity, "load", out var persistenceKey))
             {
                 return;
             }
@@ -162,17 +162,17 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             _currentSave.WindowSaves = new();
         }
 
-        private static bool TryGetPersistenceKey(Entity entity, out string persistenceKey)
+        private static bool TryGetPersistenceKey(Entity entity, string operation, out string persistenceKey)
         {
             persistenceKey = null;
             if (!entity.TryGetModule<PersistenceModule>(out var persistenceModule))
             {
-                SLog.Warn($"Entity '{entity.Id}' of '{entity.Definition.name}' has no persistence module.");
+                SLog.Warn($"Cannot {operation} entity '{entity.Id}' of '{entity.Definition.name}': it has no persistence module.");
                 return false;
             }
             if (!persistenceModule.HasKey)
             {
-                SLog.Error($"Entity '{entity.Id}' of '{entity.Definition.name}' has no persistence key.");
+                SLog.Error($"Cannot {operation} entity '{entity.Id}' of '{entity.Definition.name}': it has no persistence key.");
                 return false;
             }
 
