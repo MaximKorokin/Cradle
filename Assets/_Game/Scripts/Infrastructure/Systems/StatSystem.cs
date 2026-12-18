@@ -26,7 +26,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly ItemSetDefinitionCatalog _itemSetCatalog;
 
         // Includes dead entities, so modifiers from equipment and status effects that change while dead are applied
-        private static readonly EntityQuery StatSourcesQuery =
+        private readonly EntityQuery _statSourcesQuery =
             new EntityQuery(
                 RestrictionState.Disabled,
                 new[] { typeof(StatModule), typeof(HealthModule), typeof(RestrictionStateModule), }
@@ -51,11 +51,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _levelingConfig = levelingConfig;
             _itemSetCatalog = itemSetCatalog;
 
-            TrackEntityEvent<EquipmentChangedEvent>(OnEquipmentChanged, StatSourcesQuery);
-            TrackEntityEvent<InventoryChangedEvent>(OnInventoryChanged, StatSourcesQuery);
-            TrackEntityEvent<StatusEffectChangedEvent>(OnStatusEffectChanged, StatSourcesQuery);
-            TrackEntityEvent<StatChangedEvent>(OnStatChanged, StatSourcesQuery);
-            TrackEntityEvent<LevelChangedEvent>(OnLevelChanged, StatSourcesQuery);
+            TrackEntityEvent<EquipmentChangedEvent>(OnEquipmentChanged, _statSourcesQuery);
+            TrackEntityEvent<InventoryChangedEvent>(OnInventoryChanged, _statSourcesQuery);
+            TrackEntityEvent<StatusEffectChangedEvent>(OnStatusEffectChanged, _statSourcesQuery);
+            TrackEntityEvent<StatChangedEvent>(OnStatChanged, _statSourcesQuery);
+            TrackEntityEvent<LevelChangedEvent>(OnLevelChanged, _statSourcesQuery);
             TrackEntityCreatedEvent(OnEntityCreated);
 
             TrackGlobalEvent<DamageAppliedEvent>(OnDamageApplied);
