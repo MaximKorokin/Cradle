@@ -392,6 +392,7 @@ GameObject:
   m_Component:
   - component: {fileID: 534428671}
   - component: {fileID: 534428672}
+  - component: {fileID: 534428673}
   m_Layer: 0
   m_Name: AchamothSpawnPoint
   m_TagString: Untagged
@@ -426,8 +427,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _id: 534428672
   <Definition>k__BackingField: {fileID: 11400000, guid: 9f13971a9d4971c4b9daa8b44a922450, type: 2}
+--- !u!114 &534428673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534428670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcc5b17f4fb66564493f82fef9ba7d6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Assets._Game.Scripts.Shared.PersistentSceneId
+  _id: 534428673
 --- !u!1 &668967547
 GameObject:
   m_ObjectHideFlags: 0
@@ -438,6 +451,7 @@ GameObject:
   m_Component:
   - component: {fileID: 668967548}
   - component: {fileID: 668967549}
+  - component: {fileID: 668967550}
   m_Layer: 0
   m_Name: ChestSpawnPoint
   m_TagString: Untagged
@@ -472,8 +486,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _id: 668967549
   <Definition>k__BackingField: {fileID: 11400000, guid: 86ced898d77a2fe42a844ce70423fba8, type: 2}
+--- !u!114 &668967550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 668967547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcc5b17f4fb66564493f82fef9ba7d6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Assets._Game.Scripts.Shared.PersistentSceneId
+  _id: 668967550
 --- !u!1 &786990478
 GameObject:
   m_ObjectHideFlags: 0
@@ -614,6 +640,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1045278632}
   - component: {fileID: 1045278633}
+  - component: {fileID: 1045278634}
   m_Layer: 0
   m_Name: CraftingAnvilSpawnPoint
   m_TagString: Untagged
@@ -648,8 +675,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _id: 1045278633
   <Definition>k__BackingField: {fileID: 11400000, guid: e75c2f8803131844db80a59de6dc2461, type: 2}
+--- !u!114 &1045278634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1045278631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcc5b17f4fb66564493f82fef9ba7d6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Assets._Game.Scripts.Shared.PersistentSceneId
+  _id: 1045278634
 --- !u!1 &1114486020
 GameObject:
   m_ObjectHideFlags: 0
@@ -710,6 +749,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1124247647}
   - component: {fileID: 1124247648}
+  - component: {fileID: 1124247649}
   m_Layer: 0
   m_Name: StorageChestSpawnPoint
   m_TagString: Untagged
@@ -744,8 +784,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _id: 1124247648
   <Definition>k__BackingField: {fileID: 11400000, guid: adc2576afb365e24a9b8a28c62d088a4, type: 2}
+--- !u!114 &1124247649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1124247646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcc5b17f4fb66564493f82fef9ba7d6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Assets._Game.Scripts.Shared.PersistentSceneId
+  _id: 1124247649
 --- !u!1 &1299263623
 GameObject:
   m_ObjectHideFlags: 0
@@ -756,6 +808,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1299263624}
   - component: {fileID: 1299263625}
+  - component: {fileID: 1299263626}
   m_Layer: 0
   m_Name: MerchantSpawnPoint
   m_TagString: Untagged
@@ -790,8 +843,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dfc52df7b61d447a5b56a5fdb9370e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _id: 1299263625
   <Definition>k__BackingField: {fileID: 11400000, guid: 604b4b72e7be34443a2abd3ba8026dc0, type: 2}
+--- !u!114 &1299263626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1299263623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcc5b17f4fb66564493f82fef9ba7d6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Assets._Game.Scripts.Shared.PersistentSceneId
+  _id: 1299263626
 --- !u!1 &1312095440
 GameObject:
   m_ObjectHideFlags: 0
