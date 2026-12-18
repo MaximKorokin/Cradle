@@ -7,7 +7,7 @@ public static class PersistentIdMenu
     public static void SyncAll()
     {
         var assetCount = DefinitionIdSync.SyncAllAssets();
-        var sceneCount = SpawnSpotMarkerIdSync.SyncAllScenes();
+        var sceneCount = SceneObjectIdSync.SyncAllScenes();
         SLog.Info($"Updated ids in {assetCount} definition assets and {sceneCount} scenes.");
     }
 }

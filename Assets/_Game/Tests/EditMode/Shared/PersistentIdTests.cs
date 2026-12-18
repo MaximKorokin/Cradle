@@ -1,5 +1,4 @@
 ﻿using Assets._Game.Scripts.Locations;
-using Assets._Game.Scripts.Locations.Markers;
 using Assets._Game.Scripts.Shared;
 using NUnit.Framework;
 using UnityEditor;
@@ -86,15 +85,15 @@ namespace Assets._Game.Tests.EditMode.Shared
         }
 
         [Test]
-        public void SaveScene_DuplicatedMarker_EachMarkerGetsItsOwnLocalId()
+        public void SaveScene_DuplicatedObject_EachObjectGetsItsOwnLocalId()
         {
             _scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            EditorSceneManager.SaveScene(_scene, $"{TempFolder}/Markers.unity");
-            var originalObject = new GameObject("Spot");
-            var original = originalObject.AddComponent<EntitySpawnSpotMarker>();
+            EditorSceneManager.SaveScene(_scene, $"{TempFolder}/Objects.unity");
+            var originalObject = new GameObject("Object");
+            var original = originalObject.AddComponent<PersistentSceneId>();
             EditorSceneManager.SaveScene(_scene);
             var originalId = original.Id;
-            var copy = Object.Instantiate(originalObject).GetComponent<EntitySpawnSpotMarker>();
+            var copy = Object.Instantiate(originalObject).GetComponent<PersistentSceneId>();
 
             EditorSceneManager.SaveScene(_scene);
 
@@ -106,16 +105,16 @@ namespace Assets._Game.Tests.EditMode.Shared
         }
 
         [Test]
-        public void SaveScene_TwoInstancesOfOnePrefab_EachMarkerGetsItsOwnId()
+        public void SaveScene_TwoInstancesOfOnePrefab_EachInstanceGetsItsOwnId()
         {
             _scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            EditorSceneManager.SaveScene(_scene, $"{TempFolder}/Markers.unity");
-            var template = new GameObject("Spot");
-            template.AddComponent<EntitySpawnSpotMarker>();
-            var prefab = PrefabUtility.SaveAsPrefabAsset(template, $"{TempFolder}/Spot.prefab");
+            EditorSceneManager.SaveScene(_scene, $"{TempFolder}/Objects.unity");
+            var template = new GameObject("Object");
+            template.AddComponent<PersistentSceneId>();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(template, $"{TempFolder}/Object.prefab");
             Object.DestroyImmediate(template);
-            var first = ((GameObject)PrefabUtility.InstantiatePrefab(prefab)).GetComponent<EntitySpawnSpotMarker>();
-            var second = ((GameObject)PrefabUtility.InstantiatePrefab(prefab)).GetComponent<EntitySpawnSpotMarker>();
+            var first = ((GameObject)PrefabUtility.InstantiatePrefab(prefab)).GetComponent<PersistentSceneId>();
+            var second = ((GameObject)PrefabUtility.InstantiatePrefab(prefab)).GetComponent<PersistentSceneId>();
 
             EditorSceneManager.SaveScene(_scene);
 
@@ -125,19 +124,19 @@ namespace Assets._Game.Tests.EditMode.Shared
         }
 
         [Test]
-        public void SaveScene_FirstSaveOfNewScene_FileHasMarkerId()
+        public void SaveScene_FirstSaveOfNewScene_FileHasSceneId()
         {
-            var path = $"{TempFolder}/Markers.unity";
+            var path = $"{TempFolder}/Objects.unity";
             _scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("Spot").AddComponent<EntitySpawnSpotMarker>();
+            new GameObject("Object").AddComponent<PersistentSceneId>();
 
             EditorSceneManager.SaveScene(_scene, path);
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             _scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-            var marker = _scene.GetRootGameObjects()[0].GetComponent<EntitySpawnSpotMarker>();
-            Assert.IsFalse(string.IsNullOrWhiteSpace(marker.Id));
-            Assert.AreEqual(ExpectedId(marker), marker.Id);
+            var persistentId = _scene.GetRootGameObjects()[0].GetComponent<PersistentSceneId>();
+            Assert.IsFalse(string.IsNullOrWhiteSpace(persistentId.Id));
+            Assert.AreEqual(ExpectedId(persistentId), persistentId.Id);
         }
 
         [Test]
@@ -149,7 +148,7 @@ namespace Assets._Game.Tests.EditMode.Shared
             EditorSceneManager.SaveScene(unloadedScene, $"{TempFolder}/Unloaded.unity");
             EditorSceneManager.CloseScene(unloadedScene, false);
 
-            var changed = SpawnSpotMarkerIdSync.SyncScene(unloadedScene);
+            var changed = SceneObjectIdSync.SyncScene(unloadedScene);
 
             Assert.IsFalse(changed);
         }
@@ -159,7 +158,7 @@ namespace Assets._Game.Tests.EditMode.Shared
         {
             Assert.IsTrue(GlobalObjectId.TryParse("GlobalObjectId_V1-2-0123456789abcdef0123456789abcdef-123-0", out var globalId));
 
-            var id = SpawnSpotMarkerIdSync.FormatSceneObjectId(globalId);
+            var id = SceneObjectIdSync.FormatSceneObjectId(globalId);
 
             Assert.AreEqual("123", id);
         }
@@ -169,14 +168,14 @@ namespace Assets._Game.Tests.EditMode.Shared
         {
             Assert.IsTrue(GlobalObjectId.TryParse("GlobalObjectId_V1-2-0123456789abcdef0123456789abcdef-123-456", out var globalId));
 
-            var id = SpawnSpotMarkerIdSync.FormatSceneObjectId(globalId);
+            var id = SceneObjectIdSync.FormatSceneObjectId(globalId);
 
             Assert.AreEqual("123_456", id);
         }
 
-        private static string ExpectedId(EntitySpawnSpotMarker marker)
+        private static string ExpectedId(PersistentSceneId persistentId)
         {
-            return SpawnSpotMarkerIdSync.FormatSceneObjectId(GlobalObjectId.GetGlobalObjectIdSlow(marker));
+            return SceneObjectIdSync.FormatSceneObjectId(GlobalObjectId.GetGlobalObjectIdSlow(persistentId));
         }
     }
 }

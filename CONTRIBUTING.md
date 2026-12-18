@@ -218,6 +218,7 @@ These rules decide where state and logic live. Check a design against them befor
 ### Data and persistence
 
 - Authored content is ScriptableObjects derived from `GuidScriptableObject` and looked up by id through catalogs.
+- Scene objects whose state is saved carry a `PersistentSceneId` component and use its id; the editor writes it, as it does for `GuidScriptableObject` assets. The id names the game object, not a component, so a component that saves state under it adds its own key prefix.
 - UI and other long-lived consumers reference runtime entities by `EntryRef` (usually `IReadOnlyObservableData<EntryRef>`), not by holding the `Entity`.
 - Global tuning values go into a `...Config` and are exposed through `ConfigReferences`.
 - Saved data goes through `SaveService`; custom data types need an `IDataCodec`.

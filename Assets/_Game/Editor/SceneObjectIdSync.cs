@@ -1,14 +1,14 @@
-﻿using Assets._Game.Scripts.Locations.Markers;
+﻿using Assets._Game.Scripts.Shared;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 
 [InitializeOnLoad]
-public static class SpawnSpotMarkerIdSync
+public static class SceneObjectIdSync
 {
     private const string GameRootFolder = "Assets/_Game";
 
-    static SpawnSpotMarkerIdSync()
+    static SceneObjectIdSync()
     {
         EditorSceneManager.sceneSaving += OnSceneSaving;
         EditorSceneManager.sceneSaved += OnSceneSaved;
@@ -25,16 +25,16 @@ public static class SpawnSpotMarkerIdSync
         var roots = scene.GetRootGameObjects();
         for (int i = 0; i < roots.Length; i++)
         {
-            var markers = roots[i].GetComponentsInChildren<EntitySpawnSpotMarker>(true);
-            for (int j = 0; j < markers.Length; j++)
+            var persistentIds = roots[i].GetComponentsInChildren<PersistentSceneId>(true);
+            for (int j = 0; j < persistentIds.Length; j++)
             {
-                var globalId = GlobalObjectId.GetGlobalObjectIdSlow(markers[j]);
+                var globalId = GlobalObjectId.GetGlobalObjectIdSlow(persistentIds[j]);
                 if (globalId.targetObjectId == 0)
                 {
                     continue;
                 }
 
-                changed |= PersistentIdWriter.Write(markers[j], EntitySpawnSpotMarker.IdPropertyName, FormatSceneObjectId(globalId));
+                changed |= PersistentIdWriter.Write(persistentIds[j], PersistentSceneId.IdPropertyName, FormatSceneObjectId(globalId));
             }
         }
         return changed;
