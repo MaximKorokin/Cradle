@@ -15,10 +15,13 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
         public SaveSlotTestContext(int saveSlotCount)
         {
-            Repository = new SaveRepository(new InMemorySaveStorage(), new JsonSaveSerializer());
+            Storage = new InMemorySaveStorage();
+            Repository = new SaveRepository(Storage, new JsonSaveSerializer());
             _saveSlotsConfig = ScriptableObject.CreateInstance<SaveSlotsConfig>();
             ItemTestContext.SetAutoProperty(_saveSlotsConfig, nameof(SaveSlotsConfig.SaveSlotCount), saveSlotCount);
         }
+
+        public InMemorySaveStorage Storage { get; }
 
         public SaveRepository Repository { get; }
 

@@ -2,6 +2,9 @@
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 {
@@ -68,6 +71,19 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             Assert.IsTrue(saveSlots[2].IsUsed);
             Assert.AreEqual(42, saveSlots[2].SavedAtUtc);
+        }
+
+        [Test]
+        public void GetSaveSlots_UnreadableGameSave_DeletesItAndReportsEmptySlot()
+        {
+            _context.Storage.SaveText("Save_1", "{ not json");
+            var service = _context.CreateSaveSlotService();
+
+            LogAssert.Expect(LogType.Warning, new Regex("save slot 'Save_1' cannot be read"));
+            var saveSlots = service.GetSaveSlots();
+
+            Assert.IsFalse(saveSlots[1].IsUsed);
+            Assert.IsNull(_context.Repository.Load<GameSave>("Save_1"));
         }
 
         [Test]

@@ -23,8 +23,8 @@ Top-level script folders:
 | `Locations` | Location scenes, markers and the location lifetime scope (`Core`). |
 | `MainMenu` | Main menu scope, view, controller and its sections (`Sections`). |
 | `Quests` | Quest definitions, objectives, progress. |
-| `UI` | UI scope (`Core`), UI systems, windows, views, view controllers, data aggregators, data formatters, common widgets. |
 | `Shared` | Code with no feature ownership: extensions, utils, attributes, small Unity helpers, `SLog`. |
+| `UI` | UI scope (`Core`), UI systems, windows, views, view controllers, data aggregators, data formatters, common widgets. |
 
 ## Code style
 

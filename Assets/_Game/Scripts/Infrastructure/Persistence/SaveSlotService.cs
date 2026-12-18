@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Configs;
+using Assets._Game.Scripts.Shared;
 using System;
 using System.Collections.Generic;
 
@@ -75,7 +76,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public GameSave LoadActiveGameSave()
         {
-            return _saveRepository.Load<GameSave>(ActiveSaveSlotKey);
+            return LoadGameSave(ActiveSaveSlotKey);
         }
 
         public void SaveActiveGameSave(GameSave gameSave)
@@ -86,8 +87,22 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         private SaveSlot GetSaveSlot(string saveSlotKey)
         {
-            var gameSave = _saveRepository.Load<GameSave>(saveSlotKey);
+            var gameSave = LoadGameSave(saveSlotKey);
             return new SaveSlot(saveSlotKey, gameSave != null, gameSave?.SavedAtUtc ?? 0);
+        }
+
+        private GameSave LoadGameSave(string saveSlotKey)
+        {
+            try
+            {
+                return _saveRepository.Load<GameSave>(saveSlotKey);
+            }
+            catch (Exception exception)
+            {
+                SLog.Warn($"Game save in save slot '{saveSlotKey}' cannot be read and is deleted: {exception.Message}");
+                _saveRepository.Delete(saveSlotKey);
+                return null;
+            }
         }
 
         private void ThrowIfUnknown(string saveSlotKey)
