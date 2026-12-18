@@ -5,15 +5,12 @@ using System.Collections.Generic;
 namespace Assets._Game.Scripts.Infrastructure.Persistence
 {
     /// <summary>
-    /// Owns the save slots: which one the game session plays, their game saves and their summaries for the main menu.
+    /// Owns the save slots: which one the game session plays and the game save stored in each of them.
     /// </summary>
     public sealed class SaveSlotService
     {
-        private const string SaveSlotSummariesKey = "SaveSlots";
-
         private readonly SaveRepository _saveRepository;
         private readonly string[] _saveSlotKeys;
-        private readonly Dictionary<string, SaveSlotSummary> _saveSlotSummaries;
 
         public event Action SaveSlotsChanged;
 
@@ -35,8 +32,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
                 _saveSlotKeys[i] = $"Save_{i}";
             }
             ActiveSaveSlotKey = _saveSlotKeys[0];
-
-            _saveSlotSummaries = _saveRepository.Load<Dictionary<string, SaveSlotSummary>>(SaveSlotSummariesKey) ?? new();
         }
 
         public IReadOnlyList<SaveSlot> GetSaveSlots()
@@ -75,8 +70,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         {
             ThrowIfUnknown(saveSlotKey);
             _saveRepository.Delete(saveSlotKey);
-            _saveSlotSummaries.Remove(saveSlotKey);
-            _saveRepository.Save(SaveSlotSummariesKey, _saveSlotSummaries);
             SaveSlotsChanged?.Invoke();
         }
 
@@ -88,15 +81,13 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         public void SaveActiveGameSave(GameSave gameSave)
         {
             _saveRepository.Save(ActiveSaveSlotKey, gameSave);
-            _saveSlotSummaries[ActiveSaveSlotKey] = new SaveSlotSummary { SavedAtUtc = gameSave.SavedAtUtc };
-            _saveRepository.Save(SaveSlotSummariesKey, _saveSlotSummaries);
             SaveSlotsChanged?.Invoke();
         }
 
         private SaveSlot GetSaveSlot(string saveSlotKey)
         {
-            var savedAtUtc = _saveSlotSummaries.TryGetValue(saveSlotKey, out var summary) ? summary.SavedAtUtc : 0;
-            return new SaveSlot(saveSlotKey, _saveRepository.Exists(saveSlotKey), savedAtUtc);
+            var gameSave = _saveRepository.Load<GameSave>(saveSlotKey);
+            return new SaveSlot(saveSlotKey, gameSave != null, gameSave?.SavedAtUtc ?? 0);
         }
 
         private void ThrowIfUnknown(string saveSlotKey)
@@ -112,7 +103,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
     {
         public readonly string Key;
         public readonly bool IsUsed;
-        /// <summary>UTC ticks of the last save, or 0 when the slot has no summary.</summary>
+        /// <summary>UTC ticks of the last save, or 0 for an empty slot.</summary>
         public readonly long SavedAtUtc;
 
         public SaveSlot(string key, bool isUsed, long savedAtUtc)
@@ -121,10 +112,5 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             IsUsed = isUsed;
             SavedAtUtc = savedAtUtc;
         }
-    }
-
-    public sealed class SaveSlotSummary
-    {
-        public long SavedAtUtc;
     }
 }

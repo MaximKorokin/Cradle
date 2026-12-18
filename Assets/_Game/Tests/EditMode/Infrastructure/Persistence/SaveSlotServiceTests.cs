@@ -60,14 +60,14 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        public void GetSaveSlots_GameSaveWithoutSummary_IsUsedWithoutTime()
+        public void GetSaveSlots_GameSaveStoredUnderSaveSlotKey_ReturnsItsTime()
         {
             _context.Repository.Save("Save_2", CreateGameSave(42));
 
             var saveSlots = _context.CreateSaveSlotService().GetSaveSlots();
 
             Assert.IsTrue(saveSlots[2].IsUsed);
-            Assert.AreEqual(0, saveSlots[2].SavedAtUtc);
+            Assert.AreEqual(42, saveSlots[2].SavedAtUtc);
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         }
 
         [Test]
-        public void DeleteSaveSlot_UsedSaveSlot_RemovesGameSaveAndSummaryAndRaisesChanged()
+        public void DeleteSaveSlot_UsedSaveSlot_RemovesGameSaveAndRaisesChanged()
         {
             var service = _context.CreateSaveSlotService();
             service.SaveActiveGameSave(CreateGameSave(42));
@@ -93,8 +93,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             service.DeleteSaveSlot("Save_0");
 
             Assert.IsFalse(service.GetSaveSlots()[0].IsUsed);
-            Assert.IsFalse(_context.Repository.Exists("Save_0"));
-            Assert.AreEqual(0, _context.CreateSaveSlotService().GetSaveSlots()[0].SavedAtUtc);
+            Assert.IsNull(_context.Repository.Load<GameSave>("Save_0"));
             Assert.AreEqual(1, changedCount);
         }
 

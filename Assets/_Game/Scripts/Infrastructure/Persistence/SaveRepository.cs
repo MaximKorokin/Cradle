@@ -23,11 +23,6 @@
             return _serializer.Deserialize<T>(json);
         }
 
-        public bool Exists(string key)
-        {
-            return _storage.Exists(key);
-        }
-
         public void Delete(string key)
         {
             _storage.Delete(key);

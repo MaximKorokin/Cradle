@@ -138,6 +138,7 @@ namespace Assets._Game.Scripts.Infrastructure.Game
             builder.Register<CraftingSystem>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<QuestSystem>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ResetSystem>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<SceneFlowSystem>(Lifetime.Singleton).AsImplementedInterfaces();
 
             builder.Register<GameAnalyticsSystem>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<GameLoggingService>(Lifetime.Singleton);

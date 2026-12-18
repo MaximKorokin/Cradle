@@ -113,7 +113,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             _repository.Delete("slot");
 
-            Assert.IsFalse(_repository.Exists("slot"));
             Assert.IsNull(_repository.Load<GameSave>("slot"));
         }
     }

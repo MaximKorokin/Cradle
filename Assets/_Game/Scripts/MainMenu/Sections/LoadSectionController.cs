@@ -82,10 +82,6 @@ namespace Assets._Game.Scripts.MainMenu.Sections
             {
                 return "Empty";
             }
-            if (saveSlot.SavedAtUtc == 0)
-            {
-                return "Saved";
-            }
             return new DateTime(saveSlot.SavedAtUtc, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
         }
     }

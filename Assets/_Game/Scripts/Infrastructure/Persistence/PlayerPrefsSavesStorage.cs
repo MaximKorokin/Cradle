@@ -14,11 +14,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             PlayerPrefs.SetString(key, value);
         }
 
-        public bool Exists(string key)
-        {
-            return PlayerPrefs.HasKey(key);
-        }
-
         public void Delete(string key)
         {
             PlayerPrefs.DeleteKey(key);

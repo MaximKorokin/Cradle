@@ -62,7 +62,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             service.FlushGameSave();
 
             Assert.IsTrue(_repository.Load<GameSave>("Save_1").EntitySaves.ContainsKey("player"));
-            Assert.IsFalse(_repository.Exists(FirstSaveSlot));
+            Assert.IsNull(_repository.Load<GameSave>(FirstSaveSlot));
         }
 
         [Test]
