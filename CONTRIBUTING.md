@@ -20,8 +20,8 @@ Top-level script folders:
 | `Entities` | `Entity`, entity definitions, modules (`Modules`), control/AI, interactions, stats, status effects, units, factions. |
 | `Infrastructure` | Application scope and scene flow (`App`), game lifetime scope and bootstrap (`Game`), systems (`Systems`), configs, persistence, pooling, querying, storage (catalogs/repositories), services, calculators. |
 | `Items` | Item definitions, stacks, traits, inventory, equipment, crafting, enchanting, loot, shop, commands. |
-| `MainMenu` | Main menu scope, view, controller and its sections (`Sections`). |
 | `Locations` | Location scenes, markers and the location lifetime scope (`Core`). |
+| `MainMenu` | Main menu scope, view, controller and its sections (`Sections`). |
 | `Quests` | Quest definitions, objectives, progress. |
 | `UI` | UI scope (`Core`), UI systems, windows, views, view controllers, data aggregators, data formatters, common widgets. |
 | `Shared` | Code with no feature ownership: extensions, utils, attributes, small Unity helpers, `SLog`. |

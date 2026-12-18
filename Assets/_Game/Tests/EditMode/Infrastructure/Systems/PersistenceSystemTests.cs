@@ -231,6 +231,29 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             CollectionAssert.AreEqual(new[] { "spawn", "spawn", "loaded" }, _events);
         }
 
+        [Test]
+        public void SaveGame_WhileRootSpawnIsPending_LeavesStoredSaveUnchanged()
+        {
+            StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _holdSpawns = true;
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.AreEqual(0, _saveSlots.Repository.Load<GameSave>(SaveSlotKey).SavedAtUtc);
+        }
+
+        [Test]
+        public void SaveGame_AfterGameLoaded_WritesSave()
+        {
+            StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.Greater(_saveSlots.Repository.Load<GameSave>(SaveSlotKey).SavedAtUtc, 0);
+        }
+
         private void AnswerSpawn(SpawnEntityRequest request)
         {
             if (_failingSpawnLocations.Contains(request.Placement.Location))

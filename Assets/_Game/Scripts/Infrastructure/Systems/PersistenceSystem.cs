@@ -23,6 +23,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly EntityDefinitionCatalog _entityDefinitionCatalog;
         private readonly LocationCatalog _locationCatalog;
 
+        private bool _isGameLoaded;
+
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
                 requiredModules: new[] { typeof(PersistenceModule) }
@@ -74,6 +76,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnSaveGameRequested(SaveGameRequest r)
         {
+            // Until the root entities have spawned, the live world is incomplete and would overwrite the stored save
+            if (!_isGameLoaded)
+            {
+                return;
+            }
+
             IterateMatchingEntities(entity =>
             {
                 _saveService.SaveEntity(entity);
@@ -124,6 +132,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 SLog.Exception(exception);
             }
 
+            _isGameLoaded = true;
             GlobalEventBus.Publish(new GameLoadedEvent());
         }
 
