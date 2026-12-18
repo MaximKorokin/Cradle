@@ -8,18 +8,18 @@ namespace Assets._Game.Scripts.MainMenu
     public sealed class MainMenuController : IStartable, IDisposable
     {
         private readonly MainMenuView _mainMenuView;
-        private readonly ConfirmationPanel _confirmationPanel;
+        private readonly DialogPanel _dialogPanel;
         private readonly SaveSlotService _saveSlotService;
         private readonly SceneFlowService _sceneFlowService;
 
         public MainMenuController(
             MainMenuView mainMenuView,
-            ConfirmationPanel confirmationPanel,
+            DialogPanel dialogPanel,
             SaveSlotService saveSlotService,
             SceneFlowService sceneFlowService)
         {
             _mainMenuView = mainMenuView;
-            _confirmationPanel = confirmationPanel;
+            _dialogPanel = dialogPanel;
             _saveSlotService = saveSlotService;
             _sceneFlowService = sceneFlowService;
         }
@@ -33,6 +33,11 @@ namespace Assets._Game.Scripts.MainMenu
 
             UpdateContinueButton();
             _mainMenuView.ShowSection(MainMenuSectionId.Load);
+
+            if (_sceneFlowService.TryTakeMainMenuMessage(out var message))
+            {
+                _dialogPanel.ShowMessage(message.Title, message.Text);
+            }
         }
 
         public void Dispose()
@@ -58,7 +63,7 @@ namespace Assets._Game.Scripts.MainMenu
 
         private void OnQuitButtonClicked()
         {
-            _confirmationPanel.Show("Quit Game", "Do you want to quit the game?", QuitGame);
+            _dialogPanel.ShowConfirmation("Quit Game", "Do you want to quit the game?", QuitGame);
         }
 
         private void QuitGame()

@@ -10,14 +10,14 @@ namespace Assets._Game.Scripts.MainMenu
         [SerializeField]
         private MainMenuView _mainMenuView;
         [SerializeField]
-        private ConfirmationPanel _confirmationPanel;
+        private DialogPanel _dialogPanel;
         [SerializeField]
         private LoadSection _loadSection;
 
         protected override void Configure(IContainerBuilder builder)
         {
             builder.RegisterComponent(_mainMenuView);
-            builder.RegisterComponent(_confirmationPanel);
+            builder.RegisterComponent(_dialogPanel);
             builder.RegisterEntryPoint<MainMenuController>();
 
             RegisterSections(builder);

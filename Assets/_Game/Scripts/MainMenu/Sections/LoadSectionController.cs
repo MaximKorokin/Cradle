@@ -9,7 +9,7 @@ namespace Assets._Game.Scripts.MainMenu.Sections
     public sealed class LoadSectionController : IStartable, IDisposable
     {
         private readonly LoadSection _loadSection;
-        private readonly ConfirmationPanel _confirmationPanel;
+        private readonly DialogPanel _dialogPanel;
         private readonly SaveSlotService _saveSlotService;
         private readonly SceneFlowService _sceneFlowService;
 
@@ -17,12 +17,12 @@ namespace Assets._Game.Scripts.MainMenu.Sections
 
         public LoadSectionController(
             LoadSection loadSection,
-            ConfirmationPanel confirmationPanel,
+            DialogPanel dialogPanel,
             SaveSlotService saveSlotService,
             SceneFlowService sceneFlowService)
         {
             _loadSection = loadSection;
-            _confirmationPanel = confirmationPanel;
+            _dialogPanel = dialogPanel;
             _saveSlotService = saveSlotService;
             _sceneFlowService = sceneFlowService;
         }
@@ -56,7 +56,7 @@ namespace Assets._Game.Scripts.MainMenu.Sections
 
         private void OnDeleteButtonClicked(string saveSlotKey, int saveSlotNumber)
         {
-            _confirmationPanel.Show(
+            _dialogPanel.ShowConfirmation(
                 "Delete Save",
                 $"Delete Save Slot {saveSlotNumber}? Its progress will be lost.",
                 () => _saveSlotService.DeleteSaveSlot(saveSlotKey));

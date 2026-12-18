@@ -5,7 +5,10 @@ using UnityEngine.UI;
 
 namespace Assets._Game.Scripts.MainMenu
 {
-    public sealed class ConfirmationPanel : MonoBehaviour
+    /// <summary>
+    /// Modal panel of the main menu that asks for a confirmation or shows a message.
+    /// </summary>
+    public sealed class DialogPanel : MonoBehaviour
     {
         [SerializeField]
         private TMP_Text _titleText;
@@ -13,6 +16,8 @@ namespace Assets._Game.Scripts.MainMenu
         private TMP_Text _messageText;
         [SerializeField]
         private Button _yesButton;
+        [SerializeField]
+        private TMP_Text _yesButtonText;
         [SerializeField]
         private Button _noButton;
 
@@ -24,11 +29,24 @@ namespace Assets._Game.Scripts.MainMenu
             _noButton.onClick.AddListener(OnNoButtonClicked);
         }
 
-        public void Show(string title, string message, Action onConfirmed)
+        public void ShowConfirmation(string title, string message, Action onConfirmed)
+        {
+            Show(title, message, "Yes", true);
+            _onConfirmed = onConfirmed;
+        }
+
+        public void ShowMessage(string title, string message)
+        {
+            Show(title, message, "OK", false);
+        }
+
+        private void Show(string title, string message, string yesButtonLabel, bool hasNoButton)
         {
             _titleText.text = title;
             _messageText.text = message;
-            _onConfirmed = onConfirmed;
+            _yesButtonText.text = yesButtonLabel;
+            _noButton.gameObject.SetActive(hasNoButton);
+            _onConfirmed = null;
             gameObject.SetActive(true);
         }
 

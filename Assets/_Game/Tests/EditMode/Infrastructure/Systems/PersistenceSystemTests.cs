@@ -79,6 +79,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 AnswerSpawn(request);
             });
             _context.Bus.Subscribe<GameLoadedEvent>(e => _events.Add("loaded"));
+            _context.Bus.Subscribe<GameLoadFailedEvent>(e => _events.Add("failed"));
         }
 
         [TearDown]
@@ -184,7 +185,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void LoadGame_RootDoesNotSpawnAtNewGameEntranceEither_LogsErrorAndPublishesGameLoaded()
+        public void LoadGame_RootDoesNotSpawnAtNewGameEntranceEither_LogsErrorAndPublishesGameLoadFailed()
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
             _failingSpawnLocations.Add(_meadows);
@@ -195,7 +196,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(2, _requests.Count);
-            CollectionAssert.AreEqual(new[] { "loaded" }, _events);
+            CollectionAssert.AreEqual(new[] { "failed" }, _events);
         }
 
         [Test]

@@ -17,6 +17,8 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
 
         public string ActiveSaveSlotKey { get; private set; }
 
+        public int ActiveSaveSlotNumber => Array.IndexOf(_saveSlotKeys, ActiveSaveSlotKey) + 1;
+
         public SaveSlotService(
             SaveRepository saveRepository,
             SaveSlotsConfig saveSlotsConfig)

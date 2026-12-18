@@ -384,7 +384,7 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects: []
   _mainMenuView: {fileID: 100141}
-  _confirmationPanel: {fileID: 100140}
+  _dialogPanel: {fileID: 100140}
   _loadSection: {fileID: 100096}
 --- !u!1 &100001
 GameObject:
@@ -2905,7 +2905,7 @@ GameObject:
   - component: {fileID: 100100}
   - component: {fileID: 100140}
   m_Layer: 5
-  m_Name: ConfirmationPanel
+  m_Name: DialogPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2984,6 +2984,7 @@ MonoBehaviour:
   _titleText: {fileID: 100109}
   _messageText: {fileID: 100114}
   _yesButton: {fileID: 100124}
+  _yesButtonText: {fileID: 100129}
   _noButton: {fileID: 100134}
 --- !u!1 &100101
 GameObject:

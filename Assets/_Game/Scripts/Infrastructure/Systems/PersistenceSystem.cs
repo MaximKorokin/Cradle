@@ -99,7 +99,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         }
 
         /// <summary>
-        /// Spawns the root entities of the save one after another, then announces the loaded game.
+        /// Spawns the root entities of the save one after another, then announces the loaded game,
+        /// or the failed load when a root entity does not spawn.
         /// A save without usable root records starts a new game.
         /// </summary>
         private async Task StartGameAsync()
@@ -137,7 +138,13 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 allRootsSpawned = false;
             }
 
-            _canSaveGame = allRootsSpawned;
+            if (!allRootsSpawned)
+            {
+                GlobalEventBus.Publish(new GameLoadFailedEvent());
+                return;
+            }
+
+            _canSaveGame = true;
             GlobalEventBus.Publish(new GameLoadedEvent());
         }
 
@@ -199,6 +206,10 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     }
 
     public readonly struct GameLoadedEvent : IGlobalEvent
+    {
+    }
+
+    public readonly struct GameLoadFailedEvent : IGlobalEvent
     {
     }
 }
