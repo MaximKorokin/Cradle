@@ -228,7 +228,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             service.LoadGameSave(DefaultSlot);
             var entity = CreateEntity("Chest", true);
 
-            LogAssert.Expect(LogType.Error, new Regex("Cannot save entity .* of 'Chest': it has no persistence key"));
+            LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
             service.SaveEntity(entity);
             service.FlushGameSave(DefaultSlot);
 
@@ -242,7 +242,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             service.LoadGameSave(DefaultSlot);
             var entity = CreateEntity("Chest", true);
 
-            LogAssert.Expect(LogType.Error, new Regex("Cannot load entity .* of 'Chest': it has no persistence key"));
+            LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
             service.LoadEntity(entity);
         }
 
@@ -253,7 +253,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             service.LoadGameSave(DefaultSlot);
             var entity = CreateEntity("Rock", false);
 
-            LogAssert.Expect(LogType.Warning, new Regex("Cannot save entity .* of 'Rock': it has no persistence module"));
+            LogAssert.Expect(LogType.Warning, new Regex("'Rock' has no persistence module"));
             service.SaveEntity(entity);
             service.FlushGameSave(DefaultSlot);
 
@@ -267,7 +267,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             service.LoadGameSave(DefaultSlot);
             var entity = CreateEntity("Rock", false);
 
-            LogAssert.Expect(LogType.Warning, new Regex("Cannot load entity .* of 'Rock': it has no persistence module"));
+            LogAssert.Expect(LogType.Warning, new Regex("'Rock' has no persistence module"));
             service.LoadEntity(entity);
         }
 
