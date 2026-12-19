@@ -30,10 +30,10 @@ namespace Assets._Game.Tests.EditMode.Quests
         {
             var quest = ScriptableObject.CreateInstance<QuestDefinition>();
             quest.name = title;
-            ItemTestContext.SetAutoProperty(quest, nameof(QuestDefinition.Title), title);
-            ItemTestContext.SetAutoProperty(quest, nameof(QuestDefinition.IsAutoCompletable), isAutoCompletable);
-            ItemTestContext.SetAutoProperty(quest, nameof(QuestDefinition.Reward), reward);
-            ItemTestContext.SetAutoProperty(quest, nameof(QuestDefinition.Objectives), objectives);
+            TestReflection.SetAutoProperty(quest, nameof(QuestDefinition.Title), title);
+            TestReflection.SetAutoProperty(quest, nameof(QuestDefinition.IsAutoCompletable), isAutoCompletable);
+            TestReflection.SetAutoProperty(quest, nameof(QuestDefinition.Reward), reward);
+            TestReflection.SetAutoProperty(quest, nameof(QuestDefinition.Objectives), objectives);
             _createdObjects.Add(quest);
             return quest;
         }
@@ -41,23 +41,23 @@ namespace Assets._Game.Tests.EditMode.Quests
         public static EntityKillsObjectiveDefinition CreateKillObjective(EntityDefinition entity, int requiredAmount)
         {
             var objective = new EntityKillsObjectiveDefinition();
-            ItemTestContext.SetAutoProperty(objective, nameof(EntityKillsObjectiveDefinition.Entity), entity);
-            ItemTestContext.SetAutoProperty(objective, nameof(ObjectiveDefinition.RequiredAmount), requiredAmount);
+            TestReflection.SetAutoProperty(objective, nameof(EntityKillsObjectiveDefinition.Entity), entity);
+            TestReflection.SetAutoProperty(objective, nameof(ObjectiveDefinition.RequiredAmount), requiredAmount);
             return objective;
         }
 
         public static ItemsInInventoryObjectiveDefinition CreateItemsObjective(ItemDefinition item, int requiredAmount)
         {
             var objective = new ItemsInInventoryObjectiveDefinition();
-            ItemTestContext.SetAutoProperty(objective, nameof(ItemsInInventoryObjectiveDefinition.Item), item);
-            ItemTestContext.SetAutoProperty(objective, nameof(ObjectiveDefinition.RequiredAmount), requiredAmount);
+            TestReflection.SetAutoProperty(objective, nameof(ItemsInInventoryObjectiveDefinition.Item), item);
+            TestReflection.SetAutoProperty(objective, nameof(ObjectiveDefinition.RequiredAmount), requiredAmount);
             return objective;
         }
 
         public static LevelObjectiveDefinition CreateLevelObjective(int requiredLevel)
         {
             var objective = new LevelObjectiveDefinition();
-            ItemTestContext.SetAutoProperty(objective, nameof(ObjectiveDefinition.RequiredAmount), requiredLevel);
+            TestReflection.SetAutoProperty(objective, nameof(ObjectiveDefinition.RequiredAmount), requiredLevel);
             return objective;
         }
 

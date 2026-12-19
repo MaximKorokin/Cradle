@@ -37,7 +37,7 @@ namespace Assets._Game.Tests.EditMode.Items
         public void Create_UsableAndEnchantableItem_ReturnsCompositeWithCooldownAndEnchant()
         {
             var usableTrait = new UsableTrait();
-            ItemTestContext.SetAutoProperty(usableTrait, nameof(UsableTrait.Cooldown), 2f);
+            TestReflection.SetAutoProperty(usableTrait, nameof(UsableTrait.Cooldown), 2f);
             var item = _context.CreateItem("Wand", 1, usableTrait, new EnchantableTrait());
 
             var instanceData = _context.InstanceDataFactory.Create(item.Id);

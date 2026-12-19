@@ -1,6 +1,5 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Persistence;
-using Assets._Game.Tests.EditMode.Items;
 using System;
 using UnityEngine;
 
@@ -18,7 +17,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             Storage = new InMemorySaveStorage();
             Repository = new SaveRepository(Storage, new JsonSaveSerializer());
             _saveSlotsConfig = ScriptableObject.CreateInstance<SaveSlotsConfig>();
-            ItemTestContext.SetAutoProperty(_saveSlotsConfig, nameof(SaveSlotsConfig.SaveSlotCount), saveSlotCount);
+            TestReflection.SetAutoProperty(_saveSlotsConfig, nameof(SaveSlotsConfig.SaveSlotCount), saveSlotCount);
         }
 
         public InMemorySaveStorage Storage { get; }

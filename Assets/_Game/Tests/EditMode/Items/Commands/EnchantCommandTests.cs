@@ -31,7 +31,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             _scroll = _context.Items.CreateItem("Scroll", 10);
             _stone = _context.Items.CreateItem("Stone", 10);
             _enchanting = ScriptableObject.CreateInstance<ItemEnchantingDefinition>();
-            ItemTestContext.SetField(_enchanting, "_levels", new EnchantLevelDefinition[MaxLevel]);
+            TestReflection.SetField(_enchanting, "_levels", new EnchantLevelDefinition[MaxLevel]);
             _sword = _context.Items.CreateItem("Sword", 1, CreateEnchantableTrait(_enchanting));
             _shield = _context.Items.CreateItem("Shield", 1);
         }
@@ -177,22 +177,22 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             for (int i = 0; i < rules.Length; i++)
             {
                 var failureDefinition = new EnchantFailureDefinition();
-                ItemTestContext.SetAutoProperty(failureDefinition, nameof(EnchantFailureDefinition.Type), failure);
+                TestReflection.SetAutoProperty(failureDefinition, nameof(EnchantFailureDefinition.Type), failure);
                 rules[i] = new EnchantLevelRuleDefinition();
-                ItemTestContext.SetAutoProperty(rules[i], nameof(EnchantLevelRuleDefinition.SuccessChance), successChance);
-                ItemTestContext.SetAutoProperty(rules[i], nameof(EnchantLevelRuleDefinition.Failure), failureDefinition);
+                TestReflection.SetAutoProperty(rules[i], nameof(EnchantLevelRuleDefinition.SuccessChance), successChance);
+                TestReflection.SetAutoProperty(rules[i], nameof(EnchantLevelRuleDefinition.Failure), failureDefinition);
             }
 
             var method = new EnchantMethodDefinition();
-            ItemTestContext.SetAutoProperty(method, nameof(EnchantMethodDefinition.Item), _scroll);
-            ItemTestContext.SetField(method, "_rules", rules);
-            ItemTestContext.SetField(_enchanting, "_methods", new[] { method });
+            TestReflection.SetAutoProperty(method, nameof(EnchantMethodDefinition.Item), _scroll);
+            TestReflection.SetField(method, "_rules", rules);
+            TestReflection.SetField(_enchanting, "_methods", new[] { method });
         }
 
         private static EnchantableTrait CreateEnchantableTrait(ItemEnchantingDefinition enchanting)
         {
             var trait = new EnchantableTrait();
-            ItemTestContext.SetAutoProperty(trait, nameof(EnchantableTrait.ItemEnchantingDefinition), enchanting);
+            TestReflection.SetAutoProperty(trait, nameof(EnchantableTrait.ItemEnchantingDefinition), enchanting);
             return trait;
         }
     }

@@ -4,7 +4,6 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems.Location;
 using Assets._Game.Scripts.Locations;
-using Assets._Game.Tests.EditMode.Items;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -41,8 +40,8 @@ namespace Assets._Game.Tests.EditMode.Locations
             Bus = new GlobalEventBus();
             Entities = new EntityRepository();
             Config = CreateObject<LocationConfig>();
-            ItemTestContext.SetAutoProperty(Config, nameof(LocationConfig.UnloadDelay), UnloadDelay);
-            ItemTestContext.SetAutoProperty(Config, nameof(LocationConfig.LocationSpacing), LocationSpacing);
+            TestReflection.SetAutoProperty(Config, nameof(LocationConfig.UnloadDelay), UnloadDelay);
+            TestReflection.SetAutoProperty(Config, nameof(LocationConfig.LocationSpacing), LocationSpacing);
             Loader = new FakeLocationSceneLoader();
             Service = new WorldLocationService(Bus, Entities, Loader, Config);
             Transitions = new LocationTransitionSystem(Bus, Entities, Service);
@@ -59,9 +58,9 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var location = CreateObject<LocationDefinition>();
             location.name = name;
-            ItemTestContext.SetAutoProperty(location, nameof(LocationDefinition.DisplayName), name);
-            ItemTestContext.SetAutoProperty(location, nameof(LocationDefinition.SceneName), name);
-            ItemTestContext.SetAutoProperty(location, nameof(LocationDefinition.ReviveLocationTransitionDefinition), reviveTransition);
+            TestReflection.SetAutoProperty(location, nameof(LocationDefinition.DisplayName), name);
+            TestReflection.SetAutoProperty(location, nameof(LocationDefinition.SceneName), name);
+            TestReflection.SetAutoProperty(location, nameof(LocationDefinition.ReviveLocationTransitionDefinition), reviveTransition);
             return location;
         }
 
@@ -75,7 +74,7 @@ namespace Assets._Game.Tests.EditMode.Locations
         public LocationTransitionDefinition CreateTransition(LocationDefinition location, LocationEntranceDefinition entrance = null)
         {
             var transition = CreateObject<LocationTransitionDefinition>();
-            ItemTestContext.SetAutoProperty(transition, nameof(LocationTransitionDefinition.TransitionData), new LocationTransitionData(location, entrance));
+            TestReflection.SetAutoProperty(transition, nameof(LocationTransitionDefinition.TransitionData), new LocationTransitionData(location, entrance));
             return transition;
         }
 

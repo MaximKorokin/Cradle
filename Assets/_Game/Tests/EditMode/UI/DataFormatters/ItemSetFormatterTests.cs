@@ -26,11 +26,11 @@ namespace Assets._Game.Tests.EditMode.UI.DataFormatters
             _armor = _items.CreateEquipment("Armor", EquipmentSlotType.Armor);
 
             _set = ScriptableObject.CreateInstance<ItemSetDefinition>();
-            ItemTestContext.SetField(_set, "_setItems", new[] { null, _helmet, _armor });
-            ItemTestContext.SetField(_set, "_bonuses", new[] { new ItemSetBonus(2) });
+            TestReflection.SetField(_set, "_setItems", new[] { null, _helmet, _armor });
+            TestReflection.SetField(_set, "_bonuses", new[] { new ItemSetBonus(2) });
 
             var catalog = new ItemSetDefinitionCatalog();
-            ItemTestContext.SetField(catalog, "_itemToSetsCache", new Dictionary<string, ItemSetDefinition>
+            TestReflection.SetField(catalog, "_itemToSetsCache", new Dictionary<string, ItemSetDefinition>
             {
                 { _helmet.Id, _set },
                 { _armor.Id, _set },

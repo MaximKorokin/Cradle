@@ -2,7 +2,6 @@
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Persistence;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,7 +25,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         public void SetUp()
         {
             _table = ScriptableObject.CreateInstance<ExperienceTable>();
-            ItemTestContext.SetAutoProperty(_table, nameof(ExperienceTable.ExperienceToLevelUp), new long[] { 0, 100, 200, 300 });
+            TestReflection.SetAutoProperty(_table, nameof(ExperienceTable.ExperienceToLevelUp), new long[] { 0, 100, 200, 300 });
             _leveling = CreateModule(1);
             _levelEvents = new List<LevelChangedEvent>();
             _experienceEvents = new List<ExperienceChangedEvent>();
@@ -202,7 +201,7 @@ namespace Assets._Game.Tests.EditMode.Entities.Modules
         private LevelingConfig CreateConfig()
         {
             _config = ScriptableObject.CreateInstance<LevelingConfig>();
-            ItemTestContext.SetAutoProperty(_config, nameof(LevelingConfig.ExperienceTable), _table);
+            TestReflection.SetAutoProperty(_config, nameof(LevelingConfig.ExperienceTable), _table);
             return _config;
         }
     }

@@ -98,8 +98,8 @@ namespace Assets._Game.Tests.EditMode.Items.ItemSets
         private static ItemSetDefinition CreateSet(ItemDefinition[] items, params int[] thresholds)
         {
             var set = ScriptableObject.CreateInstance<ItemSetDefinition>();
-            ItemTestContext.SetField(set, "_setItems", items);
-            ItemTestContext.SetField(set, "_bonuses", thresholds.Select(t => new ItemSetBonus(t)).ToArray());
+            TestReflection.SetField(set, "_setItems", items);
+            TestReflection.SetField(set, "_bonuses", thresholds.Select(t => new ItemSetBonus(t)).ToArray());
             return set;
         }
     }

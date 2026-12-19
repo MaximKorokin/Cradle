@@ -1,6 +1,5 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -22,7 +21,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             var fileName = $"statistics-test-{Guid.NewGuid():N}.json";
             _config = ScriptableObject.CreateInstance<GameAnalyticsConfig>();
-            ItemTestContext.SetAutoProperty(_config, nameof(GameAnalyticsConfig.StatisticsPath), fileName);
+            TestReflection.SetAutoProperty(_config, nameof(GameAnalyticsConfig.StatisticsPath), fileName);
             _statisticsFilePath = Path.Combine(Application.persistentDataPath, "Statistics", fileName);
             _service = new GameStatisticsService(_config);
         }

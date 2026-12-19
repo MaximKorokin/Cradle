@@ -1,7 +1,6 @@
 ﻿using Assets._Game.Scripts.Items;
 using Assets._Game.Scripts.Items.Traits;
 using Assets._Game.Scripts.UI.DataAggregators;
-using Assets._Game.Tests.EditMode.Items;
 using Assets._Game.Tests.EditMode.Items.Commands;
 using NUnit.Framework;
 using System.Globalization;
@@ -39,7 +38,7 @@ namespace Assets._Game.Tests.EditMode.UI.DataAggregators
         public void Enumerate_ItemPrice_FormatsPriceText(int basePrice, string expectedText)
         {
             var priceTrait = new PriceTrait();
-            ItemTestContext.SetAutoProperty(priceTrait, nameof(PriceTrait.BasePrice), basePrice);
+            TestReflection.SetAutoProperty(priceTrait, nameof(PriceTrait.BasePrice), basePrice);
             var crown = _context.Items.CreateItem("Crown", 1, priceTrait);
             var merchant = _context.AddMerchant(_context.Items.CreateShop(crown));
             _viewData.SetEntityId(_context.Entities.Observe(merchant.Id));

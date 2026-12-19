@@ -5,7 +5,6 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Shared;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Reflection;
@@ -26,8 +25,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void SetUp()
         {
             var template = ScriptableObject.CreateInstance<StatusEffectsConfig>();
-            ItemTestContext.SetAutoProperty(template, nameof(StatusEffectsConfig.TickRate), 1f);
-            ItemTestContext.SetAutoProperty(template, nameof(StatusEffectsConfig.Categories), new[]
+            TestReflection.SetAutoProperty(template, nameof(StatusEffectsConfig.TickRate), 1f);
+            TestReflection.SetAutoProperty(template, nameof(StatusEffectsConfig.Categories), new[]
             {
                 new StatusEffectCategoryConfig { StatusEffectCategory = StatusEffectCategory.Buff, MaxAmount = 2 },
             });
@@ -36,9 +35,9 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _createdObjects.Add(_config);
 
             _timedBuff = ScriptableObject.CreateInstance<StatusEffectDefinition>();
-            ItemTestContext.SetAutoProperty(_timedBuff, nameof(StatusEffectDefinition.Category), StatusEffectCategory.Buff);
-            ItemTestContext.SetAutoProperty(_timedBuff, nameof(StatusEffectDefinition.Behaviour), StatusEffectBehaviour.Duration);
-            ItemTestContext.SetAutoProperty(_timedBuff, nameof(StatusEffectDefinition.Duration), 5f);
+            TestReflection.SetAutoProperty(_timedBuff, nameof(StatusEffectDefinition.Category), StatusEffectCategory.Buff);
+            TestReflection.SetAutoProperty(_timedBuff, nameof(StatusEffectDefinition.Behaviour), StatusEffectBehaviour.Duration);
+            TestReflection.SetAutoProperty(_timedBuff, nameof(StatusEffectDefinition.Duration), 5f);
             _createdObjects.Add(_timedBuff);
 
             _entities = new EntityRepository();

@@ -8,7 +8,6 @@ using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Items.ItemSets;
 using Assets._Game.Scripts.Shared;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Reflection;
@@ -31,22 +30,22 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void SetUp()
         {
             var statsConfig = CreateObject<StatsConfig>();
-            ItemTestContext.SetAutoProperty(statsConfig, nameof(StatsConfig.TickRate), 1f);
+            TestReflection.SetAutoProperty(statsConfig, nameof(StatsConfig.TickRate), 1f);
             var levelingConfig = CreateObject<LevelingConfig>();
             _entities = new EntityRepository();
             _system = new StatSystem(new GlobalEventBus(), _entities, new DerivedStatsCalculator(), statsConfig, levelingConfig, new ItemSetDefinitionCatalog());
 
             var statusEffectsConfig = CreateObject<StatusEffectsConfig>();
-            ItemTestContext.SetAutoProperty(statusEffectsConfig, nameof(StatusEffectsConfig.Categories), new[]
+            TestReflection.SetAutoProperty(statusEffectsConfig, nameof(StatusEffectsConfig.Categories), new[]
             {
                 new StatusEffectCategoryConfig { StatusEffectCategory = StatusEffectCategory.Buff, MaxAmount = 2 },
             });
 
             _chargedBuff = CreateObject<StatusEffectDefinition>();
-            ItemTestContext.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.Category), StatusEffectCategory.Buff);
-            ItemTestContext.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.Behaviour), StatusEffectBehaviour.Charges);
-            ItemTestContext.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.Charges), 3);
-            ItemTestContext.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.StatModifiers), new[]
+            TestReflection.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.Category), StatusEffectCategory.Buff);
+            TestReflection.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.Behaviour), StatusEffectBehaviour.Charges);
+            TestReflection.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.Charges), 3);
+            TestReflection.SetAutoProperty(_chargedBuff, nameof(StatusEffectDefinition.StatModifiers), new[]
             {
                 new StatModifier(StatId.PhysicalDefence, StatStage.Add, StatOperation.Add, 5f),
             });
