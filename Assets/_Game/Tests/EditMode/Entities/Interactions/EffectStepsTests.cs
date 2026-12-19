@@ -1,4 +1,5 @@
 ﻿using Assets._Game.Scripts.Entities;
+using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Entities.Interactions;
 using Assets._Game.Scripts.Entities.Interactions.Steps;
 using Assets._Game.Scripts.Entities.Modules;
@@ -172,6 +173,24 @@ namespace Assets._Game.Tests.EditMode.Entities.Interactions
             var status = step.Tick(context, 0f);
 
             Assert.AreEqual(StepStatus.Failed, status);
+        }
+
+        [Test]
+        public void OverrideControlTick_TargetWithControl_RequestsProviderOnTarget()
+        {
+            var provider = new PlayerControlProvider();
+            var step = new OverrideControlStep(provider);
+            _target.AddModule(new ControlModule());
+            var requests = new List<ControlProviderAddRequest>();
+            _target.Subscribe<ControlProviderAddRequest>(requests.Add);
+            var context = new InteractionContext(_source, _target, null);
+            step.Start(context);
+
+            var status = step.Tick(context, 0f);
+
+            Assert.AreEqual(StepStatus.Completed, status);
+            Assert.AreEqual(1, requests.Count);
+            Assert.AreSame(provider, requests[0].Provider);
         }
 
         private static Entity CreateEntityWithHealth(float maxHealth, out HealthModule health)

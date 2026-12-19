@@ -13,6 +13,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly IObjectResolver _resolver;
 
+        // Provider requests apply in every restriction state, so a dead player keeps its control provider after a revive
+        private readonly EntityQuery _anyStateQuery = new(RestrictionState.None, new[] { typeof(ControlModule) });
+
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
                 RestrictionState.Disabled | RestrictionState.Dead,
@@ -21,7 +24,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         public ControlSystem(
             IGlobalEventBus globalEventBus,
-            EntityRepository repository, IObjectResolver resolver) : base(globalEventBus, repository)
+            EntityRepository repository,
+            IObjectResolver resolver) : base(globalEventBus, repository)
         {
             _resolver = resolver;
 
@@ -29,7 +33,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             TrackEntityEvent<StatusEffectChangedEvent>(OnStatusEffectChanged);
             TrackEntityEvent<EntityRepositionedEvent>(OnEntityRepositioned);
-            TrackEntityEvent<EntityAiToggleRequest>(OnEntityAiToggleRequested);
+            TrackEntityEvent<EntityAiToggleRequest>(OnEntityAiToggleRequested, _anyStateQuery);
+            TrackEntityEvent<ControlProviderAddRequest>(OnControlProviderAddRequested, _anyStateQuery);
+            TrackEntityEvent<ControlProviderRemoveRequest>(OnControlProviderRemoveRequested, _anyStateQuery);
             TrackEntityEvent<RestrictionStateChangedEvent>(OnRestrictionStateChanged, new(RestrictionState.Disabled));
             TrackEntityCreatedEvent(OnEntityCreated, false);
         }
@@ -157,13 +163,13 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private void OnEntityRepositioned(Entity entity, EntityRepositionedEvent request)
+        private void OnEntityRepositioned(Entity entity, EntityRepositionedEvent e)
         {
             ResetControl(entity, true, false, true);
 
             if (entity.TryGetModule<WanderBehaviourModule>(out var wanderModule))
             {
-                wanderModule.AnchorPoint = request.Position;
+                wanderModule.AnchorPoint = e.Position;
                 wanderModule.CurrentPoint = null;
             }
         }
@@ -185,6 +191,16 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                     return;
                 }
             }
+        }
+
+        private void OnControlProviderAddRequested(Entity entity, ControlProviderAddRequest request)
+        {
+            entity.GetModule<ControlModule>().AddProvider(request.Provider);
+        }
+
+        private void OnControlProviderRemoveRequested(Entity entity, ControlProviderRemoveRequest request)
+        {
+            entity.GetModule<ControlModule>().RemoveProvider(request.Provider);
         }
 
         private static void ResetControl(
@@ -212,6 +228,26 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public EntityAiToggleRequest(bool enabled)
         {
             Enabled = enabled;
+        }
+    }
+
+    public readonly struct ControlProviderAddRequest : IEntityEvent
+    {
+        public readonly IControlProvider Provider;
+
+        public ControlProviderAddRequest(IControlProvider provider)
+        {
+            Provider = provider;
+        }
+    }
+
+    public readonly struct ControlProviderRemoveRequest : IEntityEvent
+    {
+        public readonly IControlProvider Provider;
+
+        public ControlProviderRemoveRequest(IControlProvider provider)
+        {
+            Provider = provider;
         }
     }
 }

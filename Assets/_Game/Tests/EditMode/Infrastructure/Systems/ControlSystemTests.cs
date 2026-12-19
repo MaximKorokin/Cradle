@@ -87,7 +87,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void RepositionRequest_ActiveStun_StaysStunned()
+        public void Repositioned_ActiveStun_StaysStunned()
         {
             var stun = new StunControlProvider(5f);
             _control.SetProvider("stun", stun);
@@ -100,7 +100,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void RepositionRequest_BaseProvider_IsReset()
+        public void Repositioned_BaseProvider_IsReset()
         {
             var ai = new StubProvider(true);
             _control.AddProvider(ai);
@@ -111,7 +111,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void Reposition_WanderingEntity_MovesWanderAnchor()
+        public void Repositioned_WanderingEntity_MovesWanderAnchor()
         {
             var wander = new WanderBehaviourModule(1f, 2f, 3f) { AnchorPoint = new Vector2(1f, 1f), CurrentPoint = new Vector2(2f, 2f) };
             _control.Entity.AddModule(wander);
@@ -120,6 +120,29 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             Assert.AreEqual(new Vector2(1005f, 6f), wander.AnchorPoint);
             Assert.IsNull(wander.CurrentPoint);
+        }
+
+        [Test]
+        public void ControlProviderAddRequest_DeadEntity_AddsProvider()
+        {
+            var provider = new StubProvider(true);
+            _restrictions.Add(RestrictionState.Dead);
+
+            _control.Entity.Publish(new ControlProviderAddRequest(provider));
+
+            CollectionAssert.AreEqual(new[] { provider }, _control.Providers);
+        }
+
+        [Test]
+        public void ControlProviderRemoveRequest_AddedProvider_RemovesAndResetsIt()
+        {
+            var provider = new StubProvider(true);
+            _control.AddProvider(provider);
+
+            _control.Entity.Publish(new ControlProviderRemoveRequest(provider));
+
+            CollectionAssert.IsEmpty(_control.Providers);
+            Assert.AreEqual(1, provider.ResetCount);
         }
 
         [Test]
