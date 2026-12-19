@@ -94,7 +94,12 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnLoadGameRequested(LoadGameRequest r)
         {
-            _saveService.LoadGameSave();
+            if (!_saveService.TryLoadGameSave())
+            {
+                GlobalEventBus.Publish(new GameLoadFailedEvent());
+                return;
+            }
+
             _ = StartGameAsync();
         }
 

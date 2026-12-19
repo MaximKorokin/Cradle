@@ -207,6 +207,30 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
+        public void LoadGame_UnreadableSave_PublishesGameLoadFailedWithoutSpawning()
+        {
+            _saveSlots.Storage.SaveText(SaveSlotKey, "{ not json");
+
+            LogAssert.Expect(LogType.Warning, new Regex("cannot be read"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            Assert.AreEqual(0, _requests.Count);
+            CollectionAssert.AreEqual(new[] { "failed" }, _events);
+        }
+
+        [Test]
+        public void SaveGame_SaveWasUnreadable_LeavesStoredSaveUnchanged()
+        {
+            _saveSlots.Storage.SaveText(SaveSlotKey, "{ not json");
+            LogAssert.Expect(LogType.Warning, new Regex("cannot be read"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.AreEqual("{ not json", _saveSlots.Storage.LoadText(SaveSlotKey));
+        }
+
+        [Test]
         public void LoadGame_SpawnThrows_LogsExceptionAndPublishesGameLoadFailed()
         {
             _throwOnSpawn = true;

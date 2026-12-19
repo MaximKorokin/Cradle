@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 443687fd25bcaaa4aa2572bd4cadcb2a, type: 3}
-  m_Name: _ConfigReferences
+  m_Name: _GameConfigReferences
   m_EditorClassIdentifier: 
   <NewGameConfig>k__BackingField: {fileID: 11400000, guid: d250fa474d5173a4192d857a920d73c9, type: 2}
   <SaveConfig>k__BackingField: {fileID: 11400000, guid: 6c49e312684f4b841b10dfd6e75e2082, type: 2}

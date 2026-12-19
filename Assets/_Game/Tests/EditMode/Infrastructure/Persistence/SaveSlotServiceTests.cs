@@ -34,7 +34,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             Assert.AreEqual("Save_0", service.ActiveSaveSlotKey);
             CollectionAssert.AreEqual(new[] { "Save_0", "Save_1", "Save_2" }, new[] { saveSlots[0].Key, saveSlots[1].Key, saveSlots[2].Key });
             CollectionAssert.AreEqual(new[] { 1, 2, 3 }, new[] { saveSlots[0].Number, saveSlots[1].Number, saveSlots[2].Number });
-            Assert.IsFalse(saveSlots[0].IsUsed || saveSlots[1].IsUsed || saveSlots[2].IsUsed);
+            CollectionAssert.AreEqual(new[] { SaveSlotState.Empty, SaveSlotState.Empty, SaveSlotState.Empty }, new[] { saveSlots[0].State, saveSlots[1].State, saveSlots[2].State });
         }
 
         [Test]
@@ -46,8 +46,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             service.SaveActiveGameSave(CreateGameSave(42));
 
             var saveSlots = service.GetSaveSlots();
-            Assert.IsFalse(saveSlots[0].IsUsed);
-            Assert.IsTrue(saveSlots[1].IsUsed);
+            Assert.AreEqual(SaveSlotState.Empty, saveSlots[0].State);
+            Assert.AreEqual(SaveSlotState.Used, saveSlots[1].State);
             Assert.AreEqual(42, saveSlots[1].SavedAtUtc);
             Assert.AreEqual(42, _context.Repository.Load<GameSave>("Save_1").SavedAtUtc);
         }
@@ -59,7 +59,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             var saveSlots = _context.CreateSaveSlotService().GetSaveSlots();
 
-            Assert.IsTrue(saveSlots[0].IsUsed);
+            Assert.AreEqual(SaveSlotState.Used, saveSlots[0].State);
             Assert.AreEqual(42, saveSlots[0].SavedAtUtc);
         }
 
@@ -70,12 +70,12 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             var saveSlots = _context.CreateSaveSlotService().GetSaveSlots();
 
-            Assert.IsTrue(saveSlots[2].IsUsed);
+            Assert.AreEqual(SaveSlotState.Used, saveSlots[2].State);
             Assert.AreEqual(42, saveSlots[2].SavedAtUtc);
         }
 
         [Test]
-        public void GetSaveSlots_UnreadableGameSave_DeletesItAndReportsEmptySlot()
+        public void GetSaveSlots_UnreadableGameSave_ReportsDamagedSaveSlotAndKeepsIt()
         {
             _context.Storage.SaveText("Save_1", "{ not json");
             var service = _context.CreateSaveSlotService();
@@ -83,33 +83,46 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             LogAssert.Expect(LogType.Warning, new Regex("save slot 'Save_1' cannot be read"));
             var saveSlots = service.GetSaveSlots();
 
-            Assert.IsFalse(saveSlots[1].IsUsed);
-            Assert.IsNull(_context.Repository.Load<GameSave>("Save_1"));
+            Assert.AreEqual(SaveSlotState.Damaged, saveSlots[1].State);
+            Assert.AreEqual("{ not json", _context.Storage.LoadText("Save_1"));
         }
 
         [Test]
-        public void LoadActiveGameSave_UnreadableGameSave_DeletesItAndReturnsNull()
+        public void TryLoadActiveGameSave_UnreadableGameSave_ReturnsFalseAndKeepsIt()
         {
             _context.Storage.SaveText("Save_1", "{ not json");
             var service = _context.CreateSaveSlotService();
             service.SelectSaveSlot("Save_1");
 
             LogAssert.Expect(LogType.Warning, new Regex("save slot 'Save_1' cannot be read"));
-            var gameSave = service.LoadActiveGameSave();
+            var isLoaded = service.TryLoadActiveGameSave(out var gameSave);
 
+            Assert.IsFalse(isLoaded);
             Assert.IsNull(gameSave);
-            Assert.IsNull(_context.Repository.Load<GameSave>("Save_1"));
+            Assert.AreEqual("{ not json", _context.Storage.LoadText("Save_1"));
         }
 
         [Test]
-        public void LoadActiveGameSave_SelectedSaveSlot_ReturnsItsGameSave()
+        public void TryLoadActiveGameSave_EmptySaveSlot_ReturnsTrueWithoutGameSave()
+        {
+            var service = _context.CreateSaveSlotService();
+
+            var isLoaded = service.TryLoadActiveGameSave(out var gameSave);
+
+            Assert.IsTrue(isLoaded);
+            Assert.IsNull(gameSave);
+        }
+
+        [Test]
+        public void TryLoadActiveGameSave_SelectedSaveSlot_ReturnsItsGameSave()
         {
             _context.Repository.Save("Save_2", CreateGameSave(42));
             var service = _context.CreateSaveSlotService();
             service.SelectSaveSlot("Save_2");
 
-            var gameSave = service.LoadActiveGameSave();
+            var isLoaded = service.TryLoadActiveGameSave(out var gameSave);
 
+            Assert.IsTrue(isLoaded);
             Assert.AreEqual(42, gameSave.SavedAtUtc);
         }
 
@@ -123,7 +136,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             service.DeleteSaveSlot("Save_0");
 
-            Assert.IsFalse(service.GetSaveSlots()[0].IsUsed);
+            Assert.AreEqual(SaveSlotState.Empty, service.GetSaveSlots()[0].State);
             Assert.IsNull(_context.Repository.Load<GameSave>("Save_0"));
             Assert.AreEqual(1, changedCount);
         }
@@ -148,6 +161,16 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 
             Assert.IsTrue(service.TryGetMostRecentSaveSlot(out var saveSlotKey));
             Assert.AreEqual("Save_1", saveSlotKey);
+        }
+
+        [Test]
+        public void TryGetMostRecentSaveSlot_OnlyDamagedSave_ReturnsFalse()
+        {
+            _context.Storage.SaveText("Save_1", "{ not json");
+            var service = _context.CreateSaveSlotService();
+
+            LogAssert.Expect(LogType.Warning, new Regex("save slot 'Save_1' cannot be read"));
+            Assert.IsFalse(service.TryGetMostRecentSaveSlot(out _));
         }
 
         [Test]

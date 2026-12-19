@@ -40,7 +40,13 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             var saveSlots = new SaveSlot[_saveSlotKeys.Length];
             for (int i = 0; i < _saveSlotKeys.Length; i++)
             {
-                saveSlots[i] = GetSaveSlot(i);
+                var saveSlotKey = _saveSlotKeys[i];
+                var state = SaveSlotState.Damaged;
+                if (TryLoadGameSave(saveSlotKey, out var gameSave))
+                {
+                    state = gameSave == null ? SaveSlotState.Empty : SaveSlotState.Used;
+                }
+                saveSlots[i] = new SaveSlot(saveSlotKey, i + 1, state, gameSave?.SavedAtUtc ?? 0);
             }
             return saveSlots;
         }
@@ -49,10 +55,9 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         {
             saveSlotKey = null;
             var mostRecentSavedAtUtc = long.MinValue;
-            for (int i = 0; i < _saveSlotKeys.Length; i++)
+            foreach (var saveSlot in GetSaveSlots())
             {
-                var saveSlot = GetSaveSlot(i);
-                if (saveSlot.IsUsed && saveSlot.SavedAtUtc > mostRecentSavedAtUtc)
+                if (saveSlot.State == SaveSlotState.Used && saveSlot.SavedAtUtc > mostRecentSavedAtUtc)
                 {
                     saveSlotKey = saveSlot.Key;
                     mostRecentSavedAtUtc = saveSlot.SavedAtUtc;
@@ -74,9 +79,13 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             SaveSlotsChanged?.Invoke();
         }
 
-        public GameSave LoadActiveGameSave()
+        /// <summary>
+        /// Returns false when the active save slot holds a game save that cannot be read;
+        /// <paramref name="gameSave"/> is null when the save slot is empty.
+        /// </summary>
+        public bool TryLoadActiveGameSave(out GameSave gameSave)
         {
-            return LoadGameSave(ActiveSaveSlotKey);
+            return TryLoadGameSave(ActiveSaveSlotKey, out gameSave);
         }
 
         public void SaveActiveGameSave(GameSave gameSave)
@@ -85,24 +94,18 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             SaveSlotsChanged?.Invoke();
         }
 
-        private SaveSlot GetSaveSlot(int index)
-        {
-            var saveSlotKey = _saveSlotKeys[index];
-            var gameSave = LoadGameSave(saveSlotKey);
-            return new SaveSlot(saveSlotKey, index + 1, gameSave != null, gameSave?.SavedAtUtc ?? 0);
-        }
-
-        private GameSave LoadGameSave(string saveSlotKey)
+        private bool TryLoadGameSave(string saveSlotKey, out GameSave gameSave)
         {
             try
             {
-                return _saveRepository.Load<GameSave>(saveSlotKey);
+                gameSave = _saveRepository.Load<GameSave>(saveSlotKey);
+                return true;
             }
             catch (Exception exception)
             {
-                SLog.Warn($"Game save in save slot '{saveSlotKey}' cannot be read and is deleted: {exception.Message}");
-                _saveRepository.Delete(saveSlotKey);
-                return null;
+                SLog.Warn($"Game save in save slot '{saveSlotKey}' cannot be read: {exception.Message}");
+                gameSave = null;
+                return false;
             }
         }
 
@@ -115,20 +118,28 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         }
     }
 
+    public enum SaveSlotState
+    {
+        Empty,
+        Used,
+        /// <summary>Holds a game save that cannot be read.</summary>
+        Damaged,
+    }
+
     public readonly struct SaveSlot
     {
         public readonly string Key;
         /// <summary>1-based position of the slot, as players see it.</summary>
         public readonly int Number;
-        public readonly bool IsUsed;
-        /// <summary>UTC ticks of the last save, or 0 for an empty slot.</summary>
+        public readonly SaveSlotState State;
+        /// <summary>UTC ticks of the last save, or 0 when the slot is not used.</summary>
         public readonly long SavedAtUtc;
 
-        public SaveSlot(string key, int number, bool isUsed, long savedAtUtc)
+        public SaveSlot(string key, int number, SaveSlotState state, long savedAtUtc)
         {
             Key = key;
             Number = number;
-            IsUsed = isUsed;
+            State = state;
             SavedAtUtc = savedAtUtc;
         }
     }

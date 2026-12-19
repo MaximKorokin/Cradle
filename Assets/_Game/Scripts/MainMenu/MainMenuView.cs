@@ -4,11 +4,6 @@ using UnityEngine.UI;
 
 namespace Assets._Game.Scripts.MainMenu
 {
-    public enum MainMenuSectionId
-    {
-        Load,
-    }
-
     /// <summary>
     /// Buttons on the left of the main menu and the section shown in the rest of the screen.
     /// </summary>

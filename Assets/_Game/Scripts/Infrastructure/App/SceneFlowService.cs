@@ -10,7 +10,7 @@ namespace Assets._Game.Scripts.Infrastructure.App
 
         private readonly SaveSlotService _saveSlotService;
 
-        private MainMenuNotice? _pendingMainMenuNotice;
+        private MainMenuEntryNotice? _pendingMainMenuEntryNotice;
 
         public SceneFlowService(SaveSlotService saveSlotService)
         {
@@ -23,9 +23,9 @@ namespace Assets._Game.Scripts.Infrastructure.App
         }
 
         /// <summary>Loads the main menu, which shows <paramref name="notice"/> when it opens.</summary>
-        public void LoadMainMenu(MainMenuNotice notice)
+        public void LoadMainMenu(MainMenuEntryNotice notice)
         {
-            _pendingMainMenuNotice = notice;
+            _pendingMainMenuEntryNotice = notice;
             LoadMainMenu();
         }
 
@@ -35,17 +35,17 @@ namespace Assets._Game.Scripts.Infrastructure.App
             SceneManager.LoadScene(GameSceneName, LoadSceneMode.Single);
         }
 
-        public bool TryTakeMainMenuNotice(out MainMenuNotice notice)
+        public bool TryTakeMainMenuEntryNotice(out MainMenuEntryNotice notice)
         {
-            notice = _pendingMainMenuNotice.GetValueOrDefault();
-            var hasNotice = _pendingMainMenuNotice.HasValue;
-            _pendingMainMenuNotice = null;
+            notice = _pendingMainMenuEntryNotice.GetValueOrDefault();
+            var hasNotice = _pendingMainMenuEntryNotice.HasValue;
+            _pendingMainMenuEntryNotice = null;
             return hasNotice;
         }
     }
 
     /// <summary>What the main menu tells the player when it opens.</summary>
-    public enum MainMenuNotice
+    public enum MainMenuEntryNotice
     {
         GameLoadFailed,
     }

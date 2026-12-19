@@ -8,7 +8,7 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
     public interface ISaveService
     {
         void FlushGameSave();
-        void LoadGameSave();
+        bool TryLoadGameSave();
     }
 
     public interface IEntitySaveService
@@ -84,9 +84,14 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             _saveSlotService.SaveActiveGameSave(_currentSave);
         }
 
-        public void LoadGameSave()
+        /// <summary>Returns false when the game save of the active save slot cannot be read.</summary>
+        public bool TryLoadGameSave()
         {
-            _currentSave = _saveSlotService.LoadActiveGameSave();
+            if (!_saveSlotService.TryLoadActiveGameSave(out _currentSave))
+            {
+                return false;
+            }
+
             if (_currentSave == null)
             {
                 SLog.Info($"Save slot '{_saveSlotService.ActiveSaveSlotKey}' has no game save; starting a new game.");
@@ -96,10 +101,11 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
                     Version = 1,
                     SavedAtUtc = System.DateTime.UtcNow.Ticks
                 };
-                return;
+                return true;
             }
 
             _currentSave.EntitySaves ??= new();
+            return true;
         }
 
         private static bool TryGetPersistenceKey(Entity entity, out string persistenceKey)

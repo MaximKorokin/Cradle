@@ -25,7 +25,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnGameLoadFailed(GameLoadFailedEvent e)
         {
-            _sceneFlowService.LoadMainMenu(MainMenuNotice.GameLoadFailed);
+            _sceneFlowService.LoadMainMenu(MainMenuEntryNotice.GameLoadFailed);
         }
     }
 

@@ -32,9 +32,8 @@ namespace Assets._Game.Scripts.MainMenu
             _saveSlotService.SaveSlotsChanged += OnSaveSlotsChanged;
 
             UpdateContinueButton();
-            _mainMenuView.ShowSection(MainMenuSectionId.Load);
 
-            if (_sceneFlowService.TryTakeMainMenuNotice(out var notice))
+            if (_sceneFlowService.TryTakeMainMenuEntryNotice(out var notice))
             {
                 ShowNotice(notice);
             }
@@ -61,11 +60,11 @@ namespace Assets._Game.Scripts.MainMenu
             _mainMenuView.ShowSection(MainMenuSectionId.Load);
         }
 
-        private void ShowNotice(MainMenuNotice notice)
+        private void ShowNotice(MainMenuEntryNotice notice)
         {
             switch (notice)
             {
-                case MainMenuNotice.GameLoadFailed:
+                case MainMenuEntryNotice.GameLoadFailed:
                     _dialogPanel.ShowMessage("Load Failed", "The save could not be loaded.");
                     break;
                 default:

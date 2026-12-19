@@ -34,7 +34,7 @@ namespace Assets._Game.Scripts.Infrastructure.Game
     public class GameLifetimeScope : LifetimeScope
     {
         [SerializeField]
-        private ConfigReferences _configReferences;
+        private GameConfigReferences _gameConfigReferences;
         [SerializeField]
         private FactionRelations _factionRelations;
         [SerializeField]
@@ -89,23 +89,23 @@ namespace Assets._Game.Scripts.Infrastructure.Game
 
         private void RegisterConfigs(IContainerBuilder builder)
         {
-            builder.RegisterInstance(_configReferences.NewGameConfig);
+            builder.RegisterInstance(_gameConfigReferences.NewGameConfig);
 
-            builder.RegisterInstance(_configReferences.StatusEffectsConfig);
-            builder.RegisterInstance(_configReferences.ItemsConfig);
-            builder.RegisterInstance(_configReferences.EntityUnitConfig);
-            builder.RegisterInstance(_configReferences.StatsConfig);
-            builder.RegisterInstance(_configReferences.SaveConfig);
-            builder.RegisterInstance(_configReferences.DespawnConfig);
-            builder.RegisterInstance(_configReferences.LevelingConfig);
-            builder.RegisterInstance(_configReferences.LootConfig);
-            builder.RegisterInstance(_configReferences.LocationConfig);
-            builder.RegisterInstance(_configReferences.FloatingTextConfig);
-            builder.RegisterInstance(_configReferences.ReviveConfig);
-            builder.RegisterInstance(_configReferences.MoveTargetIndicatorConfig);
-            builder.RegisterInstance(_configReferences.UITooltipConfig);
-            builder.RegisterInstance(_configReferences.UIWindowsConfig);
-            builder.RegisterInstance(_configReferences.GameAnalyticsConfig);
+            builder.RegisterInstance(_gameConfigReferences.StatusEffectsConfig);
+            builder.RegisterInstance(_gameConfigReferences.ItemsConfig);
+            builder.RegisterInstance(_gameConfigReferences.EntityUnitConfig);
+            builder.RegisterInstance(_gameConfigReferences.StatsConfig);
+            builder.RegisterInstance(_gameConfigReferences.SaveConfig);
+            builder.RegisterInstance(_gameConfigReferences.DespawnConfig);
+            builder.RegisterInstance(_gameConfigReferences.LevelingConfig);
+            builder.RegisterInstance(_gameConfigReferences.LootConfig);
+            builder.RegisterInstance(_gameConfigReferences.LocationConfig);
+            builder.RegisterInstance(_gameConfigReferences.FloatingTextConfig);
+            builder.RegisterInstance(_gameConfigReferences.ReviveConfig);
+            builder.RegisterInstance(_gameConfigReferences.MoveTargetIndicatorConfig);
+            builder.RegisterInstance(_gameConfigReferences.UITooltipConfig);
+            builder.RegisterInstance(_gameConfigReferences.UIWindowsConfig);
+            builder.RegisterInstance(_gameConfigReferences.GameAnalyticsConfig);
         }
 
         private void RegisterSystems(IContainerBuilder builder)

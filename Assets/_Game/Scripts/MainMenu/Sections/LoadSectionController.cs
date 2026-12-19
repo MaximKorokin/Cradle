@@ -13,7 +13,8 @@ namespace Assets._Game.Scripts.MainMenu.Sections
         private readonly SaveSlotService _saveSlotService;
         private readonly SceneFlowService _sceneFlowService;
 
-        private readonly List<SaveSlotWidget> _saveSlotWidgets = new();
+        /// <summary>The save slots as the widgets show them, in widget order.</summary>
+        private IReadOnlyList<SaveSlot> _shownSaveSlots;
 
         public LoadSectionController(
             LoadSection loadSection,
@@ -29,64 +30,70 @@ namespace Assets._Game.Scripts.MainMenu.Sections
 
         public void Start()
         {
-            foreach (var saveSlot in _saveSlotService.GetSaveSlots())
-            {
-                var saveSlotKey = saveSlot.Key;
-                var saveSlotName = GetSaveSlotName(saveSlot);
-                var saveSlotWidget = _loadSection.CreateSaveSlotWidget();
-                saveSlotWidget.PlayButtonClicked += () => OnPlayButtonClicked(saveSlotKey);
-                saveSlotWidget.DeleteButtonClicked += () => OnDeleteButtonClicked(saveSlotKey, saveSlotName);
-                _saveSlotWidgets.Add(saveSlotWidget);
-            }
+            _shownSaveSlots = _saveSlotService.GetSaveSlots();
+            _loadSection.CreateSaveSlotWidgets(_shownSaveSlots.Count);
             RenderSaveSlotWidgets();
 
+            _loadSection.PlayButtonClicked += OnPlayButtonClicked;
+            _loadSection.DeleteButtonClicked += OnDeleteButtonClicked;
             _saveSlotService.SaveSlotsChanged += OnSaveSlotsChanged;
         }
 
         public void Dispose()
         {
+            _loadSection.PlayButtonClicked -= OnPlayButtonClicked;
+            _loadSection.DeleteButtonClicked -= OnDeleteButtonClicked;
             _saveSlotService.SaveSlotsChanged -= OnSaveSlotsChanged;
         }
 
-        private void OnPlayButtonClicked(string saveSlotKey)
+        private void OnPlayButtonClicked(int index)
         {
-            _sceneFlowService.LoadGame(saveSlotKey);
+            _sceneFlowService.LoadGame(_shownSaveSlots[index].Key);
         }
 
-        private void OnDeleteButtonClicked(string saveSlotKey, string saveSlotName)
+        private void OnDeleteButtonClicked(int index)
         {
+            var saveSlot = _shownSaveSlots[index];
             _dialogPanel.ShowConfirmation(
                 "Delete Save",
-                $"Delete {saveSlotName}? Its progress will be lost.",
-                () => _saveSlotService.DeleteSaveSlot(saveSlotKey));
+                $"Delete {GetSaveSlotName(saveSlot)}? Its progress will be lost.",
+                () => _saveSlotService.DeleteSaveSlot(saveSlot.Key));
         }
 
         private void OnSaveSlotsChanged()
         {
+            _shownSaveSlots = _saveSlotService.GetSaveSlots();
             RenderSaveSlotWidgets();
         }
 
         private void RenderSaveSlotWidgets()
         {
-            var saveSlots = _saveSlotService.GetSaveSlots();
-            for (int i = 0; i < _saveSlotWidgets.Count; i++)
+            for (int i = 0; i < _shownSaveSlots.Count; i++)
             {
-                _saveSlotWidgets[i].Render($"{GetSaveSlotName(saveSlots[i])}: {FormatSaveSlotState(saveSlots[i])}", saveSlots[i].IsUsed);
+                var saveSlot = _shownSaveSlots[i];
+                _loadSection.RenderSaveSlotWidget(
+                    i,
+                    $"{GetSaveSlotName(saveSlot)}: {FormatSaveSlotState(saveSlot)}",
+                    saveSlot.State != SaveSlotState.Empty);
             }
         }
 
         private static string GetSaveSlotName(SaveSlot saveSlot)
         {
-            return $"Save Slot {saveSlot.Number}";
+            return $"Save {saveSlot.Number}";
         }
 
         private static string FormatSaveSlotState(SaveSlot saveSlot)
         {
-            if (!saveSlot.IsUsed)
+            switch (saveSlot.State)
             {
-                return "Empty";
+                case SaveSlotState.Empty:
+                    return "Empty";
+                case SaveSlotState.Damaged:
+                    return "Damaged";
+                default:
+                    return new DateTime(saveSlot.SavedAtUtc, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
             }
-            return new DateTime(saveSlot.SavedAtUtc, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
         }
     }
 }
