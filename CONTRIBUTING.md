@@ -61,6 +61,11 @@ public LevelingSystem(
   - Good: `// Rebuilt lazily on the next lookup` (explains why the field is set to `null` here).
   - Words such as *twice*, *too*, *again*, *otherwise*, *instead*, *now*, *no longer*, *anymore*, *still*, *never* and *previously* often compare the code with an older version of it. When a comment contains one, reread it against the final code alone and rewrite it if it only makes sense next to the old code.
 - Prefer a clear method or variable name over a comment: a step that needs a description usually reads better as a well-named method.
+- These rules cover every comment: `//` lines, XML docs on types and members, and enum members.
+- A comment or summary does not restate the name, the signature or a standard pattern (`Try...` returns false on failure, `Get...` returns the value, a `bool Is...` property tells whether something holds). It names only what the reader cannot see from those.
+  - Bad: `/// <summary>Returns false when the save cannot be read.</summary>` on `bool TryLoadSave(out Save save)`.
+  - Good: `/// <summary><paramref name="save"/> is null when the slot is empty.</summary>` on the same method (a successful call can still return no save).
+- Check: if the code reads just as clearly with the comment removed, remove it.
 
 ### Braces
 
