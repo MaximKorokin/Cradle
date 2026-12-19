@@ -248,18 +248,39 @@ namespace Assets._Game.Scripts.Items.Commands
 
         private bool HandleAdd(AddItemCommand c)
         {
+            int added;
             using (BeginStatTransaction(c.ToContainer))
             {
                 var container = _itemContainerResolver.ResolveContainer<InventoryModel>(c.ToContainer);
-                var added = container.Add(c.Item);
-                if (added <= 0)
-                {
-                    return false;
-                }
-
-                PublishGameAnalyticsEvent(AnalyticsEntryType.ItemAppear, default, c.ToContainer, c.Item.Definition, added);
-                return true;
+                added = container.Add(c.Item);
             }
+
+            if (added > 0)
+            {
+                PublishGameAnalyticsEvent(AnalyticsEntryType.ItemAppear, default, c.ToContainer, c.Item.Definition, added);
+            }
+
+            var overflow = c.Item.Amount - added;
+            var dropped = overflow > 0 && TryDropNextToOwner(c.ToContainer, c.Item, overflow);
+            return added > 0 || dropped;
+        }
+
+        private bool TryDropNextToOwner(ItemContainerPath path, ItemStackSnapshot item, int amount)
+        {
+            var owner = _entityRepository.Get(path.EntityId);
+            if (!owner.TryGetModule<SpatialModule>(out var spatialModule))
+            {
+                SLog.Warn($"Cannot drop {amount} of item {item.Definition.Name} that do not fit into container {path} because entity {owner} has no spatial module");
+                return false;
+            }
+
+            PublishLootItemDrop(owner, spatialModule, item, amount);
+            return true;
+        }
+
+        private void PublishLootItemDrop(Entity owner, SpatialModule ownerSpatialModule, ItemStackSnapshot item, int amount)
+        {
+            _globalEventBus.Publish(new LootItemDropRequest(owner, ownerSpatialModule.Position, item.Definition, amount, item.InstanceData?.Clone()));
         }
 
         private bool HandleDestroy(DestroyItemCommand c)
@@ -311,7 +332,7 @@ namespace Assets._Game.Scripts.Items.Commands
             var removedAmount = from.RemoveFromSlot(c.FromSlot, c.Amount);
             if (removedAmount > 0)
             {
-                _globalEventBus.Publish(new LootItemDropRequest(entity, spatialModule.Position, item.Value.Definition, removedAmount, item.Value.InstanceData?.Clone()));
+                PublishLootItemDrop(entity, spatialModule, item.Value, removedAmount);
                 PublishGameAnalyticsEvent(AnalyticsEntryType.ItemDrop, c.FromContainer, default, item.Value.Definition, removedAmount);
                 return true;
             }

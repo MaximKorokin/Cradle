@@ -19,29 +19,26 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly SaveService _saveService;
         private readonly NewGameConfig _newGameConfig;
-        private readonly PlayerContext _playerContext;
         private readonly EntityDefinitionCatalog _entityDefinitionCatalog;
         private readonly LocationCatalog _locationCatalog;
 
         private bool _canSaveGame;
 
         protected override EntityQuery EntityQuery { get; } =
-            new EntityQuery(
-                requiredModules: new[] { typeof(PersistenceModule) }
-            );
+            new EntityQuery(RestrictionState.None, new[] { typeof(PersistenceModule) });
+
+        private LocationPlacement NewGamePlacement => LocationPlacement.FromTransition(_newGameConfig.LocationTransitionDefinition.TransitionData);
 
         public PersistenceSystem(
             IGlobalEventBus globalEventBus,
             EntityRepository repository,
             SaveService saveService,
             NewGameConfig newGameConfig,
-            PlayerContext playerContext,
             EntityDefinitionCatalog entityDefinitionCatalog,
             LocationCatalog locationCatalog) : base(globalEventBus, repository)
         {
             _saveService = saveService;
             _newGameConfig = newGameConfig;
-            _playerContext = playerContext;
             _entityDefinitionCatalog = entityDefinitionCatalog;
             _locationCatalog = locationCatalog;
 
@@ -49,8 +46,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             TrackGlobalEvent<LoadGameRequest>(OnLoadGameRequested);
             TrackEntityAdded(LoadEntity);
         }
-
-        private LocationPlacement NewGamePlacement => LocationPlacement.FromTransition(_newGameConfig.LocationTransitionDefinition.TransitionData);
 
         private void LoadEntity(Entity entity)
         {
@@ -190,7 +185,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 new PersistenceKeyEntityPreInitializer(persistenceKey),
             };
             var postInitializers = definition == _newGameConfig.PlayerEntityDefinition
-                ? new IEntityPostInitializer[] { new PlayerEntityPostInitializer(_playerContext) }
+                ? new IEntityPostInitializer[] { new PlayerEntityPostInitializer(GlobalEventBus) }
                 : null;
 
             return GlobalEventBus.PublishAndWaitAsync<SpawnEntityRequest, Entity>(

@@ -1,21 +1,17 @@
-﻿using Assets._Game.Scripts.Entities.Modules;
-using Assets._Game.Scripts.Infrastructure.Game;
+﻿using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
-using Assets._Game.Scripts.Items;
 
 namespace Assets._Game.Scripts.Entities.Interactions.Steps
 {
     public sealed class LootItemPickupStep : IInteractionStep
     {
         private readonly IGlobalEventBus _globalEventBus;
-        private readonly ItemStackFactory _itemStackFactory;
 
         private bool _done;
 
-        public LootItemPickupStep(IGlobalEventBus globalEventBus, ItemStackFactory itemStackFactory)
+        public LootItemPickupStep(IGlobalEventBus globalEventBus)
         {
             _globalEventBus = globalEventBus;
-            _itemStackFactory = itemStackFactory;
         }
 
         public void Start(in InteractionContext context)
@@ -35,23 +31,11 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
                 return StepStatus.Completed;
             }
 
-            var lootItemModule = context.Target.GetModule<LootItemModule>();
-            var inventory = context.Source.GetModule<InventoryModule>().Inventory;
-            var item = lootItemModule.InstanceData != null
-                ? _itemStackFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.InstanceData, lootItemModule.Amount)
-                : _itemStackFactory.Create(lootItemModule.ItemDefinition.Id, lootItemModule.Amount);
-            var added = inventory.Add(item.Snapshot);
-
-            if (added <= 0)
+            var pickedUp = false;
+            _globalEventBus.Publish(new LootPickupRequest(context.Source, context.Target, result => pickedUp = result));
+            if (!pickedUp)
             {
                 return StepStatus.Failed;
-            }
-
-            lootItemModule.Amount -= added;
-
-            if (lootItemModule.Amount <= 0)
-            {
-                _globalEventBus.Publish(new DespawnEntityRequest(context.Target));
             }
 
             _done = true;

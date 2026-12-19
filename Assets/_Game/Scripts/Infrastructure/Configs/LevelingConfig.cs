@@ -1,4 +1,6 @@
 ﻿using Assets._Game.Scripts.Entities.Stats;
+using Assets._Game.Scripts.Infrastructure.Systems;
+using System;
 using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Configs
@@ -9,7 +11,9 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
         [field: SerializeField]
         public ExperienceTable ExperienceTable { get; private set; }
         [field: SerializeField]
-        public float ExperienceMultiplier { get; private set; } = 1f;
+        public float KillExperienceMultiplier { get; private set; } = 1f;
+        [field: SerializeField]
+        public float QuestExperienceMultiplier { get; private set; } = 1f;
         [field: Space]
         [field: Header("Changes on level up")]
         [field: SerializeField]
@@ -26,5 +30,15 @@ namespace Assets._Game.Scripts.Infrastructure.Configs
         [field: Header("Level difference Bonuses (per level)")]
         [field: SerializeField]
         public float ExperienceBonusForUnderLeveling { get; private set; }
+
+        public float GetExperienceMultiplier(ExperienceSource source)
+        {
+            return source switch
+            {
+                ExperienceSource.Kill => KillExperienceMultiplier,
+                ExperienceSource.Quest => QuestExperienceMultiplier,
+                _ => throw new ArgumentOutOfRangeException(nameof(source), source, null),
+            };
+        }
     }
 }

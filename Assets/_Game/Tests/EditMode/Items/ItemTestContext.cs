@@ -88,6 +88,14 @@ namespace Assets._Game.Tests.EditMode.Items
             return trait;
         }
 
+        public static UsableTrait CreateUsableTrait(bool consumable, float cooldown)
+        {
+            var trait = new UsableTrait();
+            SetAutoProperty(trait, nameof(UsableTrait.Consumable), consumable);
+            SetAutoProperty(trait, nameof(UsableTrait.Cooldown), cooldown);
+            return trait;
+        }
+
         public static RestrictionTrait CreateRestrictionTrait(ItemRestrictions restrictions)
         {
             var trait = new RestrictionTrait();

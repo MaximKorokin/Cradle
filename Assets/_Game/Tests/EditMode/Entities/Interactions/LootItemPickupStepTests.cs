@@ -1,74 +1,64 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Interactions;
 using Assets._Game.Scripts.Entities.Interactions.Steps;
-using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
-using Assets._Game.Scripts.Items;
-using Assets._Game.Scripts.Items.Inventory;
-using Assets._Game.Tests.EditMode.Items;
+using Assets._Game.Scripts.Infrastructure.Systems;
 using NUnit.Framework;
+using System.Collections.Generic;
 
 namespace Assets._Game.Tests.EditMode.Entities.Interactions
 {
     public sealed class LootItemPickupStepTests
     {
-        private ItemTestContext _items;
-        private InventoryModel _inventory;
+        private GlobalEventBus _bus;
         private Entity _picker;
+        private Entity _loot;
         private LootItemPickupStep _step;
+        private List<LootPickupRequest> _requests;
+        private bool _pickupResult;
 
         [SetUp]
         public void SetUp()
         {
-            _items = new ItemTestContext();
-            _inventory = _items.CreateInventory(2);
+            _bus = new GlobalEventBus();
             _picker = new Entity(null);
-            _picker.AddModule(new InventoryModule(_inventory));
-            _step = new LootItemPickupStep(new GlobalEventBus(), _items.ItemStackFactory);
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            _items.Dispose();
+            _loot = new Entity(null);
+            _step = new LootItemPickupStep(_bus);
+            _requests = new List<LootPickupRequest>();
+            _bus.Subscribe<LootPickupRequest>(OnPickupRequested);
         }
 
         [Test]
-        public void Tick_LootWithInstanceData_AddsItemWithSameData()
+        public void Tick_PickupSucceeds_RequestsPickupAndCompletes()
         {
-            var sword = _items.CreateItem("Sword", 1);
-            var loot = CreateLoot(sword, 1, new EnchantInstanceData(3));
-            var context = new InteractionContext(_picker, loot, null);
+            _pickupResult = true;
+            var context = new InteractionContext(_picker, _loot, null);
             _step.Start(context);
 
             var status = _step.Tick(context, 0f);
 
             Assert.AreEqual(StepStatus.Completed, status);
-            var picked = _inventory.Get(new InventorySlot(0));
-            ItemAssert.Stack(picked, sword, 1);
-            Assert.IsTrue(picked.Value.InstanceData.TryGet<EnchantInstanceData>(out var enchant));
-            Assert.AreEqual(3, enchant.Level);
+            Assert.AreEqual(1, _requests.Count);
+            Assert.AreSame(_picker, _requests[0].Picker);
+            Assert.AreSame(_loot, _requests[0].Loot);
         }
 
         [Test]
-        public void Tick_LootWithoutInstanceData_AddsPlainItem()
+        public void Tick_PickupFails_Fails()
         {
-            var scroll = _items.CreateItem("Scroll", 10);
-            var loot = CreateLoot(scroll, 4, null);
-            var context = new InteractionContext(_picker, loot, null);
+            _pickupResult = false;
+            var context = new InteractionContext(_picker, _loot, null);
             _step.Start(context);
 
-            _step.Tick(context, 0f);
+            var status = _step.Tick(context, 0f);
 
-            var picked = _inventory.Get(new InventorySlot(0));
-            ItemAssert.Stack(picked, scroll, 4);
+            Assert.AreEqual(StepStatus.Failed, status);
         }
 
-        private static Entity CreateLoot(ItemDefinition definition, int amount, IItemInstanceData instanceData)
+        private void OnPickupRequested(LootPickupRequest request)
         {
-            var loot = new Entity(null);
-            loot.AddModule(new LootItemModule(definition, amount, instanceData));
-            return loot;
+            _requests.Add(request);
+            request.OnCompleted(_pickupResult);
         }
     }
 }

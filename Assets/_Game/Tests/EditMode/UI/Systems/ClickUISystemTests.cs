@@ -28,7 +28,7 @@ namespace Assets._Game.Tests.EditMode.UI.Systems
             _toggleRequests = new List<WindowToggleRequest>();
             _bus.Subscribe<WindowToggleRequest>(_toggleRequests.Add);
 
-            var argumentsProvider = new WindowControllerArgumentsProvider(new PlayerContext(null, new EntityRepository()));
+            var argumentsProvider = new WindowControllerArgumentsProvider(new PlayerContext(new EntityRepository()));
             _system = new GameObject("Click system").AddComponent<ClickUISystem>();
             typeof(ClickUISystem)
                 .GetMethod("Construct", BindingFlags.Instance | BindingFlags.NonPublic)

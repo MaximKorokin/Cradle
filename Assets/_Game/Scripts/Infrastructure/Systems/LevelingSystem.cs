@@ -3,7 +3,7 @@ using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
-using System;
+using Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics;
 
 namespace Assets._Game.Scripts.Infrastructure.Systems
 {
@@ -29,23 +29,51 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnAddExperienceRequested(AddExperienceRequest e)
         {
-            if (e.Target == null)
+            if (e.Target == null || !e.Target.TryGetModule(out LevelingModule targetLevelingModule))
+            {
                 return;
+            }
 
-            if (!e.Source.TryGetModule(out LevelingModule sourceLevelingModule) || !e.Target.TryGetModule(out LevelingModule targetLevelingModule))
+            var resultingExperience = (long)(e.Experience * _levelingConfig.GetExperienceMultiplier(e.Source));
+
+            if (e.SourceEntity != null && e.SourceEntity.TryGetModule(out LevelingModule sourceLevelingModule))
+            {
+                var levelDifference = sourceLevelingModule.Level - targetLevelingModule.Level;
+
+                var perLevelRate = levelDifference < 0 ? _levelingConfig.ExperiencePenaltyForOverLeveling : _levelingConfig.ExperienceBonusForUnderLeveling;
+                resultingExperience += (long)(perLevelRate * levelDifference * resultingExperience);
+            }
+
+            if (resultingExperience <= 0)
+            {
                 return;
+            }
 
-            var resultingExperience = (long)(e.Experience * _levelingConfig.ExperienceMultiplier);
+            targetLevelingModule.AddExperience(resultingExperience);
+            GlobalEventBus.Publish(new GameAnalyticsEvent(AnalyticsEntryType.ExperienceGain, e.SourceEntity, e.Target, resultingExperience, e.Source.ToString()));
+        }
+    }
 
-            var levelDifference = sourceLevelingModule.Level - targetLevelingModule.Level;
+    public enum ExperienceSource
+    {
+        Kill,
+        Quest,
+    }
 
-            if (levelDifference < 0 && _levelingConfig.ExperiencePenaltyForOverLeveling != 0)
-                resultingExperience += (long)(_levelingConfig.ExperiencePenaltyForOverLeveling * levelDifference * resultingExperience);
+    public readonly struct AddExperienceRequest : IGlobalEvent
+    {
+        public Entity Target { get; }
+        public long Experience { get; }
+        public ExperienceSource Source { get; }
+        /// <summary>Null when the experience does not come from an entity, as with quest rewards.</summary>
+        public Entity SourceEntity { get; }
 
-            if (levelDifference > 0 && _levelingConfig.ExperienceBonusForUnderLeveling != 0)
-                resultingExperience += (long)(_levelingConfig.ExperienceBonusForUnderLeveling * levelDifference * resultingExperience);
-
-            targetLevelingModule.AddExperience(Math.Max(0, resultingExperience));
+        public AddExperienceRequest(Entity target, long experience, ExperienceSource source, Entity sourceEntity = null)
+        {
+            Target = target;
+            Experience = experience;
+            Source = source;
+            SourceEntity = sourceEntity;
         }
     }
 }

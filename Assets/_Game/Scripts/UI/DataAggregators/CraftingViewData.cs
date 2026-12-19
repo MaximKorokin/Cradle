@@ -12,7 +12,7 @@ namespace Assets._Game.Scripts.UI.DataAggregators
 {
     public sealed class CraftingViewData : EntityBoundDataAggregatorBase
     {
-        private readonly CraftingService _craftingService;
+        private readonly ICraftingCalculator _craftingCalculator;
         private readonly InventoryViewData _inventoryViewData;
         private readonly ItemStackFactory _itemStackFactory;
 
@@ -21,13 +21,16 @@ namespace Assets._Game.Scripts.UI.DataAggregators
         public ItemContainerPath InventoryPath => _inventoryViewData.ContainerPath;
         public InventoryModel InventoryModel => _inventoryViewData.InventoryModel;
 
+        public IEnumerable<CraftingRecipeDefinition> AvailableRecipes => GetRecipes(true);
+        public IEnumerable<CraftingRecipeDefinition> UnavailableRecipes => GetRecipes(false);
+
         public CraftingViewData(
             EntityRepository entityRepository,
-            CraftingService craftingService,
+            ICraftingCalculator craftingCalculator,
             ItemStackFactory itemStackFactory,
             InventoryViewData inventoryViewData) : base(entityRepository)
         {
-            _craftingService = craftingService;
+            _craftingCalculator = craftingCalculator;
             _inventoryViewData = inventoryViewData;
             _itemStackFactory = itemStackFactory;
 
@@ -38,6 +41,19 @@ namespace Assets._Game.Scripts.UI.DataAggregators
         public void SetConsumerEntity(IReadOnlyObservableData<EntryRef> consumerEntityId)
         {
             _inventoryViewData.SetEntityId(consumerEntityId);
+        }
+
+        public ItemStackSnapshot GetItemForRecipe(CraftingRecipeDefinition recipe)
+        {
+            return _itemStackFactory.Create(recipe.Result.ItemDefinition.Id, recipe.Result.Amount).Snapshot;
+        }
+
+        public override void Dispose()
+        {
+            _inventoryViewData.Changed -= OnInventoryChanged;
+            _inventoryViewData.Invalidated -= OnInventoryInvalidated;
+            _inventoryViewData.Dispose();
+            base.Dispose();
         }
 
         protected override void OnBoundEntityChanged()
@@ -56,39 +72,15 @@ namespace Assets._Game.Scripts.UI.DataAggregators
             NotifyInvalidated();
         }
 
-        public override void Dispose()
+        private IEnumerable<CraftingRecipeDefinition> GetRecipes(bool craftable)
         {
-            _inventoryViewData.Changed -= OnInventoryChanged;
-            _inventoryViewData.Invalidated -= OnInventoryInvalidated;
-            _inventoryViewData.Dispose();
-            base.Dispose();
-        }
-
-        public IEnumerable<CraftingRecipeDefinition> AvailableRecipes
-        {
-            get
+            var inventoryModel = _inventoryViewData.InventoryModel;
+            if (inventoryModel == null || _crafterCraftingModule == null)
             {
-                if (_inventoryViewData.InventoryModel == null || _crafterCraftingModule == null)
-                    return Enumerable.Empty<CraftingRecipeDefinition>();
-
-                return _crafterCraftingModule.Recipes.Where(recipe => _craftingService.CanCraftAny(recipe, _inventoryViewData.InventoryModel));
+                return Enumerable.Empty<CraftingRecipeDefinition>();
             }
-        }
 
-        public IEnumerable<CraftingRecipeDefinition> UnavailableRecipes
-        {
-            get
-            {
-                if (_inventoryViewData.InventoryModel == null || _crafterCraftingModule == null)
-                    return Enumerable.Empty<CraftingRecipeDefinition>();
-
-                return _crafterCraftingModule.Recipes.Where(recipe => !_craftingService.CanCraftAny(recipe, _inventoryViewData.InventoryModel));
-            }
-        }
-
-        public ItemStackSnapshot GetItemForRecipe(CraftingRecipeDefinition recipe)
-        {
-            return _itemStackFactory.Create(recipe.Result.ItemDefinition.Id, recipe.Result.Amount).Snapshot;
+            return _crafterCraftingModule.Recipes.Where(recipe => _craftingCalculator.CanCraftAny(recipe, inventoryModel) == craftable);
         }
     }
 }

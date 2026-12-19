@@ -3,11 +3,13 @@ using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Items.Commands;
 using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Quests;
 using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -23,7 +25,8 @@ namespace Assets._Game.Tests.EditMode.Quests
         private QuestSystem _system;
         private EntityDefinition _wolf;
         private ItemDefinition _potion;
-        private List<LootItemDropRequest> _dropRequests;
+        private List<ItemCommandRequest> _itemCommands;
+        private List<AddExperienceRequest> _experienceRequests;
 
         [SetUp]
         public void SetUp()
@@ -35,8 +38,10 @@ namespace Assets._Game.Tests.EditMode.Quests
             _system = new QuestSystem(_globalBus, _repository, _context.Items.ItemStackFactory, _catalog);
             _wolf = _context.CreateEntityDefinition("Wolf");
             _potion = _context.Items.CreateItem("Potion", 1);
-            _dropRequests = new List<LootItemDropRequest>();
-            _globalBus.Subscribe<LootItemDropRequest>(_dropRequests.Add);
+            _itemCommands = new List<ItemCommandRequest>();
+            _experienceRequests = new List<AddExperienceRequest>();
+            _globalBus.Subscribe<ItemCommandRequest>(_itemCommands.Add);
+            _globalBus.Subscribe<AddExperienceRequest>(_experienceRequests.Add);
         }
 
         [TearDown]
@@ -85,16 +90,16 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        public void AutoCompletableQuest_ObjectivesDone_CompletesAndGivesItemReward()
+        public void AutoCompletableQuest_ObjectivesDone_CompletesAndRequestsItemReward()
         {
             var quest = RegisterQuest(true, new QuestReward(0, new[] { _potion }), 1);
-            var player = CreatePlayer(4, out var quests, out var inventory);
+            var player = CreatePlayer(4, out var quests, out _);
             player.Publish(new QuestAddRequest(quest.Id));
 
             _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
 
             Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
-            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+            Assert.AreEqual(1, CountRequestedPotions(player));
         }
 
         [Test]
@@ -113,19 +118,19 @@ namespace Assets._Game.Tests.EditMode.Quests
         {
             var quest = _context.CreateQuest("Talk", true, new QuestReward(0, new[] { _potion }));
             _catalog.Register(quest);
-            var player = CreatePlayer(4, out var quests, out var inventory);
+            var player = CreatePlayer(4, out var quests, out _);
 
             player.Publish(new QuestAddRequest(quest.Id));
 
             Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
-            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+            Assert.AreEqual(1, CountRequestedPotions(player));
         }
 
         [Test]
         public void ManualQuest_ObjectivesDone_WaitsForCompleteRequest()
         {
             var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 1);
-            var player = CreatePlayer(4, out var quests, out var inventory);
+            var player = CreatePlayer(4, out var quests, out _);
             player.Publish(new QuestAddRequest(quest.Id));
             _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
             var completedBeforeRequest = quests.GetQuestState(quest.Id).IsCompleted;
@@ -134,21 +139,21 @@ namespace Assets._Game.Tests.EditMode.Quests
 
             Assert.IsFalse(completedBeforeRequest);
             Assert.IsTrue(quests.GetQuestState(quest.Id).IsCompleted);
-            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+            Assert.AreEqual(1, CountRequestedPotions(player));
         }
 
         [Test]
         public void CompleteRequest_RepeatedForCompletedQuest_GivesRewardOnce()
         {
             var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 1);
-            var player = CreatePlayer(4, out _, out var inventory);
+            var player = CreatePlayer(4, out _, out _);
             player.Publish(new QuestAddRequest(quest.Id));
             _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
 
             player.Publish(new QuestCompleteRequest(quest.Id));
             player.Publish(new QuestCompleteRequest(quest.Id));
 
-            Assert.AreEqual(1, inventory.Count(ItemKey.From(_potion, null)));
+            Assert.AreEqual(1, CountRequestedPotions(player));
         }
 
         [Test]
@@ -181,22 +186,60 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        public void ItemReward_InventoryFull_RequestsDropAtPlayerPosition()
+        public void ExperienceReward_QuestCompleted_RequestsQuestExperience()
         {
-            var quest = RegisterQuest(true, new QuestReward(0, new[] { _potion }), 1);
-            var player = CreatePlayer(1, out _, out var inventory);
-            var spatial = new SpatialModule();
-            player.AddModule(spatial);
-            spatial.SynchronizePosition(new Vector2(2f, 3f));
-            inventory.Add(ItemTestContext.CreateSnapshot(_potion, 1));
+            var quest = RegisterQuest(true, new QuestReward(30, null), 1);
+            var player = CreatePlayer(4, out _, out _);
             player.Publish(new QuestAddRequest(quest.Id));
 
             _globalBus.Publish(new EntityDiedEvent(new Entity(_wolf), player));
 
-            Assert.AreEqual(1, _dropRequests.Count);
-            Assert.AreEqual(_potion, _dropRequests[0].ItemDefinition);
-            Assert.AreEqual(1, _dropRequests[0].Amount);
-            Assert.AreEqual(new Vector2(2f, 3f), _dropRequests[0].Position);
+            Assert.AreEqual(1, _experienceRequests.Count);
+            Assert.AreEqual(player, _experienceRequests[0].Target);
+            Assert.AreEqual(30, _experienceRequests[0].Experience);
+            Assert.AreEqual(ExperienceSource.Quest, _experienceRequests[0].Source);
+            Assert.IsNull(_experienceRequests[0].SourceEntity);
+        }
+
+        [Test]
+        public void ItemReward_EntityWithoutInventoryAndPosition_LogsWarningAndRequestsNothing()
+        {
+            var quest = _context.CreateQuest("Talk", true, new QuestReward(0, new[] { _potion }));
+            _catalog.Register(quest);
+            var player = new Entity(null);
+            player.AddModule(new QuestModule());
+            player.MarkCreated();
+            _repository.Add(player);
+            LogAssert.Expect(LogType.Warning, new Regex("Cannot give item rewards of quest.*neither inventory nor position"));
+
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            Assert.AreEqual(0, _itemCommands.Count);
+        }
+
+        [Test]
+        public void ItemReward_EntityWithoutInventory_LogsWarningAndDropsItemsNextToIt()
+        {
+            var quest = _context.CreateQuest("Talk", true, new QuestReward(0, new[] { _potion }));
+            _catalog.Register(quest);
+            var player = new Entity(null);
+            player.AddModule(new QuestModule());
+            var spatialModule = new SpatialModule();
+            player.AddModule(spatialModule);
+            spatialModule.SynchronizePosition(new Vector2(2f, 3f));
+            player.MarkCreated();
+            _repository.Add(player);
+            var drops = new List<LootItemDropRequest>();
+            _globalBus.Subscribe<LootItemDropRequest>(drops.Add);
+            LogAssert.Expect(LogType.Warning, new Regex("are dropped next to entity"));
+
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            Assert.AreEqual(0, _itemCommands.Count);
+            Assert.AreEqual(1, drops.Count);
+            Assert.AreSame(_potion, drops[0].ItemDefinition);
+            Assert.AreEqual(1, drops[0].Amount);
+            Assert.AreEqual(new Vector2(2f, 3f), drops[0].Position);
         }
 
         [Test]
@@ -218,13 +261,13 @@ namespace Assets._Game.Tests.EditMode.Quests
         public void CompleteRequest_ObjectivesNotDone_DoesNotComplete()
         {
             var quest = RegisterQuest(false, new QuestReward(0, new[] { _potion }), 2);
-            var player = CreatePlayer(4, out var quests, out var inventory);
+            var player = CreatePlayer(4, out var quests, out _);
             player.Publish(new QuestAddRequest(quest.Id));
 
             player.Publish(new QuestCompleteRequest(quest.Id));
 
             Assert.IsFalse(quests.GetQuestState(quest.Id).IsCompleted);
-            Assert.AreEqual(0, inventory.Count(ItemKey.From(_potion, null)));
+            Assert.AreEqual(0, CountRequestedPotions(player));
         }
 
         [Test]
@@ -264,6 +307,16 @@ namespace Assets._Game.Tests.EditMode.Quests
             var quest = _context.CreateQuest("Hunt", isAutoCompletable, reward, QuestTestContext.CreateKillObjective(_wolf, requiredKills));
             _catalog.Register(quest);
             return quest;
+        }
+
+        private int CountRequestedPotions(Entity player)
+        {
+            var inventoryPath = ItemContainerPath.Inventory(player.Id);
+            return _itemCommands
+                .Select(request => request.Command)
+                .OfType<AddItemCommand>()
+                .Where(command => command.ToContainer == inventoryPath && command.Item.Definition == _potion)
+                .Sum(command => command.Item.Amount);
         }
 
         private Entity CreatePlayer(int inventoryCapacity, out QuestModule quests, out InventoryModel inventory)

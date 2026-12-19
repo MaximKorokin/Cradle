@@ -257,7 +257,7 @@ namespace Assets._Game.Scripts.Infrastructure.Game
         private void RegisterCraftingFeature(IContainerBuilder builder)
         {
             builder.Register<CraftingRecipeDefinitionCatalog>(Lifetime.Singleton);
-            builder.Register<CraftingService>(Lifetime.Singleton);
+            builder.Register<CraftingService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
     }
 }

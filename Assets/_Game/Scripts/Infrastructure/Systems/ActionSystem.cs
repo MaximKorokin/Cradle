@@ -36,7 +36,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             _resolver = resolver;
 
             TrackEntityEvent<EquipmentChangedEvent>(OnEquipmentChanged);
-            TrackEntityEvent<EntityRepositionRequest>(OnEntityRepositionRequested);
+            TrackEntityEvent<EntityRepositionedEvent>(OnEntityRepositioned);
             // The default query skips stunned, feared and dead entities, which are exactly the ones to handle here
             TrackEntityEvent<RestrictionStateChangedEvent>(
                 OnRestrictionStateChanged,
@@ -132,7 +132,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest e)
+        private void OnEntityRepositioned(Entity entity, EntityRepositionedEvent e)
         {
             var statModule = entity.GetModule<StatModule>();
             var actionModule = entity.GetModule<ActionModule>();

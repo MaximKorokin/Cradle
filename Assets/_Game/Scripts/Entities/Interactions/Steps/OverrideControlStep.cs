@@ -1,5 +1,6 @@
 ﻿using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Entities.Modules;
+using Assets._Game.Scripts.Infrastructure.Systems;
 
 namespace Assets._Game.Scripts.Entities.Interactions.Steps
 {
@@ -13,22 +14,31 @@ namespace Assets._Game.Scripts.Entities.Interactions.Steps
             _controlProvider = controlProvider;
         }
 
-        public void Start(in InteractionContext ctx) => _done = false;
+        public void Start(in InteractionContext context)
+        {
+            _done = false;
+        }
 
         public StepStatus Tick(in InteractionContext context, float delta)
         {
-            if (_done) return StepStatus.Completed;
+            if (_done)
+            {
+                return StepStatus.Completed;
+            }
 
-            if (!context.Target.TryGetModule<ControlModule>(out var controlModule))
+            if (!context.Target.HasModule<ControlModule>())
             {
                 return StepStatus.Failed;
             }
-            controlModule.AddProvider(_controlProvider);
+
+            context.Target.Publish(new ControlProviderAddRequest(_controlProvider));
 
             _done = true;
             return StepStatus.Completed;
         }
 
-        public void Cancel(in InteractionContext ctx) { }
+        public void Cancel(in InteractionContext context)
+        {
+        }
     }
 }

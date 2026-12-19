@@ -1,5 +1,4 @@
 ﻿using Assets._Game.Scripts.Entities;
-using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
@@ -276,7 +275,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly int _amount;
         private readonly IItemInstanceData _instanceData;
 
-        public LootItemEntityPreInitializer(ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData = null)
+        public LootItemEntityPreInitializer(ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData)
         {
             _itemDefinition = itemDefinition;
             _amount = amount;
@@ -286,32 +285,6 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public void PreInitialize(Entity entity)
         {
             entity.AddModule(new LootItemModule(_itemDefinition, _amount, _instanceData));
-        }
-    }
-
-    public class PlayerEntityPostInitializer : IEntityPostInitializer
-    {
-        private readonly PlayerContext _playerContext;
-
-        public PlayerEntityPostInitializer(PlayerContext playerContext)
-        {
-            _playerContext = playerContext;
-        }
-
-        public void PostInitialize(Entity entity)
-        {
-            _playerContext.SetPlayer(entity);
-
-            if (entity.TryGetModule<ControlModule>(out var controlModule))
-            {
-                foreach (var provider in controlModule.Providers)
-                {
-                    if (provider is AiControlProvider aiControlProvider)
-                    {
-                        aiControlProvider.SetEnabled(false);
-                    }
-                }
-            }
         }
     }
 }

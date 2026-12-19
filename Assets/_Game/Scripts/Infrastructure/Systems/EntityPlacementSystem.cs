@@ -22,6 +22,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         {
             var spatialModule = entity.GetModule<SpatialModule>();
             spatialModule.RequestSetPosition(request.Position);
+            entity.Publish(new EntityRepositionedEvent(request.Position));
         }
     }
 
@@ -30,6 +31,16 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         public readonly Vector2 Position;
 
         public EntityRepositionRequest(Vector2 position)
+        {
+            Position = position;
+        }
+    }
+
+    public readonly struct EntityRepositionedEvent : IEntityEvent
+    {
+        public readonly Vector2 Position;
+
+        public EntityRepositionedEvent(Vector2 position)
         {
             Position = position;
         }
