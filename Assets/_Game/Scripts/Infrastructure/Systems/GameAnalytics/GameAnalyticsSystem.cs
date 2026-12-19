@@ -35,7 +35,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
             _playerProvider = playerProvider;
 
             TrackGlobalEvent<GameAnalyticsEvent>(OnAction);
-            TrackGlobalEvent<SaveGameRequest>(_ =>
+            TrackGlobalEvent<GameSavedEvent>(_ =>
             {
                 _statisticsService.SaveStatistics();
                 _loggingService.SaveLogs();
