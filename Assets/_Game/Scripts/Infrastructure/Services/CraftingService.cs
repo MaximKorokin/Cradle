@@ -4,7 +4,16 @@ using Assets._Game.Scripts.Items.Inventory;
 
 namespace Assets._Game.Scripts.Infrastructure.Services
 {
-    public sealed class CraftingService
+    public interface ICraftingCalculator
+    {
+        bool CanCraft(CraftingRecipeDefinition recipe, int craftCount, InventoryModel inventoryModel);
+
+        bool CanCraftAny(CraftingRecipeDefinition recipe, InventoryModel inventoryModel);
+
+        int CalculateMaxCraftable(CraftingRecipeDefinition recipe, InventoryModel inventoryModel, int maxCount = int.MaxValue);
+    }
+
+    public sealed class CraftingService : ICraftingCalculator
     {
         private readonly ItemStackFactory _itemStackFactory;
 
