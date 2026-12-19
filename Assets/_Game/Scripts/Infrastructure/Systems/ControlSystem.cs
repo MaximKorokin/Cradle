@@ -13,7 +13,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
     {
         private readonly IObjectResolver _resolver;
 
-        // Provider requests apply in every restriction state, so a dead player keeps its control provider after a revive
+        // Dead and disabled entities can become or stop being the player, for example a dead player loaded from a save
         private readonly EntityQuery _anyStateQuery = new(RestrictionState.None, new[] { typeof(ControlModule) });
 
         protected override EntityQuery EntityQuery { get; } =
