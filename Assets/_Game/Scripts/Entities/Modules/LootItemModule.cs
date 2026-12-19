@@ -9,7 +9,7 @@ namespace Assets._Game.Scripts.Entities.Modules
         public IItemInstanceData InstanceData { get; }
         public ItemStackSnapshot Item => new(ItemDefinition, InstanceData, Amount);
 
-        public LootItemModule(ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData = null)
+        public LootItemModule(ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData)
         {
             ItemDefinition = itemDefinition;
             Amount = amount;

@@ -114,7 +114,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 return;
             }
 
-            var item = new ItemStackSnapshot(lootItemModule.ItemDefinition, lootItemModule.InstanceData?.Clone(), fittingAmount);
+            var item = new ItemStackSnapshot(lootItemModule.ItemDefinition, lootItemModule.InstanceData.Clone(), fittingAmount);
             GlobalEventBus.Publish(new ItemCommandRequest(new AddItemCommand(ItemContainerPath.Inventory(request.Picker.Id), item)));
 
             lootItemModule.Amount -= fittingAmount;

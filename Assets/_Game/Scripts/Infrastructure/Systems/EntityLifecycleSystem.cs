@@ -275,7 +275,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly int _amount;
         private readonly IItemInstanceData _instanceData;
 
-        public LootItemEntityPreInitializer(ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData = null)
+        public LootItemEntityPreInitializer(ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData)
         {
             _itemDefinition = itemDefinition;
             _amount = amount;

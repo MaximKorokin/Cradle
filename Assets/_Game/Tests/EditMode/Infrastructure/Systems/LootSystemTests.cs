@@ -64,7 +64,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void PickupRequest_AllFits_AddsWholeLootAndDespawnsIt()
         {
             var picker = CreatePicker(2, out _);
-            var loot = CreateLoot(_scroll, 4, null, out var lootItem);
+            var loot = CreateLoot(_scroll, 4, new EmptyInstanceData(), out var lootItem);
 
             var result = RequestPickup(picker, loot);
 
@@ -82,7 +82,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             var picker = CreatePicker(1, out var inventory);
             inventory.Add(ItemTestContext.CreateSnapshot(_scroll, 7));
-            var loot = CreateLoot(_scroll, 5, null, out var lootItem);
+            var loot = CreateLoot(_scroll, 5, new EmptyInstanceData(), out var lootItem);
 
             var result = RequestPickup(picker, loot);
 
@@ -98,7 +98,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var sword = _items.CreateItem("Sword", 1);
             var picker = CreatePicker(1, out var inventory);
             inventory.Add(ItemTestContext.CreateSnapshot(sword, 1));
-            var loot = CreateLoot(_scroll, 1, null, out var lootItem);
+            var loot = CreateLoot(_scroll, 1, new EmptyInstanceData(), out var lootItem);
 
             var result = RequestPickup(picker, loot);
 

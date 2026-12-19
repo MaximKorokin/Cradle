@@ -229,7 +229,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Querying
 
         private Entity CreateLoot(int amount)
         {
-            return CreateEntity(new LootItemModule(_coin, amount));
+            return CreateEntity(new LootItemModule(_coin, amount, new EmptyInstanceData()));
         }
 
         private static Entity CreateEntity(EntityModuleBase module)
