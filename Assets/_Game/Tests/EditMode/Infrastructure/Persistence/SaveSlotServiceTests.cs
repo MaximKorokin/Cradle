@@ -80,7 +80,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             _context.Storage.SaveText("Save_1", "{ not json");
             var service = _context.CreateSaveSlotService();
 
-            LogAssert.Expect(LogType.Warning, new Regex("save slot 'Save_1' cannot be read"));
             var saveSlots = service.GetSaveSlots();
 
             Assert.AreEqual(SaveSlotState.Damaged, saveSlots[1].State);
@@ -169,7 +168,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
             _context.Storage.SaveText("Save_1", "{ not json");
             var service = _context.CreateSaveSlotService();
 
-            LogAssert.Expect(LogType.Warning, new Regex("save slot 'Save_1' cannot be read"));
             Assert.IsFalse(service.TryGetMostRecentSaveSlot(out _));
         }
 

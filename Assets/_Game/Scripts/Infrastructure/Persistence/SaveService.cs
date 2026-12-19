@@ -87,11 +87,12 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         /// <summary>Returns false when the game save of the active save slot cannot be read.</summary>
         public bool TryLoadGameSave()
         {
-            if (!_saveSlotService.TryLoadActiveGameSave(out _currentSave))
+            if (!_saveSlotService.TryLoadActiveGameSave(out var gameSave))
             {
                 return false;
             }
 
+            _currentSave = gameSave;
             if (_currentSave == null)
             {
                 SLog.Info($"Save slot '{_saveSlotService.ActiveSaveSlotKey}' has no game save; starting a new game.");
