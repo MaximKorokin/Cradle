@@ -49,7 +49,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics
             TrackGlobalEvent<EntityDespawningEvent>(e => Publish(AnalyticsEntryType.EntityDespawn, e.Entity, null, 1));
             TrackGlobalEvent<EntityLocationChangedEvent>(OnEntityLocationChanged);
             
-            TrackEntityEvent<EntityRepositionRequest>((entity, e) => Publish(AnalyticsEntryType.EntityReposition, entity, null, 1, e.Position.ToString()));
+            TrackEntityEvent<EntityRepositionedEvent>((entity, e) => Publish(AnalyticsEntryType.EntityReposition, entity, null, 1, e.Position.ToString()));
             TrackEntityEvent<QuestAddedEvent>((entity, e) => Publish(AnalyticsEntryType.QuestAdd, entity, null, 1, e.QuestState.Definition.Title));
             TrackEntityEvent<QuestCompletedEvent>((entity, e) => Publish(AnalyticsEntryType.QuestComplete, entity, null, 1, e.QuestState.Definition.Title));
         }

@@ -28,7 +28,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             TrackGlobalEvent<EntityDespawningEvent>(OnEntityDespawning);
 
             TrackEntityEvent<StatusEffectChangedEvent>(OnStatusEffectChanged);
-            TrackEntityEvent<EntityRepositionRequest>(OnEntityRepositionRequested);
+            TrackEntityEvent<EntityRepositionedEvent>(OnEntityRepositioned);
             TrackEntityEvent<EntityAiToggleRequest>(OnEntityAiToggleRequested);
             TrackEntityEvent<RestrictionStateChangedEvent>(OnRestrictionStateChanged, new(RestrictionState.Disabled));
             TrackEntityCreatedEvent(OnEntityCreated, false);
@@ -157,7 +157,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
-        private void OnEntityRepositionRequested(Entity entity, EntityRepositionRequest request)
+        private void OnEntityRepositioned(Entity entity, EntityRepositionedEvent request)
         {
             ResetControl(entity, true, false, true);
 

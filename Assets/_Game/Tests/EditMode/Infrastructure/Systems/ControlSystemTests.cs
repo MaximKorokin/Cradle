@@ -92,7 +92,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var stun = new StunControlProvider(5f);
             _control.SetProvider("stun", stun);
 
-            _control.Entity.Publish(new EntityRepositionRequest(Vector2.zero));
+            _control.Entity.Publish(new EntityRepositionedEvent(Vector2.zero));
             _system.Tick(0.1f);
 
             Assert.IsTrue(_restrictions.Has(RestrictionState.Stunned));
@@ -105,7 +105,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var ai = new StubProvider(true);
             _control.AddProvider(ai);
 
-            _control.Entity.Publish(new EntityRepositionRequest(Vector2.zero));
+            _control.Entity.Publish(new EntityRepositionedEvent(Vector2.zero));
 
             Assert.AreEqual(1, ai.ResetCount);
         }
@@ -116,7 +116,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             var wander = new WanderBehaviourModule(1f, 2f, 3f) { AnchorPoint = new Vector2(1f, 1f), CurrentPoint = new Vector2(2f, 2f) };
             _control.Entity.AddModule(wander);
 
-            _control.Entity.Publish(new EntityRepositionRequest(new Vector2(1005f, 6f)));
+            _control.Entity.Publish(new EntityRepositionedEvent(new Vector2(1005f, 6f)));
 
             Assert.AreEqual(new Vector2(1005f, 6f), wander.AnchorPoint);
             Assert.IsNull(wander.CurrentPoint);
