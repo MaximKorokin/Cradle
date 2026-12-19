@@ -4,7 +4,6 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Infrastructure.Systems.GameAnalytics;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
@@ -23,12 +22,12 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         public void SetUp()
         {
             _table = ScriptableObject.CreateInstance<ExperienceTable>();
-            ItemTestContext.SetAutoProperty(_table, nameof(ExperienceTable.ExperienceToLevelUp), new long[] { 0, 1000, 2000, 3000 });
+            TestReflection.SetAutoProperty(_table, nameof(ExperienceTable.ExperienceToLevelUp), new long[] { 0, 1000, 2000, 3000 });
             _config = ScriptableObject.CreateInstance<LevelingConfig>();
-            ItemTestContext.SetAutoProperty(_config, nameof(LevelingConfig.ExperienceTable), _table);
-            ItemTestContext.SetAutoProperty(_config, nameof(LevelingConfig.KillExperienceMultiplier), 2f);
-            ItemTestContext.SetAutoProperty(_config, nameof(LevelingConfig.QuestExperienceMultiplier), 3f);
-            ItemTestContext.SetAutoProperty(_config, nameof(LevelingConfig.ExperienceBonusForUnderLeveling), 0.5f);
+            TestReflection.SetAutoProperty(_config, nameof(LevelingConfig.ExperienceTable), _table);
+            TestReflection.SetAutoProperty(_config, nameof(LevelingConfig.KillExperienceMultiplier), 2f);
+            TestReflection.SetAutoProperty(_config, nameof(LevelingConfig.QuestExperienceMultiplier), 3f);
+            TestReflection.SetAutoProperty(_config, nameof(LevelingConfig.ExperienceBonusForUnderLeveling), 0.5f);
             _bus = new GlobalEventBus();
             _system = new LevelingSystem(_bus, new EntityRepository(), _config);
             _analytics = new List<GameAnalyticsEvent>();

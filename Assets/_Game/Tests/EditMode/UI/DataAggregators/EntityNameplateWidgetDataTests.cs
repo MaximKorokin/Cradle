@@ -1,7 +1,6 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.UI.DataAggregators;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -66,7 +65,7 @@ namespace Assets._Game.Tests.EditMode.UI.DataAggregators
         private static EntityDefinition CreateDefinition(string displayName)
         {
             var definition = ScriptableObject.CreateInstance<EntityDefinition>();
-            ItemTestContext.SetAutoProperty(definition, nameof(EntityDefinition.DisplayName), displayName);
+            TestReflection.SetAutoProperty(definition, nameof(EntityDefinition.DisplayName), displayName);
             return definition;
         }
     }

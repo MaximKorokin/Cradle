@@ -7,7 +7,6 @@ using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Tests.EditMode.Entities;
 using Assets._Game.Tests.EditMode.Infrastructure.Persistence;
-using Assets._Game.Tests.EditMode.Items;
 using Assets._Game.Tests.EditMode.Locations;
 using NUnit.Framework;
 using System;
@@ -53,8 +52,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _locations = TestLocationCatalog.Create(_camp, _meadows);
 
             var newGameConfig = _context.CreateObject<NewGameConfig>();
-            ItemTestContext.SetAutoProperty(newGameConfig, nameof(NewGameConfig.PlayerEntityDefinition), _hero);
-            ItemTestContext.SetAutoProperty(newGameConfig, nameof(NewGameConfig.LocationTransitionDefinition), _context.CreateTransition(_camp, _campGate));
+            TestReflection.SetAutoProperty(newGameConfig, nameof(NewGameConfig.PlayerEntityDefinition), _hero);
+            TestReflection.SetAutoProperty(newGameConfig, nameof(NewGameConfig.LocationTransitionDefinition), _context.CreateTransition(_camp, _campGate));
 
             _system = new PersistenceSystem(
                 _context.Bus,

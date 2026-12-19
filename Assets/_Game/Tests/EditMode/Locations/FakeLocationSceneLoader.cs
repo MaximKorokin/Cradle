@@ -1,6 +1,5 @@
 ﻿using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.Locations.Markers;
-using Assets._Game.Tests.EditMode.Items;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -35,7 +34,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             var markerObject = new GameObject(entrance != null ? entrance.name : "Entrance");
             markerObject.transform.position = worldPosition;
             var marker = markerObject.AddComponent<LocationEntranceMarker>();
-            ItemTestContext.SetAutoProperty(marker, nameof(LocationEntranceMarker.LocationEntranceDefinition), entrance);
+            TestReflection.SetAutoProperty(marker, nameof(LocationEntranceMarker.LocationEntranceDefinition), entrance);
             return marker;
         }
 

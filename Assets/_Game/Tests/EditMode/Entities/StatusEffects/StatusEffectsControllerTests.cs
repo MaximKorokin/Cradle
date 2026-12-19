@@ -1,7 +1,6 @@
 ﻿using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Entities.StatusEffects;
 using Assets._Game.Scripts.Infrastructure.Configs;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
@@ -269,7 +268,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
             var controller = new StatusEffectsController(config);
             var stun = CreateControlEffect("Stun", new StunControlProviderData());
             var curse = CreateEffect("Curse", StatusEffectCategory.Debuff);
-            ItemTestContext.SetAutoProperty(curse, nameof(StatusEffectDefinition.ControlProvider), new StunControlProviderData());
+            TestReflection.SetAutoProperty(curse, nameof(StatusEffectDefinition.ControlProvider), new StunControlProviderData());
             controller.AddStatusEffect(stun);
 
             Assert.IsTrue(controller.WouldRemoveOtherStatusEffect(curse));
@@ -315,7 +314,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
             var categoryConfigs = categories
                 .Select(c => new StatusEffectCategoryConfig { StatusEffectCategory = c.Category, MaxAmount = c.MaxAmount })
                 .ToArray();
-            ItemTestContext.SetAutoProperty(template, nameof(StatusEffectsConfig.Categories), categoryConfigs);
+            TestReflection.SetAutoProperty(template, nameof(StatusEffectsConfig.Categories), categoryConfigs);
             var config = Object.Instantiate(template);
             _createdObjects.Add(template);
             _createdObjects.Add(config);
@@ -331,11 +330,11 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         {
             var definition = ScriptableObject.CreateInstance<StatusEffectDefinition>();
             definition.name = name;
-            ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.Name), name);
-            ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.Category), category);
-            ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.Behaviour), behaviour);
-            ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.Duration), duration);
-            ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.Charges), charges);
+            TestReflection.SetAutoProperty(definition, nameof(StatusEffectDefinition.Name), name);
+            TestReflection.SetAutoProperty(definition, nameof(StatusEffectDefinition.Category), category);
+            TestReflection.SetAutoProperty(definition, nameof(StatusEffectDefinition.Behaviour), behaviour);
+            TestReflection.SetAutoProperty(definition, nameof(StatusEffectDefinition.Duration), duration);
+            TestReflection.SetAutoProperty(definition, nameof(StatusEffectDefinition.Charges), charges);
             _createdObjects.Add(definition);
             return definition;
         }
@@ -343,7 +342,7 @@ namespace Assets._Game.Tests.EditMode.Entities.StatusEffects
         private StatusEffectDefinition CreateControlEffect(string name, ControlProviderData controlProvider)
         {
             var definition = CreateEffect(name, StatusEffectCategory.Buff);
-            ItemTestContext.SetAutoProperty(definition, nameof(StatusEffectDefinition.ControlProvider), controlProvider);
+            TestReflection.SetAutoProperty(definition, nameof(StatusEffectDefinition.ControlProvider), controlProvider);
             return definition;
         }
     }

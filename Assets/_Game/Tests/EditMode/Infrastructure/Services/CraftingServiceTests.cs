@@ -281,17 +281,17 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Services
             for (int i = 0; i < ingredients.Length; i++)
             {
                 object ingredient = new RecipeIngredient();
-                ItemTestContext.SetAutoProperty(ingredient, nameof(RecipeIngredient.Item), ingredients[i].Item);
-                ItemTestContext.SetAutoProperty(ingredient, nameof(RecipeIngredient.Amount), ingredients[i].Amount);
+                TestReflection.SetAutoProperty(ingredient, nameof(RecipeIngredient.Item), ingredients[i].Item);
+                TestReflection.SetAutoProperty(ingredient, nameof(RecipeIngredient.Amount), ingredients[i].Amount);
                 recipeIngredients[i] = (RecipeIngredient)ingredient;
             }
 
             object recipeResult = new RecipeResult();
-            ItemTestContext.SetAutoProperty(recipeResult, nameof(RecipeResult.ItemDefinition), result);
-            ItemTestContext.SetAutoProperty(recipeResult, nameof(RecipeResult.Amount), resultAmount);
+            TestReflection.SetAutoProperty(recipeResult, nameof(RecipeResult.ItemDefinition), result);
+            TestReflection.SetAutoProperty(recipeResult, nameof(RecipeResult.Amount), resultAmount);
 
-            ItemTestContext.SetAutoProperty(recipe, nameof(CraftingRecipeDefinition.Ingredients), recipeIngredients);
-            ItemTestContext.SetAutoProperty(recipe, nameof(CraftingRecipeDefinition.Result), (RecipeResult)recipeResult);
+            TestReflection.SetAutoProperty(recipe, nameof(CraftingRecipeDefinition.Ingredients), recipeIngredients);
+            TestReflection.SetAutoProperty(recipe, nameof(CraftingRecipeDefinition.Result), (RecipeResult)recipeResult);
             _recipes.Add(recipe);
             return recipe;
         }

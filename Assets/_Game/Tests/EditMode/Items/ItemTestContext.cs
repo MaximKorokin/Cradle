@@ -6,7 +6,6 @@ using Assets._Game.Scripts.Items.Shop;
 using Assets._Game.Scripts.Items.Traits;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 
 namespace Assets._Game.Tests.EditMode.Items
@@ -33,9 +32,9 @@ namespace Assets._Game.Tests.EditMode.Items
         {
             var definition = ScriptableObject.CreateInstance<ItemDefinition>();
             definition.name = name;
-            SetAutoProperty(definition, nameof(ItemDefinition.Name), name);
-            SetAutoProperty(definition, nameof(ItemDefinition.MaxAmount), maxAmount);
-            SetAutoProperty(definition, nameof(ItemDefinition.Traits), traits ?? Array.Empty<ItemTraitBase>());
+            TestReflection.SetAutoProperty(definition, nameof(ItemDefinition.Name), name);
+            TestReflection.SetAutoProperty(definition, nameof(ItemDefinition.MaxAmount), maxAmount);
+            TestReflection.SetAutoProperty(definition, nameof(ItemDefinition.Traits), traits ?? Array.Empty<ItemTraitBase>());
 
             Catalog.Register(definition);
             _createdDefinitions.Add(definition);
@@ -83,47 +82,24 @@ namespace Assets._Game.Tests.EditMode.Items
         public static EquippableTrait CreateEquippableTrait(EquipmentSlotType slot, params EquipmentSlotType[] secondarySlots)
         {
             var trait = new EquippableTrait();
-            SetAutoProperty(trait, nameof(EquippableTrait.Slot), slot);
-            SetAutoProperty(trait, nameof(EquippableTrait.SecondarySlots), secondarySlots ?? Array.Empty<EquipmentSlotType>());
+            TestReflection.SetAutoProperty(trait, nameof(EquippableTrait.Slot), slot);
+            TestReflection.SetAutoProperty(trait, nameof(EquippableTrait.SecondarySlots), secondarySlots ?? Array.Empty<EquipmentSlotType>());
             return trait;
         }
 
         public static UsableTrait CreateUsableTrait(bool consumable, float cooldown)
         {
             var trait = new UsableTrait();
-            SetAutoProperty(trait, nameof(UsableTrait.Consumable), consumable);
-            SetAutoProperty(trait, nameof(UsableTrait.Cooldown), cooldown);
+            TestReflection.SetAutoProperty(trait, nameof(UsableTrait.Consumable), consumable);
+            TestReflection.SetAutoProperty(trait, nameof(UsableTrait.Cooldown), cooldown);
             return trait;
         }
 
         public static RestrictionTrait CreateRestrictionTrait(ItemRestrictions restrictions)
         {
             var trait = new RestrictionTrait();
-            SetAutoProperty(trait, nameof(RestrictionTrait.Restrictions), restrictions);
+            TestReflection.SetAutoProperty(trait, nameof(RestrictionTrait.Restrictions), restrictions);
             return trait;
-        }
-
-        public static void SetAutoProperty(object target, string propertyName, object value)
-        {
-            var fieldName = $"<{propertyName}>k__BackingField";
-            for (var type = target.GetType(); type != null; type = type.BaseType)
-            {
-                var field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-                if (field != null)
-                {
-                    field.SetValue(target, value);
-                    return;
-                }
-            }
-
-            throw new MissingFieldException(target.GetType().Name, fieldName);
-        }
-
-        public static void SetField(object target, string fieldName, object value)
-        {
-            var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
-                ?? throw new MissingFieldException(target.GetType().Name, fieldName);
-            field.SetValue(target, value);
         }
     }
 

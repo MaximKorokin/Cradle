@@ -34,9 +34,9 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _items = new ItemTestContext();
             _throwAction = ScriptableObject.CreateInstance<ActionDefinition>();
             var specialActionTrait = new SpecialActionTrait();
-            ItemTestContext.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Triggers), ItemTrigger.WhileEquipped);
-            ItemTestContext.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Kind), SpecialActionKind.Attack);
-            ItemTestContext.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Action), _throwAction);
+            TestReflection.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Triggers), ItemTrigger.WhileEquipped);
+            TestReflection.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Kind), SpecialActionKind.Attack);
+            TestReflection.SetAutoProperty(specialActionTrait, nameof(SpecialActionTrait.Action), _throwAction);
             _bombs = _items.CreateItem("bombs", 10, ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Utility), specialActionTrait);
 
             var entities = new EntityRepository();
@@ -98,7 +98,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             var action = new ActionInstance(_throwAction);
             var step = new CancelTrackingStep();
-            ItemTestContext.SetField(action, "_interactionInstance", new InteractionInstance(step, default));
+            TestReflection.SetField(action, "_interactionInstance", new InteractionInstance(step, default));
             _actions.ActiveAction = action;
             _actions.IsChanneling = true;
 

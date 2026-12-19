@@ -4,7 +4,6 @@ using Assets._Game.Scripts.Entities.Stats;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Locations;
-using Assets._Game.Tests.EditMode.Items;
 using Assets._Game.Tests.EditMode.Locations;
 using NUnit.Framework;
 using System.Collections.Generic;
@@ -40,8 +39,8 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _locations = TestLocationCatalog.Create(_shrine, _temple, _camp, _meadows);
 
             _config = _context.CreateObject<EntityReviveConfig>();
-            ItemTestContext.SetAutoProperty(_config, nameof(EntityReviveConfig.HealthRestorePercentage), 0.5f);
-            ItemTestContext.SetAutoProperty(_config, nameof(EntityReviveConfig.DefaultReviveLocationTransitionDefinition), _context.CreateTransition(_temple));
+            TestReflection.SetAutoProperty(_config, nameof(EntityReviveConfig.HealthRestorePercentage), 0.5f);
+            TestReflection.SetAutoProperty(_config, nameof(EntityReviveConfig.DefaultReviveLocationTransitionDefinition), _context.CreateTransition(_temple));
 
             _system = new EntityReviveSystem(_context.Bus, _context.Entities, _config, _locations);
             _revived = new List<EntityRevivedEvent>();
@@ -145,7 +144,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         [Test]
         public void ReviveAway_NoDestinationAnywhere_RevivesInPlace()
         {
-            ItemTestContext.SetAutoProperty(_config, nameof(EntityReviveConfig.DefaultReviveLocationTransitionDefinition), null);
+            TestReflection.SetAutoProperty(_config, nameof(EntityReviveConfig.DefaultReviveLocationTransitionDefinition), null);
             var player = CreateDeadPlayerIn(_meadows);
 
             LogAssert.Expect(LogType.Error, new Regex("no revive destination"));

@@ -33,7 +33,7 @@ namespace Assets._Game.Tests.EditMode.Locations
             _items = new ItemTestContext();
             _key = _items.CreateItem("Key", 10);
             _experienceTable = ScriptableObject.CreateInstance<ExperienceTable>();
-            ItemTestContext.SetAutoProperty(_experienceTable, nameof(ExperienceTable.ExperienceToLevelUp), new long[] { 0, 100, 200, 300 });
+            TestReflection.SetAutoProperty(_experienceTable, nameof(ExperienceTable.ExperienceToLevelUp), new long[] { 0, 100, 200, 300 });
             _context = new LocationTestContext();
             _location = _context.CreateLocation("Dark Forest");
 

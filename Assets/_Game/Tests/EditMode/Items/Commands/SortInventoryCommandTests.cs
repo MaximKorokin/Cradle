@@ -44,7 +44,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             _storage = _items.CreateInventory(4);
 
             var statsConfig = CreateObject<StatsConfig>();
-            ItemTestContext.SetAutoProperty(statsConfig, nameof(StatsConfig.TickRate), 1f);
+            TestReflection.SetAutoProperty(statsConfig, nameof(StatsConfig.TickRate), 1f);
             var entities = new EntityRepository();
             _bus = new GlobalEventBus();
             _statSystem = new StatSystem(_bus, entities, new DerivedStatsCalculator(), statsConfig, CreateObject<LevelingConfig>(), new ItemSetDefinitionCatalog());
@@ -160,7 +160,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         private ItemDefinition CreateItem(string name, int weight)
         {
             var definition = _items.CreateItem(name, 10);
-            ItemTestContext.SetAutoProperty(definition, nameof(ItemDefinition.Weight), weight);
+            TestReflection.SetAutoProperty(definition, nameof(ItemDefinition.Weight), weight);
             return definition;
         }
 

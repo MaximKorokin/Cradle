@@ -1,6 +1,5 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Locations.Markers;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -231,9 +230,9 @@ namespace Assets._Game.Tests.EditMode.Locations
         {
             var definition = ScriptableObject.CreateInstance<EntitySpawnSpotDefinition>();
             definition.name = "Spot";
-            ItemTestContext.SetAutoProperty(definition, nameof(EntitySpawnSpotDefinition.Entities), entries);
-            ItemTestContext.SetAutoProperty(definition, nameof(EntitySpawnSpotDefinition.Radius), radius);
-            ItemTestContext.SetAutoProperty(definition, nameof(EntitySpawnSpotDefinition.RespawnEnabled), respawnEnabled);
+            TestReflection.SetAutoProperty(definition, nameof(EntitySpawnSpotDefinition.Entities), entries);
+            TestReflection.SetAutoProperty(definition, nameof(EntitySpawnSpotDefinition.Radius), radius);
+            TestReflection.SetAutoProperty(definition, nameof(EntitySpawnSpotDefinition.RespawnEnabled), respawnEnabled);
             _createdObjects.Add(definition);
             return definition;
         }

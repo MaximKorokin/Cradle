@@ -5,7 +5,6 @@ using Assets._Game.Scripts.UI.Common;
 using Assets._Game.Scripts.UI.Systems;
 using Assets._Game.Scripts.UI.Systems.Click;
 using Assets._Game.Scripts.UI.Windows;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Reflection;
@@ -36,7 +35,7 @@ namespace Assets._Game.Tests.EditMode.UI.Systems
 
             _target = new GameObject("Window bar button");
             var trigger = _target.AddComponent<WindowOpenTrigger>();
-            ItemTestContext.SetField(trigger, "_windowId", WindowId.WindowBar);
+            TestReflection.SetField(trigger, "_windowId", WindowId.WindowBar);
             _background = new GameObject("Background");
         }
 

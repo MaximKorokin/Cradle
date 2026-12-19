@@ -3,7 +3,6 @@ using Assets._Game.Scripts.Entities.Control;
 using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Systems;
-using Assets._Game.Tests.EditMode.Items;
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,7 +24,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             _indicatorPrefab = new GameObject("MoveTargetIndicator");
             _config = ScriptableObject.CreateInstance<MoveTargetIndicatorConfig>();
-            ItemTestContext.SetAutoProperty(_config, nameof(MoveTargetIndicatorConfig.Prefab), _indicatorPrefab.AddComponent<MoveTargetIndicatorView>());
+            TestReflection.SetAutoProperty(_config, nameof(MoveTargetIndicatorConfig.Prefab), _indicatorPrefab.AddComponent<MoveTargetIndicatorView>());
             _entities = new EntityRepository();
             _playerContext = new PlayerContext(_entities);
             _provider = new PlayerControlProvider();
