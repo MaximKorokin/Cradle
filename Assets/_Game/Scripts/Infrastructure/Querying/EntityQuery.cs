@@ -58,7 +58,7 @@ namespace Assets._Game.Scripts.Infrastructure.Querying
 
             return self == null ||
                 self.TryGetModule<InventoryModule>(out var inventoryModule) &&
-                inventoryModule.Inventory.PreviewAdd(new(lootItemModule.ItemDefinition, null, lootItemModule.Amount)) > 0;
+                inventoryModule.Inventory.PreviewAdd(lootItemModule.Item) > 0;
         }
 
         public bool Match(Entity entity, Entity self = null)

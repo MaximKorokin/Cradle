@@ -4,6 +4,7 @@ using Assets._Game.Scripts.Infrastructure.Configs;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Items.Commands;
 using Assets._Game.Scripts.Items.Loot;
 using Assets._Game.Scripts.Locations;
 using Assets._Game.Scripts.Shared;
@@ -16,6 +17,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly LootConfig _lootConfig;
         private readonly DefaultEntityDefinitionReferences _defaultEntityDefinitionReferences;
         private readonly ILocationRegistry _locationRegistry;
+        private readonly ItemInstanceDataFactory _itemInstanceDataFactory;
 
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
@@ -28,14 +30,17 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             EntityRepository entityRepository,
             LootConfig lootConfig,
             DefaultEntityDefinitionReferences defaultEntityDefinitionReferences,
-            ILocationRegistry locationRegistry) : base(globalEventBus, entityRepository)
+            ILocationRegistry locationRegistry,
+            ItemInstanceDataFactory itemInstanceDataFactory) : base(globalEventBus, entityRepository)
         {
             _lootConfig = lootConfig;
             _defaultEntityDefinitionReferences = defaultEntityDefinitionReferences;
             _locationRegistry = locationRegistry;
+            _itemInstanceDataFactory = itemInstanceDataFactory;
 
             TrackGlobalEvent<LootDropRequest>(OnLootDropRequested);
             TrackGlobalEvent<LootItemDropRequest>(OnLootItemDropRequested);
+            TrackGlobalEvent<LootPickupRequest>(OnLootPickupRequested);
             TrackEntityCreatedEvent(OnEntityCreated, false);
         }
 
@@ -98,6 +103,29 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             }
         }
 
+        private void OnLootPickupRequested(LootPickupRequest request)
+        {
+            var lootItemModule = request.Loot.GetModule<LootItemModule>();
+            var inventory = request.Picker.GetModule<InventoryModule>().Inventory;
+            var fittingAmount = inventory.PreviewAdd(lootItemModule.Item);
+            if (fittingAmount <= 0)
+            {
+                request.OnCompleted(false);
+                return;
+            }
+
+            var item = new ItemStackSnapshot(lootItemModule.ItemDefinition, lootItemModule.InstanceData?.Clone(), fittingAmount);
+            GlobalEventBus.Publish(new ItemCommandRequest(new AddItemCommand(ItemContainerPath.Inventory(request.Picker.Id), item)));
+
+            lootItemModule.Amount -= fittingAmount;
+            if (lootItemModule.Amount <= 0)
+            {
+                GlobalEventBus.Publish(new DespawnEntityRequest(request.Loot));
+            }
+
+            request.OnCompleted(true);
+        }
+
         private void CreateLoot(Entity source, Vector2 position, ItemDefinition itemDefinition, int amount, IItemInstanceData instanceData)
         {
             var locationId = source.GetModule<LocationModule>().CurrentLocationId;
@@ -111,9 +139,24 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 _defaultEntityDefinitionReferences.LootItem,
                 new LocationPlacement(location.Definition, null, location.ToLocal(position)),
                 new IEntityPreInitializer[] {
-                    new LootItemEntityPreInitializer(itemDefinition, amount, instanceData),
+                    new LootItemEntityPreInitializer(itemDefinition, amount, instanceData ?? _itemInstanceDataFactory.Create(itemDefinition.Id)),
                     new OriginEntityPreInitializer(source.Id, OriginType.Entity)
                 }));
+        }
+    }
+
+    public readonly struct LootPickupRequest : IGlobalEvent
+    {
+        public Entity Picker { get; }
+        public Entity Loot { get; }
+        /// <summary>Receives false when nothing of the loot fits into the picker's inventory.</summary>
+        public System.Action<bool> OnCompleted { get; }
+
+        public LootPickupRequest(Entity picker, Entity loot, System.Action<bool> onCompleted)
+        {
+            Picker = picker;
+            Loot = loot;
+            OnCompleted = onCompleted;
         }
     }
 
