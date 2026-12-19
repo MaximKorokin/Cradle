@@ -202,7 +202,7 @@ namespace Assets._Game.Tests.EditMode.Quests
         }
 
         [Test]
-        public void ItemReward_EntityWithoutInventory_LogsWarningAndRequestsNothing()
+        public void ItemReward_EntityWithoutInventoryAndPosition_LogsWarningAndRequestsNothing()
         {
             var quest = _context.CreateQuest("Talk", true, new QuestReward(0, new[] { _potion }));
             _catalog.Register(quest);
@@ -210,11 +210,36 @@ namespace Assets._Game.Tests.EditMode.Quests
             player.AddModule(new QuestModule());
             player.MarkCreated();
             _repository.Add(player);
-            LogAssert.Expect(LogType.Warning, new Regex("Cannot give item rewards of quest"));
+            LogAssert.Expect(LogType.Warning, new Regex("Cannot give item rewards of quest.*neither inventory nor position"));
 
             player.Publish(new QuestAddRequest(quest.Id));
 
             Assert.AreEqual(0, _itemCommands.Count);
+        }
+
+        [Test]
+        public void ItemReward_EntityWithoutInventory_LogsWarningAndDropsItemsNextToIt()
+        {
+            var quest = _context.CreateQuest("Talk", true, new QuestReward(0, new[] { _potion }));
+            _catalog.Register(quest);
+            var player = new Entity(null);
+            player.AddModule(new QuestModule());
+            var spatialModule = new SpatialModule();
+            player.AddModule(spatialModule);
+            spatialModule.SynchronizePosition(new Vector2(2f, 3f));
+            player.MarkCreated();
+            _repository.Add(player);
+            var drops = new List<LootItemDropRequest>();
+            _globalBus.Subscribe<LootItemDropRequest>(drops.Add);
+            LogAssert.Expect(LogType.Warning, new Regex("are dropped next to entity"));
+
+            player.Publish(new QuestAddRequest(quest.Id));
+
+            Assert.AreEqual(0, _itemCommands.Count);
+            Assert.AreEqual(1, drops.Count);
+            Assert.AreSame(_potion, drops[0].ItemDefinition);
+            Assert.AreEqual(1, drops[0].Amount);
+            Assert.AreEqual(new Vector2(2f, 3f), drops[0].Position);
         }
 
         [Test]

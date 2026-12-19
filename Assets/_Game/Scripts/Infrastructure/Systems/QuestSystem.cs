@@ -162,7 +162,7 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
             if (!entity.HasModule<InventoryModule>())
             {
-                SLog.Warn($"Cannot give item rewards of quest {e.QuestState.Definition.Id} to entity {entity} because it has no inventory");
+                DropItemRewards(entity, e.QuestState.Definition, reward);
                 return;
             }
 
@@ -171,6 +171,21 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             {
                 var item = _itemStackFactory.Create(itemDefinition.Id, 1).Snapshot;
                 GlobalEventBus.Publish(new ItemCommandRequest(new AddItemCommand(inventoryPath, item)));
+            }
+        }
+
+        private void DropItemRewards(Entity entity, QuestDefinition quest, QuestReward reward)
+        {
+            if (!entity.TryGetModule<SpatialModule>(out var spatialModule))
+            {
+                SLog.Warn($"Cannot give item rewards of quest {quest.Id} to entity {entity} because it has neither inventory nor position");
+                return;
+            }
+
+            SLog.Warn($"Item rewards of quest {quest.Id} are dropped next to entity {entity} because it has no inventory");
+            foreach (var itemDefinition in reward.ItemRewards)
+            {
+                GlobalEventBus.Publish(new LootItemDropRequest(entity, spatialModule.Position, itemDefinition, 1));
             }
         }
 
