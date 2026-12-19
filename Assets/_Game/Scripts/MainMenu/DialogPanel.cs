@@ -5,9 +5,6 @@ using UnityEngine.UI;
 
 namespace Assets._Game.Scripts.MainMenu
 {
-    /// <summary>
-    /// Modal panel of the main menu that asks for a confirmation or shows a message.
-    /// </summary>
     public sealed class DialogPanel : MonoBehaviour
     {
         [SerializeField]

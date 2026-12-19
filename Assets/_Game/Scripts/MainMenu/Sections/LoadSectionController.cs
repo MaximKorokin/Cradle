@@ -13,7 +13,6 @@ namespace Assets._Game.Scripts.MainMenu.Sections
         private readonly SaveSlotService _saveSlotService;
         private readonly SceneFlowService _sceneFlowService;
 
-        /// <summary>The save slots as the widgets show them, in widget order.</summary>
         private IReadOnlyList<SaveSlot> _shownSaveSlots;
 
         public LoadSectionController(

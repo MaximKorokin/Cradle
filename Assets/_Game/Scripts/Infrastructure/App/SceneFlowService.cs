@@ -44,7 +44,6 @@ namespace Assets._Game.Scripts.Infrastructure.App
         }
     }
 
-    /// <summary>What the main menu tells the player when it opens.</summary>
     public enum MainMenuEntryNotice
     {
         GameLoadFailed,
