@@ -61,7 +61,6 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 _context.Entities,
                 new SaveService(_saveSlots.CreateSaveSlotService(), null),
                 newGameConfig,
-                new PlayerContext(null, _context.Entities),
                 _entityDefinitions,
                 _locations);
 
