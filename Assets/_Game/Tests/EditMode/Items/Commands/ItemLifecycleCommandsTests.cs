@@ -9,6 +9,9 @@ using Assets._Game.Scripts.Items.Inventory;
 using Assets._Game.Scripts.Items.Traits;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Assets._Game.Tests.EditMode.Items.Commands
 {
@@ -26,8 +29,8 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         public void SetUp()
         {
             _context = new ItemCommandTestContext(2);
-            _potion = _context.Items.CreateItem("Potion", 10, CreateUsableTrait(true, 10f));
-            _scroll = _context.Items.CreateItem("Scroll", 10, CreateUsableTrait(false, 0f));
+            _potion = _context.Items.CreateItem("Potion", 10, ItemTestContext.CreateUsableTrait(true, 10f));
+            _scroll = _context.Items.CreateItem("Scroll", 10, ItemTestContext.CreateUsableTrait(false, 0f));
             _sword = _context.Items.CreateItem("Sword", 1);
             _soulGem = _context.Items.CreateItem(
                 "Soul Gem",
@@ -55,9 +58,10 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         }
 
         [Test]
-        public void Add_MoreThanFits_AddsWhatFits()
+        public void Add_MoreThanFits_AddsWhatFitsAndDropsRestNextToOwner()
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_sword, 1));
+            _context.Player.GetModule<SpatialModule>().SynchronizePosition(new Vector2(2f, 3f));
 
             var result = _context.Handler.Handle(new AddItemCommand(_context.InventoryPath, _context.CreateStack(_scroll, 15)));
 
@@ -65,17 +69,39 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
             Assert.AreEqual(10, _context.Inventory.Get(new InventorySlot(1)).Value.Amount);
             Assert.AreEqual(1, _analytics.Count);
             Assert.AreEqual(10f, _analytics[0].Value);
+            Assert.AreEqual(1, _drops.Count);
+            Assert.AreEqual(_scroll, _drops[0].ItemDefinition);
+            Assert.AreEqual(5, _drops[0].Amount);
+            Assert.AreEqual(new Vector2(2f, 3f), _drops[0].Position);
         }
 
         [Test]
-        public void Add_FullInventory_ReportsFailure()
+        public void Add_FullInventory_DropsAllNextToOwner()
         {
             FillInventory();
 
             var result = _context.Handler.Handle(new AddItemCommand(_context.InventoryPath, _context.CreateStack(_sword, 1)));
 
-            Assert.IsFalse(result);
+            Assert.IsTrue(result);
             Assert.AreEqual(0, _analytics.Count);
+            Assert.AreEqual(1, _drops.Count);
+            Assert.AreEqual(1, _drops[0].Amount);
+        }
+
+        [Test]
+        public void Add_FullInventoryOfEntityWithoutPosition_ReportsFailure()
+        {
+            var inventory = _context.Items.CreateInventory(1);
+            inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_sword, 1));
+            var chest = new Entity(null);
+            chest.AddModule(new InventoryModule(inventory));
+            _context.Entities.Add(chest);
+            LogAssert.Expect(LogType.Warning, new Regex("Cannot drop 1 of item Sword"));
+
+            var result = _context.Handler.Handle(new AddItemCommand(ItemContainerPath.Inventory(chest.Id), _context.CreateStack(_sword, 1)));
+
+            Assert.IsFalse(result);
+            Assert.AreEqual(0, _drops.Count);
         }
 
         [Test]
@@ -227,7 +253,7 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
                 "Bomb",
                 5,
                 ItemTestContext.CreateEquippableTrait(EquipmentSlotType.Utility),
-                CreateUsableTrait(true, 0f));
+                ItemTestContext.CreateUsableTrait(true, 0f));
             _context.Equipment.AddToSlot(ItemCommandTestContext.UtilitySlot, _context.CreateStack(bomb, 3));
 
             var result = _context.Handler.Handle(new UseItemCommand(_context.EquipmentPath, ItemCommandTestContext.UtilitySlot.ToInt64(), false));
@@ -303,14 +329,6 @@ namespace Assets._Game.Tests.EditMode.Items.Commands
         {
             _context.Inventory.AddToSlot(new InventorySlot(0), _context.CreateStack(_scroll, 10));
             _context.Inventory.AddToSlot(new InventorySlot(1), _context.CreateStack(_scroll, 10));
-        }
-
-        private static UsableTrait CreateUsableTrait(bool consumable, float cooldown)
-        {
-            var trait = new UsableTrait();
-            ItemTestContext.SetAutoProperty(trait, nameof(UsableTrait.Consumable), consumable);
-            ItemTestContext.SetAutoProperty(trait, nameof(UsableTrait.Cooldown), cooldown);
-            return trait;
         }
     }
 }

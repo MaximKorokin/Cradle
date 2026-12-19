@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: LevelingConfig
   m_EditorClassIdentifier: 
   <ExperienceTable>k__BackingField: {fileID: 11400000, guid: 446d0697c7910404e9058fa9e583fb0e, type: 2}
-  <ExperienceMultiplier>k__BackingField: 1
+  <KillExperienceMultiplier>k__BackingField: 1
+  <QuestExperienceMultiplier>k__BackingField: 1
   <StatModifiersOnLevelUp>k__BackingField:
   - <Stat>k__BackingField: 400
     <Stage>k__BackingField: 20

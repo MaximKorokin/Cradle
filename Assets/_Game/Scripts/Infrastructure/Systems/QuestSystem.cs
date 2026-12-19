@@ -3,6 +3,7 @@ using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Querying;
 using Assets._Game.Scripts.Items;
+using Assets._Game.Scripts.Items.Commands;
 using Assets._Game.Scripts.Quests;
 using Assets._Game.Scripts.Shared;
 using System.Linq;
@@ -149,32 +150,27 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
                 return;
             }
 
-            if (reward.Experience > 0 && entity.TryGetModule<LevelingModule>(out var levelingModule))
+            if (reward.Experience > 0)
             {
-                levelingModule.AddExperience(reward.Experience);
+                GlobalEventBus.Publish(new AddExperienceRequest(entity, reward.Experience, ExperienceSource.Quest));
             }
 
-            if (reward.ItemRewards != null && reward.ItemRewards.Length > 0)
+            if (reward.ItemRewards == null || reward.ItemRewards.Length == 0)
             {
-                entity.TryGetModule<InventoryModule>(out var inventoryModule);
-                entity.TryGetModule<SpatialModule>(out var spatialModule);
+                return;
+            }
 
-                foreach (var itemDefinition in reward.ItemRewards)
-                {
-                    var itemStack = _itemStackFactory.Create(itemDefinition.Id, 1);
-                    var snapshot = new ItemStackSnapshot(itemStack.Definition, itemStack.InstanceData, itemStack.Amount);
+            if (!entity.HasModule<InventoryModule>())
+            {
+                SLog.Warn($"Cannot give item rewards of quest {e.QuestState.Definition.Id} to entity {entity} because it has no inventory");
+                return;
+            }
 
-                    var remaining = snapshot.Amount;
-                    if (inventoryModule != null)
-                    {
-                        remaining -= inventoryModule.Inventory.Add(snapshot);
-                    }
-
-                    if (remaining > 0 && spatialModule != null)
-                    {
-                        GlobalEventBus.Publish(new LootItemDropRequest(entity, spatialModule.Position, itemDefinition, remaining));
-                    }
-                }
+            var inventoryPath = ItemContainerPath.Inventory(entity.Id);
+            foreach (var itemDefinition in reward.ItemRewards)
+            {
+                var item = _itemStackFactory.Create(itemDefinition.Id, 1).Snapshot;
+                GlobalEventBus.Publish(new ItemCommandRequest(new AddItemCommand(inventoryPath, item)));
             }
         }
 
