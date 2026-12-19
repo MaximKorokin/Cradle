@@ -19,5 +19,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         {
             _values[key] = value;
         }
+
+        public void Delete(string key)
+        {
+            _values.Remove(key);
+        }
     }
 }

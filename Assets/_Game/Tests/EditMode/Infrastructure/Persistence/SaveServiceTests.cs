@@ -1,7 +1,6 @@
 ﻿using Assets._Game.Scripts.Entities;
 using Assets._Game.Scripts.Entities.Modules;
 using Assets._Game.Scripts.Infrastructure.Persistence;
-using Assets._Game.Scripts.UI.Windows;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -13,17 +12,19 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
 {
     public sealed class SaveServiceTests
     {
-        private const string DefaultSlot = "Save_0";
+        private const string FirstSaveSlot = "Save_0";
 
         private readonly List<EntityDefinition> _definitions = new();
-        private InMemorySaveStorage _storage;
-        private GameSaveRepository _repository;
+        private SaveSlotTestContext _context;
+        private SaveRepository _repository;
+        private SaveSlotService _saveSlotService;
 
         [SetUp]
         public void SetUp()
         {
-            _storage = new InMemorySaveStorage();
-            _repository = new GameSaveRepository(_storage, new JsonSaveSerializer());
+            _context = new SaveSlotTestContext(2);
+            _repository = _context.Repository;
+            _saveSlotService = _context.CreateSaveSlotService();
         }
 
         [TearDown]
@@ -34,14 +35,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
                 UnityEngine.Object.DestroyImmediate(_definitions[i]);
             }
             _definitions.Clear();
-        }
-
-        [Test]
-        public void LoadWindow_BeforeLoadingSave_ReturnsNull()
-        {
-            var service = CreateService();
-
-            Assert.IsNull(service.LoadWindow(WindowId.Stats));
+            _context.Dispose();
         }
 
         [Test]
@@ -49,159 +43,48 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         {
             var service = CreateService();
 
-            service.LoadGameSave("slot");
-            service.FlushGameSave("slot");
+            service.TryLoadGameSave();
+            service.FlushGameSave();
 
-            var saved = _repository.Load("slot");
+            var saved = _repository.Load<GameSave>(FirstSaveSlot);
             Assert.IsNotNull(saved.EntitySaves);
             Assert.AreEqual(0, saved.EntitySaves.Count);
-            Assert.IsNotNull(saved.WindowSaves);
-            Assert.AreEqual(0, saved.WindowSaves.Count);
         }
 
         [Test]
-        public void LoadGameSave_StoredSaveWithEntities_RestoresEntitiesAndWindowPositions()
+        public void FlushGameSave_SecondSaveSlotSelected_WritesLoadedEntitiesOnlyToIt()
         {
-            StoreSave("slot", true);
+            StoreSave("Save_1");
+            _saveSlotService.SelectSaveSlot("Save_1");
             var service = CreateService();
 
-            service.LoadGameSave("slot");
-            service.FlushGameSave("other");
+            service.TryLoadGameSave();
+            service.FlushGameSave();
 
-            Assert.AreEqual(new Vector2(5f, 6f), service.LoadWindow(WindowId.Stats));
-            Assert.IsTrue(_repository.Load("other").EntitySaves.ContainsKey("player"));
+            Assert.IsTrue(_repository.Load<GameSave>("Save_1").EntitySaves.ContainsKey("player"));
+            Assert.IsNull(_repository.Load<GameSave>(FirstSaveSlot));
         }
 
         [Test]
-        public void LoadGameSave_StoredSaveWithOnlyWindows_RestoresWindowPositions()
+        public void FlushGameSave_SetsVersionTimestampAndSaveSlotTime()
         {
-            _repository.Save("slot", new GameSave
-            {
-                EntitySaves = new Dictionary<string, EntitySave>(),
-                WindowSaves = new Dictionary<WindowId, WindowSave>
-                {
-                    [WindowId.Stats] = new WindowSave { WindowId = WindowId.Stats, Position = new Vector2(5f, 6f) }
-                }
-            });
+            StoreSave(FirstSaveSlot, 0, 0);
             var service = CreateService();
-
-            service.LoadGameSave("slot");
-
-            Assert.AreEqual(new Vector2(5f, 6f), service.LoadWindow(WindowId.Stats));
-        }
-
-        [Test]
-        public void SaveWindow_ThenLoadWindow_ReturnsPosition()
-        {
-            var service = CreateService();
-            service.LoadGameSave("slot");
-
-            service.SaveWindow(WindowId.Stats, new Vector2(3f, 4f));
-
-            Assert.AreEqual(new Vector2(3f, 4f), service.LoadWindow(WindowId.Stats));
-            Assert.IsNull(service.LoadWindow(WindowId.Equipment));
-        }
-
-        [Test]
-        public void ResetWindowSaves_ForgetsPositions()
-        {
-            var service = CreateService();
-            service.LoadGameSave("slot");
-            service.SaveWindow(WindowId.Stats, new Vector2(3f, 4f));
-
-            service.ResetWindowSaves();
-
-            Assert.IsNull(service.LoadWindow(WindowId.Stats));
-        }
-
-        [Test]
-        public void FlushGameSave_EmptyName_WritesDefaultSlot()
-        {
-            var service = CreateService();
-            service.LoadGameSave(" ");
-
-            service.FlushGameSave(null);
-
-            Assert.IsNotNull(_repository.Load(DefaultSlot));
-        }
-
-        [Test]
-        public void FlushGameSave_SetsVersionAndTimestamp()
-        {
-            StoreSave("slot", false, 0, 0);
-            var service = CreateService();
-            service.LoadGameSave("slot");
+            service.TryLoadGameSave();
             var before = DateTime.UtcNow.Ticks;
 
-            service.FlushGameSave("slot");
+            service.FlushGameSave();
 
-            var saved = _repository.Load("slot");
+            var saved = _repository.Load<GameSave>(FirstSaveSlot);
             Assert.AreEqual(1, saved.Version);
             Assert.GreaterOrEqual(saved.SavedAtUtc, before);
-        }
-
-        [Test]
-        public void ResetGameSave_DefaultSlot_KeepsOnlyWindowsOnDisk()
-        {
-            StoreSave(DefaultSlot, true);
-            var service = CreateService();
-            service.LoadGameSave(null);
-
-            service.ResetGameSave();
-
-            Assert.AreEqual(0, _repository.Load(DefaultSlot).EntitySaves.Count);
-            var reloaded = CreateService();
-            reloaded.LoadGameSave(null);
-            Assert.AreEqual(new Vector2(5f, 6f), reloaded.LoadWindow(WindowId.Stats));
-        }
-
-        [Test]
-        public void ResetGameSave_OtherSlotLoaded_WipesLoadedSlot()
-        {
-            StoreSave("slot", true);
-            var service = CreateService();
-            service.LoadGameSave("slot");
-
-            service.ResetGameSave();
-
-            Assert.AreEqual(0, _repository.Load("slot").EntitySaves.Count);
-        }
-
-        [Test]
-        public void ResetGameSave_ThenFlush_DoesNotRestoreOldSave()
-        {
-            StoreSave(DefaultSlot, true);
-            var service = CreateService();
-            service.LoadGameSave(null);
-
-            service.ResetGameSave();
-            service.FlushGameSave(null);
-
-            var saved = _repository.Load(DefaultSlot);
-            Assert.IsNotNull(saved);
-            Assert.AreEqual(0, saved.EntitySaves.Count);
-        }
-
-        [Test]
-        public void ResetGameSave_ThenFlushAndReload_KeepsWindowPositionWithoutProgress()
-        {
-            StoreSave("slot", true);
-            var service = CreateService();
-            service.LoadGameSave("slot");
-
-            service.ResetGameSave();
-            service.FlushGameSave("slot");
-
-            var reloaded = CreateService();
-            reloaded.LoadGameSave("slot");
-            Assert.AreEqual(new Vector2(5f, 6f), reloaded.LoadWindow(WindowId.Stats));
-            Assert.AreEqual(0, _repository.Load("slot").EntitySaves.Count);
+            Assert.AreEqual(saved.SavedAtUtc, _saveSlotService.GetSaveSlots()[0].SavedAtUtc);
         }
 
         [Test]
         public void GetRootEntitySaves_RootAndSpotRecords_ReturnsOnlyRoots()
         {
-            _repository.Save("slot", new GameSave
+            _repository.Save(FirstSaveSlot, new GameSave
             {
                 EntitySaves = new Dictionary<string, EntitySave>
                 {
@@ -209,10 +92,9 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
                     ["camp/spot-1/chest/0"] = new EntitySave { DefinitionId = "chest", OriginSave = new OriginSave { OriginId = "spot-1", OriginType = OriginType.SpawnSpot } },
                     ["legacy"] = new EntitySave { DefinitionId = "crate" },
                 },
-                WindowSaves = new Dictionary<WindowId, WindowSave>(),
             });
             var service = CreateService();
-            service.LoadGameSave("slot");
+            service.TryLoadGameSave();
 
             var roots = service.GetRootEntitySaves();
 
@@ -225,21 +107,21 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         public void SaveEntity_PersistentEntityWithoutKey_LogsErrorAndSavesNothing()
         {
             var service = CreateService();
-            service.LoadGameSave(DefaultSlot);
+            service.TryLoadGameSave();
             var entity = CreateEntity("Chest", true);
 
             LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
             service.SaveEntity(entity);
-            service.FlushGameSave(DefaultSlot);
+            service.FlushGameSave();
 
-            Assert.AreEqual(0, _repository.Load(DefaultSlot).EntitySaves.Count);
+            Assert.AreEqual(0, _repository.Load<GameSave>(FirstSaveSlot).EntitySaves.Count);
         }
 
         [Test]
         public void LoadEntity_PersistentEntityWithoutKey_LogsError()
         {
             var service = CreateService();
-            service.LoadGameSave(DefaultSlot);
+            service.TryLoadGameSave();
             var entity = CreateEntity("Chest", true);
 
             LogAssert.Expect(LogType.Error, new Regex("'Chest' has no persistence key"));
@@ -250,47 +132,40 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Persistence
         public void SaveEntity_EntityWithoutPersistenceModule_LogsWarningAndSavesNothing()
         {
             var service = CreateService();
-            service.LoadGameSave(DefaultSlot);
+            service.TryLoadGameSave();
             var entity = CreateEntity("Rock", false);
 
             LogAssert.Expect(LogType.Warning, new Regex("'Rock' has no persistence module"));
             service.SaveEntity(entity);
-            service.FlushGameSave(DefaultSlot);
+            service.FlushGameSave();
 
-            Assert.AreEqual(0, _repository.Load(DefaultSlot).EntitySaves.Count);
+            Assert.AreEqual(0, _repository.Load<GameSave>(FirstSaveSlot).EntitySaves.Count);
         }
 
         [Test]
         public void LoadEntity_EntityWithoutPersistenceModule_LogsWarning()
         {
             var service = CreateService();
-            service.LoadGameSave(DefaultSlot);
+            service.TryLoadGameSave();
             var entity = CreateEntity("Rock", false);
 
             LogAssert.Expect(LogType.Warning, new Regex("'Rock' has no persistence module"));
             service.LoadEntity(entity);
         }
 
-        private void StoreSave(string slot, bool withWindow, int version = 1, long savedAtUtc = 1)
+        private void StoreSave(string saveSlotKey, int version = 1, long savedAtUtc = 1)
         {
-            var windows = new Dictionary<WindowId, WindowSave>();
-            if (withWindow)
-            {
-                windows[WindowId.Stats] = new WindowSave { WindowId = WindowId.Stats, Position = new Vector2(5f, 6f) };
-            }
-
-            _repository.Save(slot, new GameSave
+            _repository.Save(saveSlotKey, new GameSave
             {
                 Version = version,
                 SavedAtUtc = savedAtUtc,
                 EntitySaves = new Dictionary<string, EntitySave> { ["player"] = new EntitySave { DefinitionId = "hero" } },
-                WindowSaves = windows
             });
         }
 
         private SaveService CreateService()
         {
-            return new SaveService(_repository, null);
+            return new SaveService(_saveSlotService, null);
         }
 
         private Entity CreateEntity(string definitionName, bool withPersistenceModule)

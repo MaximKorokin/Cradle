@@ -1,7 +1,5 @@
 ﻿using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.UI.Core;
-using System.Globalization;
-using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer.Unity;
 
@@ -9,6 +7,8 @@ namespace Assets._Game.Scripts.Infrastructure.Game
 {
     public class GameBootstrap : IStartable
     {
+        private const string UIRootSceneName = "UIRoot";
+
         private readonly IGlobalEventBus _globalEventBus;
 
         public GameBootstrap(IGlobalEventBus globalEventBus)
@@ -20,16 +20,13 @@ namespace Assets._Game.Scripts.Infrastructure.Game
 
         public void Start()
         {
-            CultureInfo.CurrentCulture = new CultureInfo("en-US");
-            Application.targetFrameRate = 60;
-
-            SceneManager.LoadScene("UIRoot", LoadSceneMode.Additive);
+            SceneManager.LoadScene(UIRootSceneName, LoadSceneMode.Additive);
         }
 
         private void OnUIInitialized(UIInitializedEvent e)
         {
             _globalEventBus.Publish(new GameInitializedEvent());
-            _globalEventBus.Publish(new LoadGameRequest(""));
+            _globalEventBus.Publish(new LoadGameRequest());
         }
     }
 

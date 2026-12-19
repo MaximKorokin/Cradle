@@ -4,5 +4,6 @@
     {
         string LoadText(string key);
         void SaveText(string key, string value);
+        void Delete(string key);
     }
 }

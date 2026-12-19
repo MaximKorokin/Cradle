@@ -23,6 +23,8 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         private readonly EntityDefinitionCatalog _entityDefinitionCatalog;
         private readonly LocationCatalog _locationCatalog;
 
+        private bool _canSaveGame;
+
         protected override EntityQuery EntityQuery { get; } =
             new EntityQuery(
                 requiredModules: new[] { typeof(PersistenceModule) }
@@ -74,28 +76,41 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
         private void OnSaveGameRequested(SaveGameRequest r)
         {
+            // Until every root entity has spawned, the live world is incomplete and would overwrite the stored save
+            if (!_canSaveGame)
+            {
+                return;
+            }
+
             IterateMatchingEntities(entity =>
             {
                 _saveService.SaveEntity(entity);
             });
 
-            _saveService.FlushGameSave(r.SaveName);
+            _saveService.FlushGameSave();
 
-            GlobalEventBus.Publish(new GameSavedEvent(r.SaveName));
+            GlobalEventBus.Publish(new GameSavedEvent());
         }
 
         private void OnLoadGameRequested(LoadGameRequest r)
         {
-            _saveService.LoadGameSave(r.SaveName);
-            _ = StartGameAsync(r.SaveName);
+            if (!_saveService.TryLoadGameSave())
+            {
+                GlobalEventBus.Publish(new GameLoadFailedEvent());
+                return;
+            }
+
+            _ = StartGameAsync();
         }
 
         /// <summary>
-        /// Spawns the root entities of the save one after another, then announces the loaded game.
+        /// Spawns the root entities of the save one after another, then announces the loaded game,
+        /// or the failed load when a root entity does not spawn.
         /// A save without usable root records starts a new game.
         /// </summary>
-        private async Task StartGameAsync(string saveName)
+        private async Task StartGameAsync()
         {
+            var allRootsSpawned = true;
             try
             {
                 var rootSpawns = new List<(string PersistenceKey, EntityDefinition Definition, LocationPlacement Placement)>();
@@ -116,15 +131,26 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
                 foreach (var rootSpawn in rootSpawns)
                 {
-                    await SpawnRootAsync(rootSpawn.PersistenceKey, rootSpawn.Definition, rootSpawn.Placement);
+                    if (!await SpawnRootAsync(rootSpawn.PersistenceKey, rootSpawn.Definition, rootSpawn.Placement))
+                    {
+                        allRootsSpawned = false;
+                    }
                 }
             }
             catch (Exception exception)
             {
                 SLog.Exception(exception);
+                allRootsSpawned = false;
             }
 
-            GlobalEventBus.Publish(new GameLoadedEvent(saveName));
+            if (!allRootsSpawned)
+            {
+                GlobalEventBus.Publish(new GameLoadFailedEvent());
+                return;
+            }
+
+            _canSaveGame = true;
+            GlobalEventBus.Publish(new GameLoadedEvent());
         }
 
         private LocationPlacement GetSavedPlacement(EntitySave entitySave)
@@ -139,11 +165,11 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
         }
 
         /// <summary>A root entity that does not spawn at its saved place gets one more try at the new game location.</summary>
-        private async Task SpawnRootAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)
+        private async Task<bool> SpawnRootAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)
         {
             if (await SpawnRootAtAsync(persistenceKey, definition, placement) != null)
             {
-                return;
+                return true;
             }
 
             var newGamePlacement = NewGamePlacement;
@@ -151,7 +177,9 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
             if (await SpawnRootAtAsync(persistenceKey, definition, newGamePlacement) == null)
             {
                 SLog.Error($"Root entity '{definition.name}' did not spawn at the new game location '{newGamePlacement.Location.name}' either.");
+                return false;
             }
+            return true;
         }
 
         private Task<Entity> SpawnRootAtAsync(string persistenceKey, EntityDefinition definition, LocationPlacement placement)
@@ -172,41 +200,21 @@ namespace Assets._Game.Scripts.Infrastructure.Systems
 
     public readonly struct SaveGameRequest : IGlobalEvent
     {
-        public string SaveName { get; }
-
-        public SaveGameRequest(string saveName)
-        {
-            SaveName = saveName;
-        }
     }
 
     public readonly struct LoadGameRequest : IGlobalEvent
     {
-        public string SaveName { get; }
-
-        public LoadGameRequest(string saveName)
-        {
-            SaveName = saveName;
-        }
     }
 
     public readonly struct GameSavedEvent : IGlobalEvent
     {
-        public string SaveName { get; }
-
-        public GameSavedEvent(string saveName)
-        {
-            SaveName = saveName;
-        }
     }
 
     public readonly struct GameLoadedEvent : IGlobalEvent
     {
-        public string SaveName { get; }
+    }
 
-        public GameLoadedEvent(string saveName)
-        {
-            SaveName = saveName;
-        }
+    public readonly struct GameLoadFailedEvent : IGlobalEvent
+    {
     }
 }

@@ -13,5 +13,10 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
         {
             PlayerPrefs.SetString(key, value);
         }
+
+        public void Delete(string key)
+        {
+            PlayerPrefs.DeleteKey(key);
+        }
     }
 }

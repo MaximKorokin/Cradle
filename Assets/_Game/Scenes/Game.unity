@@ -480,7 +480,7 @@ MonoBehaviour:
     TypeName: 
   autoRun: 1
   autoInjectGameObjects: []
-  _configReferences: {fileID: 11400000, guid: 19076b3d2bcee9b4ab5400969972af18, type: 2}
+  _gameConfigReferences: {fileID: 11400000, guid: 19076b3d2bcee9b4ab5400969972af18, type: 2}
   _factionRelations: {fileID: 11400000, guid: 85d3c2bc010d1d240b49bf44ff039781, type: 2}
   _defaultPrefabReferences: {fileID: 11400000, guid: 454b4801d101cf9448825aecb183176e, type: 2}
   _defaultEntityDefinitionReferences: {fileID: 11400000, guid: 038be9780167a7f4e9ddcac39a5a62af, type: 2}

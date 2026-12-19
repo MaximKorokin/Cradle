@@ -18,12 +18,13 @@ Top-level script folders:
 | Folder | What goes there |
 |---|---|
 | `Entities` | `Entity`, entity definitions, modules (`Modules`), control/AI, interactions, stats, status effects, units, factions. |
-| `Infrastructure` | Lifetime scope and bootstrap (`Game`), systems (`Systems`), configs, persistence, pooling, querying, storage (catalogs/repositories), services, calculators. |
+| `Infrastructure` | Application scope and scene flow (`App`), game lifetime scope and bootstrap (`Game`), systems (`Systems`), configs, persistence, pooling, querying, storage (catalogs/repositories), services, calculators. |
 | `Items` | Item definitions, stacks, traits, inventory, equipment, crafting, enchanting, loot, shop, commands. |
 | `Locations` | Location scenes, markers and the location lifetime scope (`Core`). |
+| `MainMenu` | Main menu scope, view, controller and its sections (`Sections`). |
 | `Quests` | Quest definitions, objectives, progress. |
-| `UI` | UI scope (`Core`), UI systems, windows, views, view controllers, data aggregators, data formatters, common widgets. |
 | `Shared` | Code with no feature ownership: extensions, utils, attributes, small Unity helpers, `SLog`. |
+| `UI` | UI scope (`Core`), UI systems, windows, views, view controllers, data aggregators, data formatters, common widgets. |
 
 ## Code style
 
@@ -60,6 +61,11 @@ public LevelingSystem(
   - Good: `// Rebuilt lazily on the next lookup` (explains why the field is set to `null` here).
   - Words such as *twice*, *too*, *again*, *otherwise*, *instead*, *now*, *no longer*, *anymore*, *still*, *never* and *previously* often compare the code with an older version of it. When a comment contains one, reread it against the final code alone and rewrite it if it only makes sense next to the old code.
 - Prefer a clear method or variable name over a comment: a step that needs a description usually reads better as a well-named method.
+- These rules cover every comment: `//` lines, XML docs on types and members, and enum members.
+- A comment or summary does not restate the name, the signature or a standard pattern (`Try...` returns false on failure, `Get...` returns the value, a `bool Is...` property tells whether something holds). It names only what the reader cannot see from those.
+  - Bad: `/// <summary>Returns false when the save cannot be read.</summary>` on `bool TryLoadSave(out Save save)`.
+  - Good: `/// <summary><paramref name="save"/> is null when the slot is empty.</summary>` on the same method (a successful call can still return no save).
+- Check: if the code reads just as clearly with the comment removed, remove it.
 
 ### Braces
 
@@ -181,14 +187,16 @@ These rules decide where state and logic live. Check a design against them befor
 
 ### Dependency injection (VContainer)
 
-- Three lifetime scopes:
-  - `GameLifetimeScope` (Bootstrap scene): configs, global services, systems, entity/item/save features.
+- Lifetime scopes:
+  - `AppLifetimeScope` (prefab set as the root scope in `VContainerSettings`): lives for the whole application and is the parent of every scene scope. Holds what survives scene changes: save storage, save slots, app settings, scene flow.
+  - `MainMenuLifetimeScope` (MainMenu scene): main menu view, controller and sections.
+  - `GameLifetimeScope` (Game scene): configs, global services, systems, entity/item/save features.
   - `UILifetimeScope` (UIRoot scene): UI systems, windows, view controllers, data aggregators, formatters.
   - `LocationLifetimeScope` (each location scene): location definition, markers and location systems.
 - Registrations are grouped into private `Register...(IContainerBuilder builder)` methods per feature (`RegisterSystems`, `RegisterItemFeature`, ...). Add new registrations to the matching group.
 - Services and systems are `Lifetime.Singleton`. Use `.AsImplementedInterfaces().AsSelf()` when the type is resolved both ways; systems use `.AsImplementedInterfaces()` only.
 - Plain C# classes get dependencies through the constructor. MonoBehaviours use a private `[Inject] private void Construct(...)` method.
-- Entry points (`GameBootstrap`, `SystemRunner`, `UIBootstrap`) are registered with `RegisterEntryPoint`.
+- Entry points (`AppBootstrap`, `GameBootstrap`, `SystemRunner`, `UIBootstrap`, main menu controllers) are registered with `RegisterEntryPoint`.
 
 ### Entities and modules
 
@@ -240,8 +248,8 @@ The game is built from systems that know as little about each other as possible.
 - Authored content is ScriptableObjects derived from `GuidScriptableObject` and looked up by id through catalogs.
 - Scene objects whose state is saved carry a `PersistentSceneId` component and use its id; the editor writes it, as it does for `GuidScriptableObject` assets. The id names the game object, not a component, so a component that saves state under it adds its own key prefix.
 - UI and other long-lived consumers reference runtime entities by `EntryRef` (usually `IReadOnlyObservableData<EntryRef>`), not by holding the `Entity`.
-- Global tuning values go into a `...Config` and are exposed through `ConfigReferences`.
-- Saved data goes through `SaveService`; custom data types need an `IDataCodec`.
+- Global tuning values go into a `...Config` and are exposed through `GameConfigReferences`.
+- Game progress goes through `SaveService`, which keeps the save of the active save slot chosen in the main menu (`SaveSlotService`); custom data types need an `IDataCodec`. Settings shared by all save slots, such as window positions, go through `AppSettingsService`.
 
 ## Tests
 

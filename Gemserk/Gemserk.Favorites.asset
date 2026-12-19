@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   favoritesList:
+  - reference: {fileID: 102900000, guid: 32da82f356014cd89e43d7e6c47f144d, type: 3}
+    assetPath: Assets/_Game/Scenes/MainMenu.unity
   - reference: {fileID: 102900000, guid: 8c9cfa26abfee488c85f1582747f6a02, type: 3}
-    assetPath: Assets/_Game/Scenes/Bootstrap.unity
+    assetPath: Assets/_Game/Scenes/Game.unity
   - reference: {fileID: 102900000, guid: be2de9ff549fcc24a80b02b13bbfa110, type: 3}
     assetPath: Assets/_Game/Scenes/UIRoot.unity
   - reference: {fileID: 102900000, guid: 9f0d7147beb71ce4e9c9a8e1c9fd13e6, type: 3}

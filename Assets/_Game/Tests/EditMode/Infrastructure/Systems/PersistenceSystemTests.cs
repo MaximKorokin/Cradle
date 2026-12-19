@@ -5,12 +5,12 @@ using Assets._Game.Scripts.Infrastructure.Game;
 using Assets._Game.Scripts.Infrastructure.Persistence;
 using Assets._Game.Scripts.Infrastructure.Systems;
 using Assets._Game.Scripts.Locations;
-using Assets._Game.Scripts.UI.Windows;
 using Assets._Game.Tests.EditMode.Entities;
 using Assets._Game.Tests.EditMode.Infrastructure.Persistence;
 using Assets._Game.Tests.EditMode.Items;
 using Assets._Game.Tests.EditMode.Locations;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -20,10 +20,10 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 {
     public sealed class PersistenceSystemTests
     {
-        private const string SaveName = "slot";
+        private const string SaveSlotKey = "Save_0";
 
         private LocationTestContext _context;
-        private GameSaveRepository _repository;
+        private SaveSlotTestContext _saveSlots;
         private TestEntityDefinitionCatalog _entityDefinitions;
         private LocationCatalog _locations;
         private EntityDefinition _hero;
@@ -35,13 +35,14 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         private List<SpawnEntityRequest> _requests;
         private HashSet<LocationDefinition> _failingSpawnLocations;
         private bool _holdSpawns;
+        private bool _throwOnSpawn;
         private List<SpawnEntityRequest> _heldSpawns;
 
         [SetUp]
         public void SetUp()
         {
             _context = new LocationTestContext();
-            _repository = new GameSaveRepository(new InMemorySaveStorage(), new JsonSaveSerializer());
+            _saveSlots = new SaveSlotTestContext(1);
             _hero = _context.CreateObject<EntityDefinition>();
             _hero.name = "Hero";
             _entityDefinitions = new TestEntityDefinitionCatalog();
@@ -58,7 +59,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _system = new PersistenceSystem(
                 _context.Bus,
                 _context.Entities,
-                new SaveService(_repository, null),
+                new SaveService(_saveSlots.CreateSaveSlotService(), null),
                 newGameConfig,
                 new PlayerContext(null, _context.Entities),
                 _entityDefinitions,
@@ -67,10 +68,16 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _events = new List<string>();
             _requests = new List<SpawnEntityRequest>();
             _failingSpawnLocations = new HashSet<LocationDefinition>();
+            _holdSpawns = false;
+            _throwOnSpawn = false;
             _heldSpawns = new List<SpawnEntityRequest>();
             _context.Bus.Subscribe<SpawnEntityRequest>(request =>
             {
                 _requests.Add(request);
+                if (_throwOnSpawn)
+                {
+                    throw new InvalidOperationException("spawn handler failure");
+                }
                 if (_holdSpawns)
                 {
                     _heldSpawns.Add(request);
@@ -79,6 +86,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 AnswerSpawn(request);
             });
             _context.Bus.Subscribe<GameLoadedEvent>(e => _events.Add("loaded"));
+            _context.Bus.Subscribe<GameLoadFailedEvent>(e => _events.Add("failed"));
         }
 
         [TearDown]
@@ -86,12 +94,13 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             _system.Dispose();
             _context.Dispose();
+            _saveSlots.Dispose();
         }
 
         [Test]
         public void LoadGame_NoSave_SpawnsPlayerWithNewKeyAtNewGameEntrance()
         {
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
@@ -105,7 +114,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             StoreSave(("camp/spot-1/chest/0", Record("chest", OriginType.SpawnSpot, _camp.Id, Vector2.zero)));
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
@@ -117,7 +126,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             var placement = _requests[0].Placement;
@@ -133,7 +142,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, "missing", new Vector2(3f, 4f))));
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
@@ -147,7 +156,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 ("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
 
             LogAssert.Expect(LogType.Warning, new Regex("unknown entity definition 'unknown'"));
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             Assert.AreSame(_hero, _requests[0].EntityDefinition);
@@ -159,7 +168,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             StoreSave(("Companion_0", Record("unknown", OriginType.Root, _camp.Id, Vector2.zero)));
 
             LogAssert.Expect(LogType.Warning, new Regex("unknown entity definition 'unknown'"));
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(1, _requests.Count);
             AssertNewGamePlacement(_requests[0].Placement);
@@ -173,7 +182,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             _failingSpawnLocations.Add(_meadows);
 
             LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(2, _requests.Count);
             AssertNewGamePlacement(_requests[1].Placement);
@@ -183,7 +192,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         }
 
         [Test]
-        public void LoadGame_RootDoesNotSpawnAtNewGameEntranceEither_LogsErrorAndPublishesGameLoaded()
+        public void LoadGame_RootDoesNotSpawnAtNewGameEntranceEither_LogsErrorAndPublishesGameLoadFailed()
         {
             StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
             _failingSpawnLocations.Add(_meadows);
@@ -191,10 +200,45 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
 
             LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
             LogAssert.Expect(LogType.Error, new Regex("did not spawn at the new game location 'Camp' either"));
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
 
             Assert.AreEqual(2, _requests.Count);
-            CollectionAssert.AreEqual(new[] { "loaded" }, _events);
+            CollectionAssert.AreEqual(new[] { "failed" }, _events);
+        }
+
+        [Test]
+        public void LoadGame_UnreadableSave_PublishesGameLoadFailedWithoutSpawning()
+        {
+            _saveSlots.Storage.SaveText(SaveSlotKey, "{ not json");
+
+            LogAssert.Expect(LogType.Warning, new Regex("cannot be read"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            Assert.AreEqual(0, _requests.Count);
+            CollectionAssert.AreEqual(new[] { "failed" }, _events);
+        }
+
+        [Test]
+        public void SaveGame_SaveWasUnreadable_LeavesStoredSaveUnchanged()
+        {
+            _saveSlots.Storage.SaveText(SaveSlotKey, "{ not json");
+            LogAssert.Expect(LogType.Warning, new Regex("cannot be read"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.AreEqual("{ not json", _saveSlots.Storage.LoadText(SaveSlotKey));
+        }
+
+        [Test]
+        public void LoadGame_SpawnThrows_LogsExceptionAndPublishesGameLoadFailed()
+        {
+            _throwOnSpawn = true;
+
+            LogAssert.Expect(LogType.Exception, new Regex("spawn handler failure"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            CollectionAssert.AreEqual(new[] { "failed" }, _events);
         }
 
         [Test]
@@ -202,7 +246,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
         {
             _holdSpawns = true;
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
             var eventsWhileSpawning = _events.Count;
             AnswerSpawn(_heldSpawns[0]);
 
@@ -221,7 +265,7 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
                 ("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
             _holdSpawns = true;
 
-            _context.Bus.Publish(new LoadGameRequest(SaveName));
+            _context.Bus.Publish(new LoadGameRequest());
             var requestsWhileFirstSpawns = _requests.Count;
             AnswerSpawn(_heldSpawns[0]);
             AnswerSpawn(_heldSpawns[1]);
@@ -229,6 +273,57 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             Assert.AreEqual(1, requestsWhileFirstSpawns);
             Assert.AreEqual(2, _requests.Count);
             CollectionAssert.AreEqual(new[] { "spawn", "spawn", "loaded" }, _events);
+        }
+
+        [Test]
+        public void SaveGame_WhileRootSpawnIsPending_LeavesStoredSaveUnchanged()
+        {
+            StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _holdSpawns = true;
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.AreEqual(0, _saveSlots.Repository.Load<GameSave>(SaveSlotKey).SavedAtUtc);
+        }
+
+        [Test]
+        public void SaveGame_RootDidNotSpawnAnywhere_LeavesStoredSaveUnchanged()
+        {
+            StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _failingSpawnLocations.Add(_meadows);
+            _failingSpawnLocations.Add(_camp);
+            LogAssert.Expect(LogType.Warning, new Regex("did not spawn in location 'Meadows'"));
+            LogAssert.Expect(LogType.Error, new Regex("did not spawn at the new game location 'Camp' either"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.AreEqual(0, _saveSlots.Repository.Load<GameSave>(SaveSlotKey).SavedAtUtc);
+        }
+
+        [Test]
+        public void SaveGame_SpawnThrew_LeavesStoredSaveUnchanged()
+        {
+            StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _throwOnSpawn = true;
+            LogAssert.Expect(LogType.Exception, new Regex("spawn handler failure"));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.AreEqual(0, _saveSlots.Repository.Load<GameSave>(SaveSlotKey).SavedAtUtc);
+        }
+
+        [Test]
+        public void SaveGame_AfterGameLoaded_WritesSave()
+        {
+            StoreSave(("Player_0", Record(_hero.Id, OriginType.Root, _meadows.Id, new Vector2(3f, 4f))));
+            _context.Bus.Publish(new LoadGameRequest());
+
+            _context.Bus.Publish(new SaveGameRequest());
+
+            Assert.Greater(_saveSlots.Repository.Load<GameSave>(SaveSlotKey).SavedAtUtc, 0);
         }
 
         private void AnswerSpawn(SpawnEntityRequest request)
@@ -250,10 +345,9 @@ namespace Assets._Game.Tests.EditMode.Infrastructure.Systems
             {
                 entitySaves[record.Key] = record.Save;
             }
-            _repository.Save(SaveName, new GameSave
+            _saveSlots.Repository.Save(SaveSlotKey, new GameSave
             {
                 EntitySaves = entitySaves,
-                WindowSaves = new Dictionary<WindowId, WindowSave>(),
             });
         }
 

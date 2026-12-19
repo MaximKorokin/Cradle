@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Assets._Game.Scripts.Infrastructure.Configs
 {
-    [CreateAssetMenu(menuName = "Configs/ConfigReferences")]
-    public sealed class ConfigReferences : ScriptableObject
+    [CreateAssetMenu(menuName = "Configs/GameConfigReferences")]
+    public sealed class GameConfigReferences : ScriptableObject
     {
         [field: SerializeField]
         public NewGameConfig NewGameConfig { get; private set; }
