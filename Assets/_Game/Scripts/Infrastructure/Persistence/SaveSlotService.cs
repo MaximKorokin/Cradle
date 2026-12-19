@@ -40,7 +40,13 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             var saveSlots = new SaveSlot[_saveSlotKeys.Length];
             for (int i = 0; i < _saveSlotKeys.Length; i++)
             {
-                saveSlots[i] = ReadSaveSlot(i);
+                var saveSlotKey = _saveSlotKeys[i];
+                var state = SaveSlotState.Damaged;
+                if (TryLoadGameSave(saveSlotKey, out var gameSave))
+                {
+                    state = gameSave == null ? SaveSlotState.Empty : SaveSlotState.Used;
+                }
+                saveSlots[i] = new SaveSlot(saveSlotKey, i + 1, state, gameSave?.SavedAtUtc ?? 0);
             }
             return saveSlots;
         }
@@ -73,23 +79,10 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             SaveSlotsChanged?.Invoke();
         }
 
-        /// <summary>
-        /// Returns false when the active save slot holds a game save that cannot be read;
-        /// <paramref name="gameSave"/> is null when the save slot is empty.
-        /// </summary>
+        /// <summary><paramref name="gameSave"/> is null when the save slot is empty.</summary>
         public bool TryLoadActiveGameSave(out GameSave gameSave)
         {
-            try
-            {
-                gameSave = _saveRepository.Load<GameSave>(ActiveSaveSlotKey);
-                return true;
-            }
-            catch (Exception exception)
-            {
-                SLog.Warn($"Game save in save slot '{ActiveSaveSlotKey}' cannot be read: {exception.Message}");
-                gameSave = null;
-                return false;
-            }
+            return TryLoadGameSave(ActiveSaveSlotKey, out gameSave);
         }
 
         public void SaveActiveGameSave(GameSave gameSave)
@@ -98,25 +91,19 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             SaveSlotsChanged?.Invoke();
         }
 
-        /// <summary>
-        /// A game save that cannot be read marks the slot as damaged without a warning;
-        /// <see cref="TryLoadActiveGameSave"/> reports the read error.
-        /// </summary>
-        private SaveSlot ReadSaveSlot(int index)
+        private bool TryLoadGameSave(string saveSlotKey, out GameSave gameSave)
         {
-            var saveSlotKey = _saveSlotKeys[index];
-            GameSave gameSave;
             try
             {
                 gameSave = _saveRepository.Load<GameSave>(saveSlotKey);
+                return true;
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                return new SaveSlot(saveSlotKey, index + 1, SaveSlotState.Damaged, 0);
+                SLog.Warn($"Game save in save slot '{saveSlotKey}' cannot be read: {exception.Message}");
+                gameSave = null;
+                return false;
             }
-
-            var state = gameSave == null ? SaveSlotState.Empty : SaveSlotState.Used;
-            return new SaveSlot(saveSlotKey, index + 1, state, gameSave?.SavedAtUtc ?? 0);
         }
 
         private void ThrowIfUnknown(string saveSlotKey)
@@ -132,7 +119,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
     {
         Empty,
         Used,
-        /// <summary>Holds a game save that cannot be read.</summary>
         Damaged,
     }
 

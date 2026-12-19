@@ -84,7 +84,6 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
             _saveSlotService.SaveActiveGameSave(_currentSave);
         }
 
-        /// <summary>Returns false when the game save of the active save slot cannot be read.</summary>
         public bool TryLoadGameSave()
         {
             if (!_saveSlotService.TryLoadActiveGameSave(out var gameSave))
@@ -92,20 +91,18 @@ namespace Assets._Game.Scripts.Infrastructure.Persistence
                 return false;
             }
 
-            _currentSave = gameSave;
-            if (_currentSave == null)
+            if (gameSave == null)
             {
                 SLog.Info($"Save slot '{_saveSlotService.ActiveSaveSlotKey}' has no game save; starting a new game.");
-                _currentSave = new GameSave
+                gameSave = new GameSave
                 {
-                    EntitySaves = new(),
                     Version = 1,
                     SavedAtUtc = System.DateTime.UtcNow.Ticks
                 };
-                return true;
             }
 
-            _currentSave.EntitySaves ??= new();
+            gameSave.EntitySaves ??= new();
+            _currentSave = gameSave;
             return true;
         }
 
